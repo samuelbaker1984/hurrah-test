@@ -354,8 +354,8 @@ const feeFor = pay => Math.ceil(999 / pay) / 100;
 const shareOf = tot => tot * C().going / C().pay + fee();
 const share = () => shareOf(total());
 const priceTag = it => it.kitty ? 'Kitty' : it.p === 0 ? 'Free' : it.ok ? `<span style="color:var(--green)">✓</span> ${G2(it.p)}` : `£${Math.round(it.p)} est.`;
-const flightsIn = () => !isUK() && st.d.incl !== false; const flCost = () => isUK() ? 0 : flEst(); const planBudget = () => st.d.hi ? perHead(st.d.hi) - (flightsIn() ? flCost() : 0) : null; const allIn = () => share() + flCost();
-const budgetState = () => { const d = st.d; const useAll = flightsIn(); const s = Math.round(useAll ? allIn() : share()), hi = perHead(d.hi), lo = perHead(d.lo); const what = useAll ? 'With flights: ' : '';
+const flightsIn = () => !isUK() && st.d.incl !== false; const flCost = () => isUK() ? 0 : flEst(); const flAdded = () => flightsIn() && !!st.flights; const planBudget = () => st.d.hi ? perHead(st.d.hi) - (flAdded() ? st.flights : 0) : null; const allIn = () => share() + (flAdded() ? st.flights : 0);
+const budgetState = () => { const d = st.d; const useAll = flAdded(); const s = Math.round(useAll ? allIn() : share()), hi = perHead(d.hi), lo = perHead(d.lo); const what = useAll ? 'With flights: ' : '';
  if (!hi) return ['grey', 'No budget set yet']; if (d.min) return s >= hi ? ['green', `${what}at or above your minimum`] : ['amber', `${what}about £${hi - s} under your minimum`]; if (s > hi * 1.1) return ['red', `${what}about £${s - hi} over your budget`]; if (s > hi) return ['amber', `${what}about £${s - hi} over your budget`]; if (lo && s < lo) return ['green', `${what}about £${lo - s} under your budget`]; return ['green', `${what}within your budget`]; };
 const BCOL = {red:['#FDE7E8','#B42318'], amber:['#FEF3C7','#92400E'], green:['var(--lime)','var(--ink)'], grey:['rgba(255,255,255,.18)','#fff']};
 
@@ -561,7 +561,7 @@ ${st.d.whereNew ? `<div class="card" style="box-shadow:inset 0 0 0 2px var(--gre
 <p class="d" style="font-size:36px">About ${r0(share())} each</p>
 <p style="font-size:14px;color:#E4DCFF">${st.honPays ? `Everyone pays their own way, ${hon()} included.` : `Covers ${hon()}’s share, spread across the ${c.pay} paying.`}</p><button class="link" style="color:var(--lime);font-size:14px;align-self:flex-start" data-sheet="share">See the breakdown</button>
 <span class="pill" style="background:${bbg};color:${bfg};align-self:flex-start;white-space:normal">${bw}</span>
-<div style="margin-top:8px;font-size:14px;color:#E4DCFF;display:grid;gap:2px"><p>Plan: about £${Math.round(total())} per person · all prices per person</p><p>Your budget: ${budgetText(st.d) ? budgetText(st.d) + (flightsIn() ? ', including flights' : st.d.incl === false ? ', before flights' : '') : 'not set'}</p>${budgetText(st.d) && flightsIn() ? `<p>Flights: about £${flCost()} (estimate), leaving about £${planBudget()} for the weekend</p>` : ''}<p>Group total: about ${r0(total() * c.going)} for ${c.going}</p>${kittyPlan() ? `<p>Kitty on the trip: about £${Math.round(kittyPlan())} each, collected separately</p>` : ''}</div>
+<div style="margin-top:8px;font-size:14px;color:#E4DCFF;display:grid;gap:2px"><p>Plan: about £${Math.round(total())} per person · all prices per person</p><p>Your budget: ${budgetText(st.d) ? budgetText(st.d) + (flightsIn() ? ', including flights' : st.d.incl === false ? ', before flights' : '') : 'not set'}</p>${budgetText(st.d) && flightsIn() ? (flAdded() ? `<p>Flights: £${st.flights} each, leaving about £${planBudget()} for the weekend</p>` : `<p>Flights not added yet. When you add them, we’ll adjust the plan so the total, with flights, fits your budget.</p>`) : ''}<p>Group total: about ${r0(total() * c.going)} for ${c.going}</p>${kittyPlan() ? `<p>Kitty on the trip: about £${Math.round(kittyPlan())} each, collected separately</p>` : ''}</div>
 ${flRow}</div>
 <div class="row between" style="margin:2px 4px -6px"><p class="k">The ${ND() === 3 ? 'weekend' : 'long weekend'} · per person</p><button class="link" style="font-size:14px" data-act="openAll">${Object.values(st.open).some(Boolean) ? 'Fold all' : 'Open all'}</button></div>
 ${pLegend()}
@@ -1531,7 +1531,7 @@ const ACT = {
  impactGo: () => { const p = pending; pending = null; p.fn(); if (p.done) p.done(); st.shareNote = `Changed from about £${Math.round(p.before)} to about £${Math.round(p.after)}: ${p.label.replace(/\.$/, '')}. The group has been told.`; st.sheet = null; render(); },
  impactNo: () => { pending = null; st.sheet = null; render(); },
  city: a => { st.city = a; render(); }, airport: a => { st.airport = a; render(); }, leave: a => { st.leave = a; render(); }, ret: a => { st.ret = a; render(); }, direct: () => { st.direct = !st.direct; render(); }, fsel: a => { st.fsel = +a; render(); },
- useFlight: a => { st.flights = +a; back(); toast(`Added about £${a} return, per person.`); },
+ useFlight: a => { const before = st.flex; st.flights = +a; if (st.d.hi && flightsIn()) { fitFlex(); } back(); toast(st.flex !== before ? `Flights added (about £${a} each). We moved the plan to “${STOPN[st.flex]}” so the total, with flights, fits your budget.` : `Flights added: about £${a} return, per person. The total still fits your budget.`); },
  save: () => { st.planOk = true; if (st.signed) go('poll'); else sheet('signin'); },
  emailMode: () => { st.emailMode = true; render(); },
  signin: () => { st.planOk = true; st.signed = true; st.started = true; st.sheet = null; st.stack = []; st.screen = 'hub'; go('poll'); toast('Saved. Now pick some weekends.'); },
