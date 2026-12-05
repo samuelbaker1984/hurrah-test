@@ -334,8 +334,8 @@ const MUSTMAP = {'Quad biking':['Activities',0],'Go-karting':['Activities',1],'P
 const mkCat = (cat, i, extra = {}) => { const [n, s, p] = CATS[cat][i]; return {n, s, p, i:CATICO[cat], ...extra}; };
 /* a supplier's confirmed price lives on the booking */
 const bkOf = (k, it) => { const b = st.bk[k]; return b && it && b.n === it.n ? b : null; };
-const rawItem = k => { if (st.removed[k]) return null; return st.swaps[k] || (BASE[k] ? BASE[k](st.flex) : null); };
-const item = k => { let it = k.startsWith('a') && k.includes('_') ? st.added[+k[1]][+k.split('_')[1]] : rawItem(k); if (!it) return null; it = {...it};
+const rawItem = k => { if (st.removed[k]) return null; const sw = st.swaps[k]; if (sw) return {...sw, p: Math.round(sw.p * FLEXM[st.flex ?? 1])}; return BASE[k] ? BASE[k](st.flex) : null; };
+const item = k => { let it = k.startsWith('a') && k.includes('_') ? (x => x && {...x, p: Math.round(x.p * FLEXM[st.flex ?? 1])})(st.added[+k[1]][+k.split('_')[1]]) : rawItem(k); if (!it) return null; it = {...it};
  if (it.shared) { it.group = it.p * N(); it.p = it.group / C().going; }
  const b = bkOf(k, it); if (b && ['accepted','paid'].includes(b.s) && b.e) { it.p = b.e * FX; it.ok = true; it.e = b.e; }
  return it; };
@@ -343,8 +343,11 @@ const dayItems = di => (DAYS()[di] || ['', []])[1].map(k => [k, item(k)]).filter
 const allItems = () => DIDX().flatMap(di => dayItems(di).map(x => [...x, di]));
 const total = () => allItems().reduce((a, [, it]) => a + (it.kitty ? 0 : it.p), 0);
 const kittyPlan = () => allItems().reduce((a, [, it]) => a + (it.kitty ? it.p : 0), 0);
-const stopTotal = f => DAYS().reduce((a, [, ks]) => a + ks.reduce((b, k) => { const it = BASE[k](f); return b + (it.kitty ? 0 : it.p); }, 0), 0);
-const isCustom = () => Object.keys(st.swaps).length || Object.keys(st.removed).length || DIDX().some(d => st.added[d].length);
+const stopTotal = f => Object.values(st.added || {}).flat().reduce((a, x) => a + (x.kitty ? 0 : Math.round(x.p * FLEXM[f])), 0) + DAYS().reduce((a, [, ks]) => a + ks.reduce((b, k) => { if (st.removed[k]) return b; const it = st.swaps[k] ? {...st.swaps[k], p: Math.round(st.swaps[k].p * FLEXM[f])} : BASE[k](f); return b + (it.kitty ? 0 : it.p); }, 0), 0);
+const planSig = () => JSON.stringify([st.swaps, st.removed, st.added]);
+const isCustom = () => st.seedSig ? planSig() !== st.seedSig : (Object.keys(st.swaps).length || Object.keys(st.removed).length || DIDX().some(d => st.added[d].length));
+const FLEXM = [0.75, 1, 1.3, 1.65];
+const fitFlex = () => { const pb = planBudget(); if (pb) { const room = perHead(st.d.hi) * 0.05; for (const f of [2, 1, 0]) { st.flex = f; if (share() <= pb + room) break; } } };
 const fee = () => st.locked && st.split ? Math.ceil(999 / C().pay) / 100 : 0;
 const feeFor = pay => Math.ceil(999 / pay) / 100;
 const shareOf = tot => tot * C().going / C().pay + fee();
@@ -900,7 +903,7 @@ const seedPlan = () => { st.swaps = {}; st.removed = {}; st.added = {0:[],1:[],2
  if (firstAct && firstAct !== 'Quad biking') st.swaps.quad = mkCat(...MUSTMAP[firstAct], {must:true});
  mapped.filter(m => m !== firstAct && m !== 'Quad biking').forEach(m => { if (m === 'Seafood dinner' || m === 'Cooking class') st.swaps.dinner = mkCat(...MUSTMAP[m], {must:true}); else st.added[2].push(mkCat(...MUSTMAP[m], {must:true})); });
  if (d.from) st.city = d.from; if (d.fromAirport) st.airport = d.fromAirport; st.seeded = true;
- const pb = planBudget(); if (pb) { const room = perHead(st.d.hi) * 0.05; for (const f of [2, 1, 0]) { st.flex = f; if (share() <= pb + room) break; } } };
+ fitFlex(); st.seedSig = planSig(); };
 const S = {
  balreq: () => { st.balReq = true; payIds().filter(i => st.dep[i] === 'paid').slice(0, 5).forEach(i => { st.bal[i] = 'paid'; }); },
  base: () => { st = Object.assign(fresh(), {notes:SAMPLE, d:parse(SAMPLE)}); seedPlan(); },
@@ -1429,9 +1432,9 @@ const ACT = {
  build: () => { if (!st.notes.trim()) return; st.d = parse(st.notes); if (st.undecided) st.d.where = null; toast('Reading your notes…'); setTimeout(() => { if (st.screen === 'brief') go('playback'); }, 600); },
  totalToggle: () => { st.d.total = !st.d.total; render(); },
  inclToggle: () => { st.d.incl = st.d.incl === true ? false : true; render(); },
- toPlan: () => { seedPlan(); if (st.d.whereNew) { st.srch = 0; st.found = null; st.searchFail = false; go('searching'); runSearch(st.d.where).then(F => { if (F.cc === 'gb') st.d.uk = true; applyFound(); }).catch(() => { st.searchFail = true; st.found = {place: st.d.where, town: st.d.where, cc:'', stays:[], food:[], pubs:[], night:[], cafes:[], acts:[], idx:0, failed:true}; if (UKTOWNS.includes(st.d.where)) st.d.uk = true; applyFound(); }).finally(() => { if (st.screen === 'searching') { st.screen = 'plan'; render(); } }); return; } toast('Building your plan…'); setTimeout(() => go('plan'), 500); },
+ toPlan: () => { seedPlan(); if (st.d.whereNew) { st.srch = 0; st.found = null; st.searchFail = false; go('searching'); runSearch(st.d.where).then(F => { if (F.cc === 'gb') st.d.uk = true; applyFound(); fitFlex(); st.seedSig = planSig(); }).catch(() => { st.searchFail = true; st.found = {place: st.d.where, town: st.d.where, cc:'', stays:[], food:[], pubs:[], night:[], cafes:[], acts:[], idx:0, failed:true}; if (UKTOWNS.includes(st.d.where)) st.d.uk = true; applyFound(); fitFlex(); st.seedSig = planSig(); }).finally(() => { if (st.screen === 'searching') { st.screen = 'plan'; render(); } }); return; } toast('Building your plan…'); setTimeout(() => go('plan'), 500); },
  retrySearch: () => { ACT.toPlan(); },
- findMore: () => { if (!st.found) return toast('Nothing more found nearby.'); st.found.idx = (st.found.idx || 0) + 1; applyFound(); render(); toast('Swapped in different places from what we found.'); },
+ findMore: () => { if (!st.found) return toast('Nothing more found nearby.'); st.found.idx = (st.found.idx || 0) + 1; applyFound(); st.seedSig = planSig(); render(); toast('Swapped in different places from what we found.'); },
  chipSave: () => { const [k, n] = st.arg.split('|'); const v = ((document.getElementById('chipv') || {}).value || '').trim(); const d = st.d;
   if (k === 'who') { if (+n === 0) { const p = parse(/[’']s\s/.test(v) ? v : v + '’s ' + (d.type || 'do')); if (p.name) d.name = p.name; if (p.type) d.type = p.type; } else { const m = v.match(/\d+/); if (m) d.n = +m[0]; } }
   if (k === 'where') { const gp = v ? findPlaces(v.toLowerCase()) : []; d.where = v ? (gp[0] ? gp[0].n : PLACES[v.toLowerCase()] || cap(v)) : null; d.uk = gp[0] ? gp[0].uk : false; d.whereNew = !!d.where && d.where !== 'Majorca'; st.undecided = !v; st.found = null; }
@@ -1445,7 +1448,7 @@ const ACT = {
  chipUndecided: () => { st.undecided = true; st.d.where = null; st.sheet = null; render(); },
  place: a => { st.d.where = a; st.d.whereNew = a !== 'Majorca'; st.d.uk = UKTOWNS.includes(a); st.found = null; st.undecided = false; st.sheet = null; render(); toast(`${a} it is. You can still change it.`); },
  tip: a => { st[a] = false; render(); },
- flex: a => guard(`Switch to “${STOPN[+a]}”: ${BASE.stay(+a).n.toLowerCase()}${BASE.aft(+a).p ? ', ' + BASE.aft(+a).n.toLowerCase() : ''}.`, () => { st.flex = +a; }, () => { if (st.locked) { st.shareNote = `Changed: you switched the plan to “${STOPN[+a]}”. The group has been told.`; toast('Changed. The group has been told.'); } }),
+ flex: a => guard(st.found || isCustom() ? `Switch to “${STOPN[+a]}”: about £${stopTotal(+a)} per person.` : `Switch to “${STOPN[+a]}”: ${BASE.stay(+a).n.toLowerCase()}${BASE.aft(+a).p ? ', ' + BASE.aft(+a).n.toLowerCase() : ''}.`, () => { st.flex = +a; if (isCustom()) st.seedSig = planSig(); }, () => { if (st.locked) { st.shareNote = `Changed: you switched the plan to “${STOPN[+a]}”. The group has been told.`; toast('Changed. The group has been told.'); } }),
  day: a => { st.open[a] = !st.open[a]; render(); },
  openAll: () => { const any = Object.values(st.open).some(Boolean); DIDX().forEach(i => st.open[i] = !any); render(); },
  vibe: a => { st.d.vibe = a; st.sheet = null; render(); toast('Vibe changed. Suggestions will lean this way.'); },
