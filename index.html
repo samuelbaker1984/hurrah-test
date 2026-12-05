@@ -1185,8 +1185,8 @@ const ACT = {
  fbName: () => { const v = (document.getElementById('fbName') || {}).value || ''; if (!v.trim()) return; fb.name = v.trim(); try { localStorage.setItem('hurrah-tester', fb.name); } catch (e) {} ACT.fbPin(); },
  fbPin: () => { const t = document.getElementById('fbText'); if (t) fb.text = t.value; fb.pin = true; st.tool = null; render(); },
  fbKind: a => { const t = document.getElementById('fbText'); if (t) fb.text = t.value; fb.kind = a; render(); },
- fbSend: async () => { const t = document.getElementById('fbText'); fb.text = t ? t.value.trim() : fb.text; if (!fb.text) { if (t) t.focus(); return; }
-  const r = fbRow(`${fb.kind === 'like' ? 'Like' : 'Needs work'}: ${fb.text}`, fb.spot); const ok = await fbSend(r);
+ fbSend: async () => { if (fb.busy) return; const t = document.getElementById('fbText'); fb.text = t ? t.value.trim() : fb.text; if (!fb.text) { if (t) t.focus(); return; }
+  const r = fbRow(`${fb.kind === 'like' ? 'Like' : 'Needs work'}: ${fb.text}`, fb.spot); fb.busy = true; const sb = document.querySelector('[data-act=fbSend]'); if (sb) { sb.disabled = true; sb.textContent = 'Sending…'; } const ok = await fbSend(r); fb.busy = false;
   if (ok) { fb.text = ''; fb.spot = ''; fb.sent++; st.tool = null; render(); toast('Sent to Sam. Thank you!'); fb.stuck.forEach(x => fbSend(x.r)); fb.stuck = []; }
   else { if (fb.stuck.length) r.path += ' | Stuck points: ' + fb.stuck.map(x => x.note).join('; '); fb.stuck = []; fb.link = fbUrl(r); render(); } },
  fbDone: () => { setTimeout(() => { fb.link = ''; fb.text = ''; fb.spot = ''; fb.sent++; st.tool = null; render(); toast('Thanks. Carry on testing.'); }, 300); },
