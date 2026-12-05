@@ -231,7 +231,7 @@ const parse = t => { const s = t || '', L = s.toLowerCase(); const o = {name:nul
  if (/not counting flights|excl(uding|\.)? flights|before flights|plus flights|not including flights|without flights|flights extra/.test(L)) o.incl = false; else if (/incl(uding|\.)? flights|with flights|flights included|all in/.test(L)) o.incl = true;
  o.must = MUSTS.filter(([r]) => r.test(L)).map(x => x[1]);
  const WANT = /\b(?:(?:i|we|he|she|they)(?:[’']d| would)?\s+(?:really\s+)?(?:want|wants|like|love|fancy|need)(?:\s+to\s+(?:do|have|go to|include|try|see|book))?|(?:would|[’']d)\s+love|keen on|must[- ]do(?:es|s)?(?: are| is)?:?|must[- ]haves?:?|must have|has to (?:be|include|have)|needs? to (?:be|include|have)|definitely|top of the list(?: is)?)\s+([^.;!?]+)/gi;
- for (const mm of s.matchAll(WANT)) { mm[1].split(/\s*(?:,|\band\b|\bplus\b|&)\s*/i).forEach(seg => { let c = seg.trim().replace(/^(?:a|an|the|some|to|go|do|have|one|two|a few|lots of)\s+/i, '').replace(/^(?:a|an|the|some)\s+/i, '').replace(/\s+(?:please|if possible|ideally|too|as well)$/i, '').trim();
+ for (const mm of s.matchAll(WANT)) { mm[1].split(/\s*(?:,|\band\b|\bplus\b|&)\s*/i).forEach(seg => { let c = seg.trim().replace(/^(?:some|a|an|any)\s+(?:sort|kind|type)s?\s+of\s+/i, '').replace(/^(?:a|an|the|some|to|go|do|have|one|two|a few|lots of)\s+/i, '').replace(/^(?:sort|kind|type)s?\s+of\s+/i, '').replace(/^(?:a|an|the|some)\s+/i, '').replace(/\s+(?:please|if possible|ideally|too|as well)$/i, '').trim();
   if (!c || c.length < 3 || c.length > 40 || /\d|£|€|\b(?:pounds?|quid|budget|people|persons?|us|time|fun|weekend|it|this|that|there|go|come|flying|flights?)\b/i.test(c)) return;
   const known = MUSTS.find(([r]) => r.test(c.toLowerCase())); const name = known ? known[1] : cap(c.replace(/sit down/i, 'sit-down'));
   if (!o.must.some(x => x.toLowerCase() === name.toLowerCase())) o.must.push(name); }); }
@@ -1267,7 +1267,7 @@ const kmTo = (a, b, c, d) => { const r = x => x * Math.PI / 180, R = 6371; const
 const distTxt = km => km < 0.8 ? `${Math.max(1, Math.round(km * 12))} min walk` : `${km.toFixed(1)} km away`;
 const runSearch = async place => {
  const q = encodeURIComponent(place); let g = null;
- const isPlace = x => ['place','boundary'].includes(x.class) || /city|town|village|island|archipelago|region|county|state|administrative|suburb|municipality|hamlet|national_park/.test(x.type + ' ' + (x.addresstype || ''));
+ const isPlace = x => !x.class || ['place','boundary'].includes(x.class) || /city|town|village|island|archipelago|region|county|state|administrative|suburb|municipality|hamlet|national_park/.test(x.type + ' ' + (x.addresstype || ''));
  const known = GAZ.find(z => z[1] === place || CANON[z[0]] === place); const urls = (known && !known[2]) ? [''] : known ? ['&countrycodes=gb'] : ['&countrycodes=gb', ''];
  for (const cc of urls) { const r = await fetch(`https://nominatim.openstreetmap.org/search?q=${q}&format=json&limit=5&addressdetails=1${cc}`, {headers:{'Accept':'application/json'}}); const j = await r.json(); const hit = (j || []).find(isPlace); if (hit) { g = hit; break; } }
  if (!g) throw new Error('not found');
