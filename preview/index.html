@@ -471,14 +471,15 @@ const R = {};
 const feat = (i, bg, fg, t, l, prev) => `<div class="card row" style="align-items:flex-start;gap:14px;padding:14px 16px">${ico(i, bg, fg, 44, 22)}<div style="flex:1"><p class="t">${t}</p><p class="s">${l}</p><div class="row" style="margin-top:10px;gap:8px;padding-top:10px;border-top:1px dashed var(--line);flex-wrap:wrap"><span style="font-size:13px;font-weight:700;color:var(--muted);font-style:italic">For example</span>${prev}</div></div></div>`;
 R.start = () => ({ h: `<div class="pad nt" style="gap:18px;min-height:100%">
 <div class="top"><span style="display:flex;flex-direction:column;gap:4px">${WORD}<span class="small" style="font-weight:700;color:var(--muted);padding-left:52px;margin-top:-6px">The hen and stag do organiser</span></span><button class="chip" data-act="signInStart">Sign in</button></div>
-<div class="tile" style="background:var(--violet);color:#fff;padding:22px 20px 22px;gap:0;flex:1">
+<div class="tile" style="background:var(--violet);color:#fff;padding:22px 20px 14px;gap:0;flex:1">
 <h1 style="font-size:46px;color:#fff">Big weekend.<br>No admin.</h1><p style="font-size:16px;font-weight:600;color:#E4DCFF;margin-top:10px">Free to plan. Upgrade and we book, chase and scan for you.</p>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 6px" aria-hidden="true">
+<div style="flex:1"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 6px" aria-hidden="true">
 <div style="transform:rotate(-3deg)">${poster('pamper', 'Emma’s last fling', 'HEN · LISBON', 128, 20, '', .45)}</div>
 <div style="transform:rotate(3deg)">${poster('night', 'Tom’s last stand', 'STAG · MAJORCA', 128, 20, '', .45)}</div></div>
-<p class="pnote" style="margin-top:14px;background:rgba(255,255,255,.12);color:#E4DCFF">In the real app, this is a short looping video of hen and stag weekends.</p></div>
-<button class="row" style="gap:12px;width:100%;min-height:64px;background:var(--ink);color:#fff;border-radius:999px;padding:8px 8px 8px 22px;text-align:left;font-weight:800;font-size:18px" data-go="brief"><span style="flex:1">Start a stag or hen do</span><span style="width:46px;height:46px;border-radius:23px;background:var(--lime);color:var(--ink);display:flex;align-items:center;justify-content:center;flex:none">${I('arrow', 22)}</span></button>
-<div class="row" style="justify-content:center;gap:22px;margin-top:-4px"><button class="link" data-go="how">See how it works</button><button class="link" data-act="example">See an example</button></div></div>` });
+<p class="pnote" style="margin-top:14px;background:rgba(255,255,255,.12);color:#E4DCFF">In the real app, this is a short looping video of hen and stag weekends.</p>
+<button class="row" style="gap:12px;width:100%;min-height:60px;background:var(--lime);color:var(--ink);border-radius:999px;padding:7px 7px 7px 22px;text-align:left;font-weight:800;font-size:18px;margin-top:18px" data-go="brief"><span style="flex:1">Start a stag or hen do</span><span style="width:46px;height:46px;border-radius:23px;background:var(--ink);color:var(--lime);display:flex;align-items:center;justify-content:center;flex:none">${I('arrow', 22)}</span></button>
+<button class="link" style="color:#fff;align-self:center;margin-top:8px" data-go="how">See how it works</button></div>
+</div>` });
 R.intro = () => R.start();
 
 
@@ -506,12 +507,12 @@ const FIELDS = d => [['Who', [d.name || d.type ? doNameOf(d) : null, d.n ? d.n +
  ['Must-dos', d.must.join(', ') || null, 'Must-dos: …'],
  ['Worries', [...d.worry, d.diet].filter(Boolean).join(', ') || null, 'Worries: …'],
  ...((d.notes || []).length ? [['Notes for the group', d.notes.join('; '), '']] : []), ...((d.qs || []).length ? [['Question for the group', d.qs.join(' '), '']] : [])];
-const pickedHTML = () => { const d = parse(st.notes); return `<p class="k row" style="gap:6px;color:var(--muted)">${I('spark', 16)}Picked up so far</p><div style="display:flex;gap:8px;overflow-x:auto;margin:8px -20px 0;padding:0 20px 4px;scrollbar-width:none;white-space:nowrap">${FIELDS(d).map(([k, v]) => v ? `<span class="chip" style="box-shadow:none;font-size:14px"><span style="color:var(--green)">${I('check', 16)}</span><span class="tx"><b>${k}:</b> ${esc(v)}</span></span>` : `<button class="chip" style="font-size:14px;background:#FEF3C7;color:#92400E;box-shadow:none" data-act="prompt" data-arg="${k}">${I('plus', 15)}${k}? Add it</button>`).join('')}</div>`; };
+const pickedHTML = () => { const d = parse(st.notes); return `<p class="k row" style="gap:6px;color:var(--muted)">${I('spark', 16)}${st.notes.trim() ? 'Picked up so far' : 'We’ll pick up'}</p><div style="display:flex;gap:8px;overflow-x:auto;margin:8px -20px 0;padding:0 20px 4px;scrollbar-width:none;white-space:nowrap">${FIELDS(d).map(([k, v]) => v ? `<span class="chip" style="box-shadow:none;font-size:14px"><span style="color:var(--green)">${I('check', 16)}</span><span class="tx"><b>${k}:</b> ${esc(v)}</span></span>` : `<button class="chip" style="font-size:14px;${st.notes.trim() ? 'background:#FEF3C7;color:#92400E' : 'background:#ECEAF2;color:var(--muted)'};box-shadow:none" data-act="prompt" data-arg="${k}">${st.notes.trim() ? `${I('plus', 15)}${k}? Add it` : k}</button>`).join('')}</div>`; };
 R.brief = () => ({ h: `<div class="pad nt" style="min-height:100%">${top('Step 1 of 3', `<button class="link" style="font-size:14px" data-sheet="restart">Start again</button>`)}<div><h1>Tell us about the do</h1><p class="sub" style="margin-top:8px">Write it how you’d say it. Only the app sees this.</p></div>
 <div style="position:relative"><textarea class="input" id="notes" rows="7" aria-label="Your notes about the do" style="padding-bottom:58px" placeholder="${st.listening ? 'Listening…' : 'e.g. Tom’s stag, about 12 of us, Majorca in June, 3 nights, £350 each including flights from Manchester. He really wants to go karting.'}">${esc(st.notes)}</textarea>
 <button data-act="listen" aria-label="${st.listening ? 'Stop talking' : 'Talk instead of typing'}" style="position:absolute;right:10px;bottom:10px;width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;background:${st.listening ? 'var(--violet)' : 'var(--ink)'};color:#fff;${st.listening ? 'box-shadow:0 0 0 6px rgba(91,46,255,.2)' : ''}">${I('mic', 20)}</button></div>
 <div class="row wrap" style="gap:6px 18px;margin-top:-4px"><button class="link" data-sheet="pastechat">${I('chat', 16)}Paste a WhatsApp chat</button><button class="link" data-act="useExample">${I('spark', 16)}Use the example</button><button class="link" data-act="undecided">${st.undecided ? 'We know where' : 'Not sure where yet?'}</button></div>
-<div id="picked" style="${st.notes.trim() ? '' : 'display:none'}">${pickedHTML()}</div>
+<div id="picked">${pickedHTML()}</div>
 <div style="flex:1"></div>
 <div style="position:sticky;bottom:0;padding:10px 0 4px;background:linear-gradient(rgba(246,244,250,0),var(--bg) 30%)"><button class="btn" id="buildBtn" data-act="build" ${st.notes.trim() ? '' : 'disabled'}>${I('spark', 20)}Build my plan</button><p class="small muted center" style="margin-top:8px">Read once to draft your plan, then deleted.</p></div></div>` });
 
@@ -1687,7 +1688,7 @@ setTimeout(() => { if (!fb.sent && !fb.nudged) { fb.nudge = true; render(); } },
 app.addEventListener('change', e => { if (e.target.matches('[data-scan]') && e.target.files && e.target.files.length) ACT.abScan(); if (e.target.matches('[data-photo]') && e.target.files && e.target.files.length) { const by = isP() ? me() : 'SB'; [...e.target.files].forEach((f, k) => PHUP.unshift({id:'u' + Date.now() + k, by, url:URL.createObjectURL(f)})); render(); toast(e.target.files.length === 1 ? 'Photo added.' : e.target.files.length + ' photos added.'); } });
 app.addEventListener('input', e => {
  const id = e.target.id;
- if (id === 'notes') { st.notes = e.target.value; const p = document.getElementById('picked'); if (p) { p.innerHTML = pickedHTML(); p.style.display = st.notes.trim() ? '' : 'none'; } const b = document.getElementById('buildBtn'); if (b) b.disabled = !st.notes.trim(); persist(); }
+ if (id === 'notes') { st.notes = e.target.value; const p = document.getElementById('picked'); if (p) { p.innerHTML = pickedHTML();  } const b = document.getElementById('buildBtn'); if (b) b.disabled = !st.notes.trim(); persist(); }
  if (id === 'reason') { st.reason = e.target.value; const b = document.getElementById('saveEdit'); if (b) b.disabled = !st.reason.trim(); }
  if (id === 'q') st.q = e.target.value;
  if (id === 'kWhat' || id === 'kAmt') { if (st.ks) { st.ks[id === 'kWhat' ? 'what' : 'amt'] = e.target.value; const a = parseFloat(st.ks.amt); const n = st.ks.who === 'all' ? kittyIn().length : st.ks.sel.length; const b = document.getElementById('kSave'); if (b) b.disabled = !(a > 0 && n); const t = document.getElementById('kEach'); if (t) t.textContent = kEachTxt(); } }
