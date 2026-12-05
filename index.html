@@ -219,11 +219,22 @@ const parse = t => { const s = t || '', L = s.toLowerCase(); const o = {name:nul
  if (m) { const num = /\d/.test(m[1]) ? m[1] : m[2], mon = /\d/.test(m[1]) ? m[2] : m[1]; o.month = MONTHS[MSH.indexOf(mon.slice(0, 3))]; o.day = +num; }
  if (/new year[’']?s eve|\bnye\b/.test(L)) { o.month = 'December'; o.day = 31; }
  m = L.match(/\b(one|two|three|four|five|1|2|3|4|5)\s+nights?\b/); if (m) o.nights = +m[1] || WORDN[m[1]] || {one:1,two:2,three:3,four:4,five:5}[m[1]];
- const NUM = '(\\d{1,3}(?:,\\d{3})+|\\d{2,5})(k)?'; const num = (a, k) => Math.round(+a.replace(/,/g, '') * (k ? 1000 : 1));
- m = s.match(new RegExp('£\\s?' + NUM + '\\s*(?:–|-|to)\\s*£?\\s?' + NUM, 'i')); if (m) { o.lo = num(m[1], m[2]); o.hi = num(m[3], m[4]); } else { m = s.match(new RegExp('£\\s?' + NUM, 'i')); if (m) o.hi = num(m[1], m[2]); }
- if (o.hi && /\b(in total|total budget|overall|between us|between all of us|for (?:the )?(?:whole )?group|altogether|all together)\b/.test(L)) o.total = true;
+ { const T = L.replace(/(\d),(\d{3})/g, '$1$2').replace(/(\d+(?:\.\d+)?)\s?k\b/g, (a, n) => String(Math.round(+n * 1000)));
+  const CUR = '(?:£|gbp\\s?|€|eur\\s?)', AFT = '(?:\\s?(?:pounds?|quid|gbp|euros?|eur|£))', PER = '(?:\\s?(?:each|per person|pp|p\\.p\\.?|a head|per head|a person|per guy|per girl|per lad|per bloke))';
+  const pick = re => { const m = T.match(re); return m; };
+  let m2 = pick(new RegExp(CUR + '?\\s?(\\d{2,6})' + AFT + '?\\s*(?:–|-|to|and)\\s*' + CUR + '?\\s?(\\d{2,6})(' + AFT + '|' + PER + ')', 'i')) || pick(new RegExp(CUR + '\\s?(\\d{2,6})\\s*(?:–|-|to)\\s*' + CUR + '?\\s?(\\d{2,6})', 'i'));
+  if (m2 && +m2[2] > +m2[1]) { o.lo = +m2[1]; o.hi = +m2[2]; }
+  else { m2 = pick(new RegExp(CUR + '\\s?(\\d{2,6})', 'i')) || pick(new RegExp('\\b(\\d{2,6})' + AFT, 'i')) || pick(new RegExp('\\b(\\d{2,6})' + PER, 'i')) || pick(/budget(?: is| of| about| around| roughly|:)*\s*(\d{2,6})\b/i);
+   if (m2) { o.hi = +m2[1]; const before = T.slice(Math.max(0, m2.index - 25), m2.index); if (/(at least|minimum|min\.?|from)\s*$/.test(before)) o.min = true; } }
+  if (/€|euro|\beur\b/.test(T) && o.hi) { o.hi = Math.round(o.hi * FX); if (o.lo) o.lo = Math.round(o.lo * FX); }
+  if (o.hi && /\b(in total|total budget|overall|between us|between all of us|for (?:the )?(?:whole )?group|altogether|all together|for everyone|for all of us)\b/.test(T) && !new RegExp(PER, 'i').test(T)) o.total = true; }
  if (/not counting flights|excl(uding|\.)? flights|before flights|plus flights|not including flights|without flights|flights extra/.test(L)) o.incl = false; else if (/incl(uding|\.)? flights|with flights|flights included|all in/.test(L)) o.incl = true;
  o.must = MUSTS.filter(([r]) => r.test(L)).map(x => x[1]);
+ const WANT = /\b(?:(?:i|we|he|she|they)(?:[’']d| would)?\s+(?:really\s+)?(?:want|wants|like|love|fancy|need)(?:\s+to\s+(?:do|have|go to|include|try|see|book))?|(?:would|[’']d)\s+love|keen on|must[- ]do(?:es|s)?(?: are| is)?:?|must[- ]haves?:?|must have|has to (?:be|include|have)|needs? to (?:be|include|have)|definitely|top of the list(?: is)?)\s+([^.;!?]+)/gi;
+ for (const mm of s.matchAll(WANT)) { mm[1].split(/\s*(?:,|\band\b|\bplus\b|&)\s*/i).forEach(seg => { let c = seg.trim().replace(/^(?:a|an|the|some|to|go|do|have|one|two|a few|lots of)\s+/i, '').replace(/^(?:a|an|the|some)\s+/i, '').replace(/\s+(?:please|if possible|ideally|too|as well)$/i, '').trim();
+  if (!c || c.length < 3 || c.length > 40 || /\d|£|€|\b(?:pounds?|quid|budget|people|persons?|us|time|fun|weekend|it|this|that|there|go|come|flying|flights?)\b/i.test(c)) return;
+  const known = MUSTS.find(([r]) => r.test(c.toLowerCase())); const name = known ? known[1] : cap(c.replace(/sit down/i, 'sit-down'));
+  if (!o.must.some(x => x.toLowerCase() === name.toLowerCase())) o.must.push(name); }); }
  if (/cheap|tight|skint|afford|nothing silly|keep (?:the )?costs? down|worried about (?:the )?(?:cost|money|price)|not too (?:expensive|pricey)|watch(?:ing)? the (?:cost|money|budget)/.test(L)) o.worry.push('Keep costs down');
  const tm = L.match(/\b(\d{1,2}(?::\d{2})?\s?am)\b/); const early = /early (?:flight|start|morning flight|take ?off)/.test(L) || (tm && /flight|take ?off|fly/.test(L) && parseInt(tm[1]) <= 8);
  if (early) o.worry.push('Early flight' + (tm ? ` (${tm[1].replace(/\s/g, '')} take-off)` : ''));
@@ -243,7 +254,7 @@ const slug = () => ((st.d.name || 'our') + '-' + (st.d.type || 'do')).toLowerCas
 const posterTitle = () => st.d.name ? `${st.d.name}’s last ${st.d.type === 'hen' ? 'fling' : 'stand'}` : (st.d.type === 'hen' ? 'The hen do' : st.d.type === 'stag' ? 'The stag do' : 'The big do');
 const gbp = v => '£' + Math.round(v).toLocaleString('en-GB');
 const perHead = v => v && st.d.total ? Math.round(v / N()) : v;
-const budgetText = d => !d.hi ? null : d.total ? `${d.lo ? gbp(d.lo) + '–' : ''}${gbp(d.hi)} in total` : d.lo ? `${gbp(d.lo)}–${gbp(d.hi)} each` : `${gbp(d.hi)} each`;
+const budgetText = d => !d.hi ? null : d.min ? `At least ${gbp(d.hi)} ${d.total ? 'in total' : 'each'}` : d.total ? `${d.lo ? gbp(d.lo) + '–' : ''}${gbp(d.hi)} in total` : d.lo ? `${gbp(d.lo)}–${gbp(d.hi)} each` : `${gbp(d.hi)} each`;
 const inclText = d => d.incl === true ? 'Including flights' : d.incl === false ? 'Before flights' : 'Flights? Not said';
 const SAMPLE = 'Tom’s stag! About 14 of us, Majorca in June, ideally Friday to Monday, flying from London. Budget about £350 each, including flights. He’d love quad biking. A few of the lads are worried about cost, so nothing silly.';
 const isUK = () => UK.includes(st.d.where) || !!st.d.uk || UKTOWNS.includes(st.d.where);
@@ -341,7 +352,7 @@ const share = () => shareOf(total());
 const priceTag = it => it.kitty ? 'Kitty' : it.p === 0 ? 'Free' : it.ok ? `<span style="color:var(--green)">✓</span> ${G2(it.p)}` : `£${Math.round(it.p)} est.`;
 const flightsIn = () => !isUK() && st.d.incl !== false; const flCost = () => isUK() ? 0 : flEst(); const planBudget = () => st.d.hi ? perHead(st.d.hi) - (flightsIn() ? flCost() : 0) : null; const allIn = () => share() + flCost();
 const budgetState = () => { const d = st.d; const useAll = flightsIn(); const s = Math.round(useAll ? allIn() : share()), hi = perHead(d.hi), lo = perHead(d.lo); const what = useAll ? 'With flights: ' : '';
- if (!hi) return ['grey', 'No budget set yet']; if (s > hi * 1.1) return ['red', `${what}about £${s - hi} over your budget`]; if (s > hi) return ['amber', `${what}about £${s - hi} over your budget`]; if (lo && s < lo) return ['green', `${what}about £${lo - s} under your budget`]; return ['green', `${what}within your budget`]; };
+ if (!hi) return ['grey', 'No budget set yet']; if (d.min) return s >= hi ? ['green', `${what}at or above your minimum`] : ['amber', `${what}about £${hi - s} under your minimum`]; if (s > hi * 1.1) return ['red', `${what}about £${s - hi} over your budget`]; if (s > hi) return ['amber', `${what}about £${s - hi} over your budget`]; if (lo && s < lo) return ['green', `${what}about £${lo - s} under your budget`]; return ['green', `${what}within your budget`]; };
 const BCOL = {red:['#FDE7E8','#B42318'], amber:['#FEF3C7','#92400E'], green:['var(--lime)','var(--ink)'], grey:['rgba(255,255,255,.18)','#fff']};
 
 /* bookings come from your own plan */
@@ -1262,7 +1273,7 @@ const runSearch = async place => {
  if (!g) throw new Error('not found');
  st.srch = 1; render();
  const la = +g.lat, lo = +g.lon, A = `(around:6000,${la},${lo})`, B = `(around:20000,${la},${lo})`;
- const ql = `[out:json][timeout:25];(nwr${A}["tourism"~"^(hotel|guest_house|hostel|apartment|motel)$"]["name"];nwr${A}["amenity"~"^(restaurant|pub|bar|nightclub|cafe)$"]["name"];nwr${B}["leisure"~"^(bowling_alley|escape_game|golf_course|trampoline_park|water_park|amusement_arcade|beach_resort)$"]["name"];nwr${B}["sport"~"^(karting|paintball|shooting|climbing|laser_tag|axe_throwing)$"]["name"];nwr${A}["amenity"~"^(casino|boat_rental)$"]["name"];nwr${B}["tourism"~"^(theme_park|zoo|attraction|museum)$"]["name"];nwr${B}["natural"="beach"]["name"];);out center tags 500;`;
+ const ql = `[out:json][timeout:25];(nwr${A}["tourism"~"^(hotel|guest_house|hostel|apartment|motel)$"]["name"];nwr${A}["amenity"~"^(restaurant|pub|bar|nightclub|cafe)$"]["name"];nwr${B}["leisure"~"^(bowling_alley|escape_game|golf_course|trampoline_park|water_park|amusement_arcade|beach_resort)$"]["name"];nwr${B}["sport"~"^(karting|paintball|shooting|climbing|laser_tag|axe_throwing)$"]["name"];nwr${A}["amenity"~"^(casino|boat_rental|stripclub)$"]["name"];nwr${B}["tourism"~"^(theme_park|zoo|attraction|museum)$"]["name"];nwr${B}["natural"="beach"]["name"];);out center tags 500;`;
  let j = null; for (const ep of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']) { try { const r = await fetch(ep, {method:'POST', body:new URLSearchParams({data:ql})}); if (!r.ok) continue; j = await r.json(); break; } catch (e) {} } if (!j) throw new Error('search failed');
  st.srch = 3; render();
 const els = (j.elements || []).map(e => { const t = e.tags || {}; const y = e.lat ?? (e.center || {}).lat, x = e.lon ?? (e.center || {}).lon; return {n:t.name, t, km: y ? kmTo(la, lo, y, x) : 9, web:t.website || t['contact:website'] || '', phone:t.phone || t['contact:phone'] || ''}; }).filter(e => e.n);
@@ -1276,7 +1287,8 @@ const els = (j.elements || []).map(e => { const t = e.tags || {}; const y = e.la
  const acts = uniq(els.filter(e => actOf(e.t))).sort((a, b) => { const ia = ACTS.findIndex(x => x[0] === actOf(a.t)[0]), ib = ACTS.findIndex(x => x[0] === actOf(b.t)[0]); const wa = want.includes(actOf(a.t)[1].toLowerCase().split(' ')[0]) ? -50 : 0, wb = want.includes(actOf(b.t)[1].toLowerCase().split(' ')[0]) ? -50 : 0; return (ia + wa + a.km / 5) - (ib + wb + b.km / 5); });
  const actsDistinct = acts.filter((e, i) => acts.findIndex(z => actOf(z.t)[0] === actOf(e.t)[0]) === i).concat(acts.filter((e, i) => acts.findIndex(z => actOf(z.t)[0] === actOf(e.t)[0]) !== i));
  const cc = (g.address || {}).country_code || ''; const town = (g.address || {}).town || (g.address || {}).city || (g.address || {}).village || place;
- st.found = {place: cap(place), town, cc, stays, food, pubs: pubs.concat(clubs), night: clubs.concat(pubs), cafes: cafes.concat(food.slice(3)), acts: actsDistinct, idx:0};
+ const strip = uniq(els.filter(e => e.t.amenity === 'stripclub'));
+ st.found = {strip, place: cap(place), town, cc, stays, food, pubs: pubs.concat(clubs), night: clubs.concat(pubs), cafes: cafes.concat(food.slice(3)), acts: actsDistinct, idx:0};
  st.srch = 4; return st.found; };
 const fItem = (slot, e, n) => { if (!e) return null; const sup = e.n; const web = e.web ? ' · website listed' : '';
  if (slot === 'stay') { const kind = {hotel:'Hotel', guest_house:'Guest house', hostel:'Hostel', apartment:'Apartments', motel:'Motel'}[e.t.tourism] || 'Hotel'; return {n:e.n, s:`${nights()} nights · ${kind} · ${distTxt(e.km)}`, p:45 * nights(), i:'bed', shared:true, sup, found:true}; }
@@ -1291,9 +1303,14 @@ const applyFound = () => { const F = st.found; if (!F) return; const k = F.idx |
  set('stay', fItem('stay', at(F.stays, 0))); set('tapas', fItem('food', at(F.food, 0), 'First night dinner')); set('quad', fItem('act', at(F.acts, 0)));
  set('aft', F.acts.length > 1 ? fItem('act', at(F.acts, 1)) : fItem('pub', at(F.pubs, 0))); set('dinner', F.food.length > 1 ? fItem('food', at(F.food, 1), 'Dinner') : null);
  set('night', fItem('night', at(F.night, 0))); set('brunch', fItem('brunch', at(F.cafes, 0)));
- if (ND() === 4) set('free', F.acts.length > 2 ? fItem('act', at(F.acts, 2)) : fItem('pub', at(F.pubs, 1)));
+ if (ND() === 4) set('free', F.acts.length > 2 ? fItem('act', at(F.acts, 2)) : F.pubs.length > (F.acts.length > 1 ? 0 : 1) ? fItem('pub', at(F.pubs, F.acts.length > 1 ? 0 : 1)) : null);
  const town = esc(F.town || F.place); const gap = {stay:{n:'Somewhere to stay', s:`${nights()} nights · we’ll find hotels and apartments in ${town}`, p:45 * nights(), i:'bed', shared:true, found:true}, tapas:{n:'First night dinner', s:`A restaurant in ${town}`, p:25, i:'fork', found:true}, quad:{n:'Group activity', s:`We’ll find activities near ${town}`, p:35, i:'bolt', found:true}, aft:{n:'Afternoon out', s:`Bars and sights in ${town}`, p:0, i:'sun', found:true}, dinner:{n:'Dinner', s:`A restaurant in ${town}`, p:25, i:'fork', found:true}, night:{n:'Night out', s:`Bars in ${town}`, p:20, i:'moon', kitty:true, found:true}, brunch:{n:'Brunch, then home', s:`A café in ${town}`, p:12, i:'fork', found:true}, free:{n:'Free day', s:`Explore ${town}`, p:0, i:'sun', found:true}};
- DAYS0().forEach(([, ks]) => ks.forEach(k => { if (!st.swaps[k] || !st.swaps[k].found) st.swaps[k] = gap[k]; })); Object.keys(st.added || {}).forEach(d => { st.added[d] = (st.added[d] || []).filter(x => x.found); }); };
+ DAYS0().forEach(([, ks]) => ks.forEach(k => { if (!st.swaps[k] || !st.swaps[k].found) st.swaps[k] = gap[k]; })); Object.keys(st.added || {}).forEach(d => { st.added[d] = (st.added[d] || []).filter(x => x.found); });
+ (st.d.must || []).forEach(m => { const ml = m.toLowerCase(); const its = Object.entries(st.swaps);
+  if (/dinner|meal|restaurant|steak|tasting/.test(ml) && st.swaps.dinner) { st.swaps.dinner = {...st.swaps.dinner, n:m, must:true}; return; }
+  if (/strip|gentlemen/.test(ml)) { const e = (F.strip || [])[0]; st.swaps.night = e ? {n:'Strip club', s:`${e.n} · ${distTxt(e.km)}`, p:30, i:'moon', must:true, sup:e.n, found:true} : {n:'Strip club', s:`We’ll find one in ${town}`, p:30, i:'moon', must:true, found:true}; return; }
+  const hit = its.find(([, it]) => it && it.n && it.n.toLowerCase().includes(ml.split(' ')[0])); if (hit) { st.swaps[hit[0]] = {...hit[1], must:true}; return; }
+  st.added[1] = (st.added[1] || []).concat([{n:m, s:`We’ll find this in ${town}`, p:30, i:'star', must:true, found:true}]); }); };
 const foundPool = icon => { const F = st.found; if (!F) return null; const names = allItems().map(x => x[1].sup);
  const pick = (a, slot) => a.filter(e => !names.includes(e.n)).slice(0, 6).map(e => { const it = fItem(slot, e); return [it.n, it.s, it.p, '', 'No rating in test data', distTxt(e.km)]; });
  return icon === 'bed' ? pick(F.stays, 'stay') : icon === 'bolt' ? pick(F.acts, 'act') : icon === 'fork' ? pick(F.food, 'food') : icon === 'moon' ? pick(F.night, 'night') : icon === 'sun' ? pick(F.pubs, 'pub') : null; };
