@@ -179,7 +179,7 @@ const WORD = '<span class="row" style="gap:10px"><span style="width:42px;height:
 const meta = (r, n, dist) => `<p class="row" style="gap:5px;margin-top:5px;font-size:13px;font-weight:600;flex-wrap:wrap">${r ? `${STAR}<b>${r}</b><span class="muted">(${n}) Google</span>` : `<span class="muted">${n}</span>`}<span class="muted">·</span><span class="row muted" style="gap:3px">${I('pin', 13)}${dist}</span></p>`;
 const ST = { done:['#0E9F55','Done','#DDF6E7','#08603F'], doing:['#F59E0B','In progress','#FEF3C7','#92400E'], todo:['#A09CB0','Not started','#EFEDF4','#5E5B6B'], late:['#E5484D','Overdue','#FDE7E8','#B42318'] };
 const sdot = (s_, w) => { const [c, word, bg, tc] = ST[s_]; return `<span class="pill" style="background:${bg};color:${tc}"><i style="width:8px;height:8px;border-radius:4px;background:${c};flex:none"></i>${w || word}</span>`; };
-const hmeAvatar = () => `<button data-sheet="acct" aria-label="Your account" style="border-radius:999px">${av('SB', 44)}</button>`;
+const hmeAvatar = () => isP() ? av(me() || 'SB', 44) : `<button data-sheet="acct" aria-label="Your account" style="border-radius:999px">${av('SB', 44)}</button>`;
 
 /* the brief */
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -252,7 +252,7 @@ const ansBase = () => { const a = asked().length; if (!st.shared) return 0; retu
 const hasAns = i => i === gSlot() ? st.shared : asked().indexOf(i) < ansBase();
 const answeredN = () => asked().filter(hasAns).length;
 const ANS = (wi, pi) => { const p = wi % 4; if (p === 1) return pi === 7 ? 'maybe' : 'yes'; if (p === 0) return pi % 2 ? 'no' : 'yes'; if (p === 2) return pi % 3 ? 'yes' : 'maybe'; return pi % 4 === 0 ? 'no' : pi % 4 === 2 ? 'maybe' : 'yes'; };
-const ansOf = (l, id) => { if (id === gSlot() && st.shared && st.guest.ans[l]) return st.guest.ans[l]; if (st.extra.includes(l)) return 'none'; const idx = asked().indexOf(id); if (idx < 0 || !hasAns(id)) return 'none'; return ANS(WKALL().findIndex(x => x[0] === l), PEOPLE.findIndex(p => p[0] === id)); };
+const ansOf = (l, id) => { if (id === gSlot() && st.shared && st.guest.going && l === st.date) return 'yes'; if (id === gSlot() && st.shared && st.guest.ans[l]) return st.guest.ans[l]; if (st.extra.includes(l)) return 'none'; const idx = asked().indexOf(id); if (idx < 0 || !hasAns(id)) return 'none'; return ANS(WKALL().findIndex(x => x[0] === l), PEOPLE.findIndex(p => p[0] === id)); };
 const tally = l => { const o = {yes:[], maybe:[], no:[], none:[]}; asked().forEach(i => o[ansOf(l, i)].push(i)); return o; };
 
 /* one headcount: invited (not you) · answered · going (you + guest of honour + yes/maybe) · paying (going minus guest of honour) */
@@ -261,7 +261,7 @@ const goingIds = () => st.lockedGoing || goingFor(st.date);
 const payIds = () => goingIds().filter(i => st.honPays || i !== 'TS');
 const C = () => { const g = goingIds().length; return { inv:INV(), going:g, pay:st.honPays ? g : g - 1 }; };
 const headline = () => st.date ? `${C().going} going · ${C().pay} paying` : st.shared ? `${INV()} invited · ${answeredN()} answered` : `${N()} people`;
-const ROLES = () => { const R = payIds().filter(i => i !== 'SB'); if (R.length < 5) return null; return {raj:R[0], dan:R[1], jack:R[2], lee:R[3], matt:R[4], ollie:R.length >= 6 ? R[R.length - 1] : null}; };
+const ROLES = () => { const R = payIds().filter(i => i !== 'SB'); if (R.length < 5) return null; if (st.viewAs === 'friend' && st.guest && R.includes(gSlot()) && R.length > 4) { R.splice(R.indexOf(gSlot()), 1); R.splice(3, 0, gSlot()); } return {raj:R[0], dan:R[1], jack:R[2], lee:R[3], matt:R[4], ollie:R.length >= 6 ? R[R.length - 1] : null}; };
 
 /* plan */
 const hasMust = w => st.d.must.some(m => m.toLowerCase().includes(w));
@@ -342,7 +342,7 @@ const PAYS = () => { const r = ROLES(); if (!r) return []; const b = B();
   {id:'p3', from:r.lee, to:'SB', how:[['Friday tapas: their items', b.lee],[`Your share of the airport taxis. ${PN(r.lee)} pays ${PN(r.jack)} this for you, so you don’t have to.`, -b.taxi]]},
   {id:'p4', from:r.lee, to:r.jack, how:[['Airport taxis: their share', b.taxi],['Airport taxis: your share, passed on', b.taxi]]},
   {id:'p5', from:r.dan, to:r.jack, how:[['Airport taxis: their share', b.taxi]]}];
- const x = st.extraBill; if (x && x.eq) x.ids.filter(i => i !== 'SB' && !(x.honour && i === 'TS')).forEach(i => { const row = rows.find(z => z.from === i && z.to === 'SB'); const line = [`${x.t}: an equal share`, x.e / x.n]; if (row) row.how.push(line); else rows.push({id:'x' + i, from:i, to:'SB', how:[line]}); });
+ const x = st.extraBill; if (x && x.eq) { const by = x.by || 'SB'; x.ids.filter(i => i !== by && !(x.honour && i === 'TS')).forEach(i => { const row = rows.find(z => z.from === i && z.to === by); const line = [`${x.t}: an equal share`, x.e / x.n]; if (row) row.how.push(line); else rows.push({id:'x' + i, from:i, to:by, how:[line]}); }); }
  rows.forEach(z => { z.e = z.how.reduce((a, h) => a + h[1], 0); z.g = gb(z.e); }); return rows; };
 const setl = id => st.settle[id] || (id === 'p1' || id === 'p2' ? 'said' : 'open');
 const owedToYouG = () => p2(PAYS().filter(p => p.to === 'SB' && setl(p.id) !== 'done').reduce((a, p) => a + p.g, 0));
@@ -386,7 +386,8 @@ const poster = (th, title, sub, h, size, extra = '', zoom = 1) => { const [bg, f
 const doPoster = (h = 140, size = 30, right = '') => poster(st.d.vibe, posterTitle(), `${(st.d.where || 'Where TBC').toUpperCase()} · ${whenText().toUpperCase()}`, h, size, `<div class="row between wrap" style="margin-top:12px;position:relative;gap:8px">${pill(countdown(), 'var(--lime)', 'var(--ink)')}${right ? `<span class="pill" style="background:rgba(255,255,255,.92);color:var(--ink)">${right}</span>` : ''}</div>`);
 
 const TABS = [['home','Home','home'],['cal','Itinerary','itin'],['group','Group','group'],['receipt','Bills','bills'],['kitty','Kitty','kitty']];
-const tabbar = active => `<nav class="tabbar" aria-label="Main">${TABS.map(([i, l, s]) => `<button class="tab${active === s ? ' on' : ''}" data-tab="${s}">${I(i, 21)}<span>${l}</span></button>`).join('')}</nav>`;
+const PTABS = [['home','Home','home'],['cal','Itinerary','itin'],['receipt','Bills','bills'],['kitty','Kitty','kitty']];
+const tabbar = active => `<nav class="tabbar" aria-label="Main">${(isP() ? PTABS : TABS).map(([i, l, s]) => `<button class="tab${active === s ? ' on' : ''}" data-tab="${s}">${I(i, 21)}<span>${l}</span></button>`).join('')}</nav>`;
 const pageTop = (title, right) => `<div class="top"><span class="row" style="gap:10px;min-width:0">${st.stack.length ? `<button class="iconbtn" data-back aria-label="Back">${I('back', 24)}</button>` : ''}<h1 style="font-size:32px">${title}</h1></span>${right ?? hmeAvatar()}</div>`;
 const howMoney = () => `<div class="card" style="background:var(--vt)"><p class="t row" style="gap:8px;color:var(--violet)">${I('shield', 20)}How the money works</p><div style="display:grid;gap:10px;margin-top:12px">${[['group','Friends pay you their share.'],['money','You pay the suppliers.'],['receipt','We track every pound, and never hold any money.'],['plane','Flights are the one thing everyone books themselves.']].map(([i, t]) => `<div class="row" style="gap:10px">${ico(i, '#fff', V, 32, 16)}<p style="font-size:15px;font-weight:600">${t}</p></div>`).join('')}</div></div>`;
 const ffCard = () => '';
@@ -586,7 +587,7 @@ const pchip = (state, text) => { const c = {done:['#DDF6E7','#08603F','#0E9F55']
 
 const depDueOff = () => dueOff() - 28;
 const moneyOf = i => { const d = st.dep[i], b = st.bal[i], bal = balOf(); const trip = ['trip','after'].includes(st.stage);
- const its = [[`Deposit`, DEP, d === 'paid' ? 'paid' : d === 'said' ? 'said' : 'due', depDueOff()], [`Balance`, bal, b === 'paid' ? 'paid' : st.balReq ? 'due' : 'later', dueOff()]];
+ const its = [[`Deposit`, DEP, d === 'paid' ? 'paid' : d === 'said' ? 'said' : 'due', depDueOff()], [`Balance`, bal, b === 'paid' ? 'paid' : b === 'said' ? 'said' : st.balReq ? 'due' : 'later', dueOff()]];
  if (trip) PAYS().filter(p => p.from === i).forEach(p => its.push([`Bills: to ${p.to === 'SB' ? 'you' : PN(p.to)}`, p.g, setl(p.id) === 'done' ? 'paid' : 'due', null]));
  const paid = p2(its.filter(x => x[2] === 'paid').reduce((a, x) => a + x[1], 0)), due = p2(its.filter(x => ['due','said'].includes(x[2])).reduce((a, x) => a + x[1], 0));
  const dates = its.filter(x => ['due','said'].includes(x[2]) && x[3] != null).map(x => x[3]); const by = dates.length ? Math.min(...dates) : null;
@@ -919,7 +920,7 @@ ${pollList().map((w, n) => `<div class="card"><p class="t">${wkLong(w)}</p><div 
 <button class="btn" id="gSend" data-act="gSend" ${/@|\d{6,}/.test(st.gContact.replace(/\s/g, '')) ? '' : 'disabled'}>Send my answers</button>`;
   else body = `<div class="center" style="padding:24px 0">${ico('check', GT, GR, 64, 30)}<h2 style="margin-top:14px">Thanks, ${esc(st.gName)}!</h2><p class="sub" style="margin-top:8px">Sam will confirm the date. We’ll message ${esc(st.gContact)} when it’s set, and when there’s anything to pay.</p></div>
 <div class="card" style="padding:4px 16px">${pollList().map((w, n) => `<div class="item"><span class="t" style="font-size:15px">${wkLong(w)}</span>${sdot(st.gAns[n] === 'Yes' ? 'done' : st.gAns[n] === 'Maybe' ? 'doing' : 'todo', st.gAns[n])}</div>`).join('')}</div>
-<button class="btn ghost sm" data-act="gChange">Change my answers</button><button class="btn ghost sm" data-sheet="gplan">See the draft plan</button>`;
+${isP() ? `<button class="btn" data-act="pOpen">Open your trip</button>` : ''}<button class="btn ghost sm" data-act="gChange">Change my answers</button><button class="btn ghost sm" data-sheet="gplan">See the draft plan</button>`;
  } else { const nm = st.gName || 'Raj'; body = `${pv}${doPoster(130, 30)}
 <div class="card"><p class="k">Your share</p><p class="d" style="font-size:40px;margin-top:6px">About ${r0(share())}</p><p class="s">${st.gPaid ? `Deposit sent · ${G2(balOf())} balance left, due ${fmtOff(dueOff())}` : `£${DEP} deposit now · then ${G2(balOf())} by ${fmtOff(dueOff())}`}</p><button class="link" data-sheet="gplan">See the plan and breakdown</button></div>
 ${breakdown}
@@ -1059,6 +1060,64 @@ ${st.locked && st.stage === 'plan' && bkItems().some(([k, it]) => bkState(k, it)
 ${st.locked && st.stage === 'plan' && st.repliesIn ? ffCard('trip', `${monthsWord()} later`, `Skip to the trip: ${dayStr(1)}.`) : ''}
 ${trip ? ffCard('after', 'The week after', 'Skip to after the trip.') : ''}
 ${st.stage === 'after' ? `<button class="card row" style="gap:12px;width:100%" data-go="brief">${ico('plus', VT, V, 40, 18)}<span style="flex:1"><span class="t" style="display:block">Plan another do with this group</span><span class="s" style="display:block">Same people, one tap to invite them.</span></span>${I('arrow', 20)}</button>` : ''}</div>` }; };
+
+/* participant screens */
+const pTop = (title, right) => `<div class="top"><span class="row" style="gap:10px;min-width:0">${st.stack.length ? `<button class="iconbtn" data-back aria-label="Back">${I('back', 24)}</button>` : ''}<h1 style="font-size:32px">${title}</h1></span>${right ?? av(me() || 'SB', 44)}</div>`;
+const pRow = (i, t, sub, go, right = '') => `<button class="item" style="width:100%;text-align:left;gap:12px" ${go}>${icoOf(i, 40, 19)}<span style="flex:1;min-width:0"><span class="t" style="display:block;font-size:15.5px">${t}</span><span class="s" style="display:block;margin:0">${sub}</span></span>${right || `<span style="color:var(--muted);flex:none">${I('arrow', 18)}</span>`}</button>`;
+const goAttr = g => !g ? '' : g.startsWith('go:') ? (([, sc, a]) => `data-go="${sc}"${a ? ` data-arg="${a}"` : ''}`)(g.split(':')) : `data-tab="${g.slice(4)}"`;
+R.phome = () => { if (!st.guest) return R.guest(); const t = pTodos(); const trip = st.stage === 'trip'; const sat = dayItems(1)[0]; const m = moneyOf(me()); const c = C();
+ const going = !st.date || goingIds().includes(me());
+ return { tab:'home', h: `<div class="pad">${pTop('Home')}
+${doPoster(130, 30, !st.date ? 'You’ve answered' : going ? 'You’re going' : 'Not going')}
+${trip && sat ? `<div class="card row" style="gap:12px">${icoOf(sat[1].i, 44, 20)}<div style="flex:1"><p class="k">Next up · ${TIMES[sat[0]] || '10:00'}</p><p class="t">${esc(sat[1].n)}</p><p class="s">${esc(sat[1].s)}</p></div></div>` : ''}
+<div class="card" style="box-shadow:inset 0 0 0 2px var(--violet)"><div class="row" style="gap:10px"><span class="ico" style="width:34px;height:34px;border-radius:17px;background:${t.some(x => x[3] && !x[0].startsWith('clock')) ? 'var(--violet)' : 'var(--green)'};color:#fff">${I(t.some(x => x[3] && x[0] !== 'clock') ? 'bell' : 'check', 16)}</span><span class="t" style="font-size:18px">${t.length ? 'What you need to do' : 'Nothing to do right now'}</span></div>
+${t.length ? `<div style="margin-top:6px">${t.map(([i, ti, sub, g]) => g ? pRow(i, ti, sub, goAttr(g)) : `<div class="item" style="gap:12px">${icoOf(i, 40, 19)}<span style="flex:1;min-width:0"><span class="t" style="display:block;font-size:15.5px">${ti}</span><span class="s" style="display:block;margin:0">${sub}</span></span></div>`).join('')}</div>` : `<p class="s" style="margin-top:8px">We’ll message you when there’s something to do.</p>`}</div>
+<div><p class="k" style="margin:4px 4px 10px">Your trip</p><div class="card" style="padding:4px 16px">
+${pRow('cal', 'The plan', `${st.date ? wkLong(st.date) : 'Dates to be agreed'} · ${esc(st.d.where || '')}`, 'data-tab="itin"')}
+${pRow('money', 'Your costs', `About ${r0(share())} · ${G2(m.its.filter(x => ['Deposit','Balance'].includes(x[0]) && x[2] === 'paid').reduce((t, x) => t + x[1], 0))} paid so far`, 'data-go="pcost"')}
+${pRow('group', 'Who’s going', st.date ? `${c.going} going, including you` : `${answeredN()} of ${INV()} have answered`, 'data-sheet="pgoing"')}
+${['trip','after'].includes(st.stage) ? pRow('receipt', 'Bills', pOwes().some(p => setl(p.id) === 'open') ? 'You owe money from the trip' : 'You’re all square', 'data-tab="bills"') + pRow('kitty', 'Kitty', `${E0(kittyLeft())} left · ${nmP(st.kitty.keeper)} holds it`, 'data-tab="kitty"') : ''}
+${pRow('mail', 'Your answers', !st.date ? 'Change which weekends work for you' : 'The weekends you said you could make', 'data-act="pAnswers"')}
+</div></div></div>` }; };
+SH.pgoing = () => { const ids = st.date ? goingIds() : asked().filter(hasAns); return `<div class="handle"></div><h2>${st.date ? 'Who’s going' : 'Who’s answered'}</h2><div class="card" style="padding:4px 16px;margin-top:10px">${ids.map(i => `<div class="item" style="gap:10px"><span class="row" style="gap:10px">${av(i, 34)}<span class="t" style="font-size:15px">${i === me() ? 'You' : i === 'SB' ? 'Sam (organising)' : esc(PN(i))}${i === 'TS' ? ' · guest of honour' : ''}</span></span></div>`).join('')}</div><button class="btn ghost sm" data-close>Close</button>`; };
+R.pcost = () => { const m = moneyOf(me()); const c = C(); const part = total() * (c.going / c.pay - 1);
+ return { h: `<div class="pad">${pTop('Your costs')}
+<div class="card" style="padding:16px"><div class="row between" style="align-items:baseline"><span class="d" style="font-size:22px;color:var(--violet)">About ${r0(share())}</span><span class="s" style="margin:0">your share, paid to Sam</span></div>
+<div style="margin-top:6px">${(st.honPays ? [['The weekend', `About ${r0(share())}`]] : [['The weekend', `About ${r0(total())}`], [`Your part of ${hon()}’s share`, `About ${r0(part)}`]]).map(([a, b]) => `<div class="mrow"><span class="muted">${a}</span><b>${b}</b></div>`).join('')}</div>
+${!st.locked ? `<p class="s" style="margin:8px 0 0">This can still change as people join or drop out. It’s fixed when Sam locks the guest list.</p>` : ''}</div>
+<div><p class="k" style="margin:4px 4px 10px">Payments</p><div class="card" style="padding:4px 16px">${m.its.map(([l, g, s_, off]) => { const k = l === 'Deposit' ? 'dep' : l === 'Balance' ? 'bal' : null; const st_ = s_ === 'paid' ? ['done', 'Paid'] : s_ === 'said' ? ['doing', 'Sent, Sam to confirm'] : s_ === 'later' || (k === 'dep' && !st.locked) ? ['todo', 'Not asked for yet'] : ['doing', off != null ? `Due ${fmtOff(off)}` : 'Due now'];
+  return `<${k && s_ !== 'paid' && st_[1] !== 'Not asked for yet' ? `button data-go="ppay" data-arg="${k}"` : 'div'} class="item" style="width:100%;text-align:left"><span><span class="t" style="display:block;font-size:15px">${l}</span>${sdot(st_[0], st_[1])}</span><b>${G2(g)}</b></${k && s_ !== 'paid' && st_[1] !== 'Not asked for yet' ? 'button' : 'div'}>`; }).join('')}</div></div>
+<div class="card" style="background:#FAFAFC;box-shadow:inset 0 0 0 1.5px #DAD7E3"><p class="t" style="font-size:15px">Plus your flights</p><p class="s">Not booked or paid through the app. About £${flEst()} return, estimated.</p>${skyBtn()}</div>
+<p class="s" style="margin:0 4px">The app never holds money. You pay Sam directly, and the app keeps track.</p></div>` }; };
+R.ppay = () => { const k = st.arg === 'bal' ? 'bal' : 'dep'; const amt = k === 'dep' ? DEP : balOf(); const due = k === 'dep' ? depDueOff() : dueOff(); const state = k === 'dep' ? st.dep[me()] : st.bal[me()];
+ return { h: `<div class="pad">${pTop(k === 'dep' ? 'Pay your deposit' : 'Pay the balance')}
+<div class="card" style="padding:16px"><p class="s" style="margin:0">Amount</p><p class="d" style="font-size:28px;color:var(--violet);margin-top:2px">${G2(amt)}</p><p class="s" style="margin:4px 0 0">Due ${fmtOff(due)}${k === 'bal' ? ` · your share of about ${r0(share())}, minus the £${DEP} deposit` : ''}</p></div>
+<div class="card"><div class="row between"><p class="t">Pay Sam by bank transfer</p><button class="link row" data-toast="Bank details copied.">${I('copy', 16)}Copy</button></div>
+<div style="margin-top:10px;display:grid;gap:8px;font-size:15px">${[['Name','Sam Baker'],['Sort code','04-00-04'],['Account','12345678'],['Reference', pRef(k === 'dep' ? 'DEP' : 'BAL')]].map(([a, b]) => `<div class="row between" style="gap:10px"><span class="muted">${a}</span><b style="text-align:right">${esc(b)}</b></div>`).join('')}</div><p class="pnote" style="margin-top:8px">Sample bank details for testing.</p></div>
+${state === 'paid' ? `<div class="note" style="background:var(--gt);color:#08603F">Paid and confirmed by Sam.</div>` : state === 'said' ? `<div class="note">You’ve said you’ve paid. Sam will confirm when it arrives.</div><button class="btn ghost sm" data-act="pUnpay" data-arg="${k}">I haven’t paid yet</button>` : `<button class="btn" data-act="pPaid" data-arg="${k}">I’ve paid</button><p class="s" style="margin:0 4px">Tap this once you’ve made the transfer. Sam gets a message to check it’s arrived.</p>`}
+<p class="s" style="margin:0 4px">The app never holds money. You pay Sam directly.</p></div>` }; };
+R.pbills = () => { if (!['trip','after'].includes(st.stage)) return { tab:'bills', h: `<div class="pad">${pTop('Bills')}<div class="card center" style="padding:28px 18px;display:flex;flex-direction:column;align-items:center;gap:8px">${ico('receipt', VT, V, 60, 28)}<h2 style="margin-top:6px">Bills open on the trip</h2><p class="sub">When someone pays for the group, they add the bill here and the app works out who owes who.</p></div></div>` };
+ const owes = pOwes(), owed = pOwed(); const open = owes.filter(p => setl(p.id) !== 'done'); const tot = p2(open.reduce((a, p) => a + p.g, 0)); const b = B(); const x = st.extraBill;
+ const row = p => { const s_ = setl(p.id); const op = st.how[p.id]; const toMe = p.to === me();
+  return `<div style="border-top:1px solid #EFEDF4;padding:12px 0"><div class="row between" style="align-items:flex-start"><span class="row" style="gap:10px">${av(toMe ? p.from : p.to, 36)}<span><span class="t" style="display:block;font-size:15px">${toMe ? `${esc(nmP(p.from))} pays you` : `You pay ${esc(nmP(p.to))}`}</span><span class="s" style="display:block">${s_ === 'done' ? 'Paid and confirmed' : s_ === 'said' ? (toMe ? `${esc(nmP(p.from))} says they’ve paid` : `Sent, ${esc(nmP(p.to))} to confirm`) : 'Not paid yet'}</span></span></span><span style="text-align:right"><span class="price" style="display:block;color:${s_ === 'done' ? 'var(--green)' : 'var(--ink)'}">${G2(p.g)}</span><span class="s" style="display:block">${E2(p.e)}</span></span></div>
+<div class="row between" style="margin-top:6px"><button class="link" style="font-size:14px" data-act="how" data-arg="${p.id}">How we worked this out</button>${!toMe && s_ === 'open' ? `<button class="pbtn" data-act="pSettle" data-arg="${p.id}">I’ve paid</button>` : toMe && s_ === 'said' ? `<button class="pbtn" style="background:var(--gt);color:#08603F" data-act="settleOk" data-arg="${p.id}">Confirm received</button>` : ''}</div>
+${op ? `<div style="background:var(--bg);border-radius:12px;padding:6px 12px;margin-top:8px">${p.how.map(([l, e]) => `<div class="mrow"><span class="muted">${esc(l)}</span><b>${E2(e)}</b></div>`).join('')}</div>` : ''}</div>`; };
+ return { tab:'bills', h: `<div class="pad">${pTop('Bills')}
+<div class="tile" style="background:${tot ? 'var(--lime)' : 'var(--gt)'};padding:18px"><span class="k" style="color:#3D4A00">${tot ? 'You owe' : 'You’re all square'}</span><p class="d" style="font-size:32px;margin-top:4px">${G2(tot)}</p><p class="small" style="color:#3D4A00">Settles in pounds at today’s rate. Receipts were in euros.</p></div>
+${owes.length ? `<div class="card" style="padding:4px 16px 4px"><p class="k" style="margin:12px 0 0">What you owe</p>${owes.map(row).join('')}</div>` : ''}
+${owed.length ? `<div class="card" style="padding:4px 16px 4px"><p class="k" style="margin:12px 0 0">Owed to you</p>${owed.map(row).join('')}</div>` : ''}
+${st.stage === 'trip' ? `<button class="btn" data-act="openAdd">${I('plus', 20)}Add a bill you paid</button>` : ''}
+<div><p class="k" style="margin:4px 4px 10px">Bills on this trip</p><div class="card" style="padding:4px 16px">
+${x ? `<div class="item"><span><span class="t" style="display:block;font-size:15px">${esc(x.t)}</span><span class="s" style="display:block;margin:0">Paid by ${esc(nmP(x.by || 'SB'))} · ${E2(x.e)}</span></span><b>${x.eq ? G2(gb(x.e / x.n)) + ' each' : 'By item'}</b></div>` : ''}
+<div class="item"><span><span class="t" style="display:block;font-size:15px">Friday tapas</span><span class="s" style="display:block;margin:0">Paid by Sam · split by item</span></span><b>Yours: ${E2(b.lee)}</b></div>
+<div class="item"><span><span class="t" style="display:block;font-size:15px">Airport taxis</span><span class="s" style="display:block;margin:0">Paid by ${esc(nmP(ROLES() ? ROLES().jack : 'SB'))} · split equally</span></span><b>Yours: ${E2(b.taxi)}</b></div></div></div></div>` }; };
+R.pkitty = () => { const trip = st.stage === 'trip'; const left = kittyLeft(); const keeper = nmP(st.kitty.keeper);
+ if (!['trip','after'].includes(st.stage)) return { tab:'kitty', h: `<div class="pad">${pTop('Kitty')}<div class="card center" style="padding:28px 18px;display:flex;flex-direction:column;align-items:center;gap:8px">${ico('kitty', VT, V, 60, 28)}<h2 style="margin-top:6px">The kitty opens on the trip</h2><p class="sub">Everyone puts in the same amount on day 1 for rounds and taxis. One person holds it and logs what’s spent.</p></div></div>` };
+ return { tab:'kitty', h: `<div class="pad">${pTop('Kitty')}
+<div class="tile" style="background:var(--violet);color:#fff;padding:18px;gap:0"><span class="k" style="color:#D9D0FF">Left in the kitty</span><p class="d" style="font-size:32px;margin-top:4px">${E0(left)}</p><p style="font-size:14px;color:#E4DCFF">About ${r0(gb(left))} · ${esc(keeper)} holds it</p></div>
+<div class="card"><div class="row between" style="gap:10px"><span><span class="t" style="display:block;font-size:15px">Your €${st.kitty.amt}</span><span class="s" style="display:block;margin:0">${pKittyIn() ? 'Put in. Thanks!' : `Pay ${esc(keeper)} by bank transfer or cash`}</span></span>${pKittyIn() ? sdot('done', 'In') : trip ? `<button class="pbtn" data-act="pKitty">I’ve put mine in</button>` : sdot('todo', 'Not in')}</div></div>
+<div><p class="k" style="margin:4px 4px 10px">Spent so far</p><div class="card" style="padding:4px 16px">${SPENDS().map(([i, t, sub, e]) => `<div class="item" style="gap:12px">${icoOf(i, 38, 18)}<span style="flex:1;min-width:0"><span class="t" style="display:block;font-size:15px">${t}</span><span class="s" style="display:block;margin:0">${sub}</span></span><b>${E0(e)}</b></div>`).join('')}</div></div>
+<p class="s" style="margin:0 4px">${st.stage === 'after' ? 'What’s left goes back to everyone, in proportion to what they put in.' : 'If it runs low, the keeper can ask everyone to top up.'}</p></div>` }; };
 R.todo = () => { const t = todos(); return { h: `<div class="pad nt">${top('To do')}<div><h1>To do</h1><p class="sub" style="margin-top:8px">${t.length ? 'Everything waiting on you, most urgent first.' : 'Nothing needs you right now.'}</p></div>${t.length ? `<div class="card" style="padding:4px 16px">${t.map(todoRow).join('')}</div>` : `<div class="card center" style="padding:28px">${ico('check', GT, GR, 56, 26)}<p class="t" style="margin-top:10px">All clear</p></div>`}</div>` }; };
 R.bookings = () => ({ h: `<div class="pad nt">${top('Book everything')}<div><h1>Bookings</h1><p class="sub" style="margin-top:8px">From your plan. The app emails each supplier for you and reads their replies. Nothing is sent or booked without your OK.</p></div><div class="card" style="padding:4px 16px">${bookingRows()}</div></div>` });
 R.money = () => { const c = C(); const os = outs(); const left = leftWithYou();
@@ -1080,7 +1139,7 @@ const KEEP = ['guest','notes','d','flex','swaps','removed','added','flights','ci
 const TSTEPS = [['chat','Tell us the idea','The brief, and what the app picked up',['idea'],'playback'],['receipt','Get a costed plan','The weekend, priced per person',['saved'],'plan'],['cal','Pick dates and invite','Friends have answered the dates poll',['signed','answers'],'results'],['lock','Lock the guest list','Dates agreed, ready to lock',['signed','answers','date'],'lock'],['mail','Book everything','Supplier replies are in',['signed','answers','date','lock','asked','replies'],'home'],['money','Collect the money','Deposits in, balance requested',['signed','answers','date','lock','asked','replies','balreq'],'money'],['kitty','Enjoy the trip','Day 2: itinerary, bills and the kitty',['signed','answers','date','lock','asked','replies','balreq','trip'],'trip'],['check','Settle up','After the trip: who owes who',['signed','answers','date','lock','asked','replies','balreq','trip','after'],'settle']];
 const pOk = () => st.planOk !== false;
 const curStep = () => st.stage === 'after' ? 7 : st.stage === 'trip' ? 6 : st.locked && st.balReq ? 5 : st.locked ? 4 : st.date ? 3 : st.signed && !pOk() ? 0 : st.signed && !st.pollSaved && !st.shared ? 1 : st.signed ? 2 : st.seeded && ['plan','flights'].includes(st.screen) ? 1 : st.seeded || st.notes ? 0 : -1;
-const timeList = () => { const ci = curStep(); return `<div class="card" style="padding:4px 14px;box-shadow:inset 0 0 0 1.5px var(--line)">${TSTEPS.map(([i, t, d], n) => `<button class="item" style="gap:12px;${n === ci ? 'background:var(--lt);margin:0 -14px;padding:12px 14px;width:calc(100% + 28px);border-radius:0' : ''}" data-act="timeTo" data-arg="${n}"><span class="ico" style="width:34px;height:34px;border-radius:17px;flex:none;background:${n < ci ? 'var(--green)' : n === ci ? 'var(--violet)' : '#A09CB0'};color:#fff">${n < ci ? I('check', 17) : `<b class="d" style="font-size:15px">${n + 1}</b>`}</span><span style="flex:1;min-width:0"><span class="t" style="display:block;font-size:15.5px">${t}</span><span class="s" style="display:block">${n === ci ? '<b style="color:var(--violet)">You are here</b> · ' : ''}${d}</span></span><span style="color:var(--muted);flex:none">${I('arrow', 18)}</span></button>`).join('')}</div>${ffBack.length ? `<button class="btn ghost sm" data-act="ffUndo">⏪ Undo last jump</button>` : ''}`; };
+const timeList = () => { const ci = sCur(); return `<div class="card" style="padding:4px 14px;box-shadow:inset 0 0 0 1.5px var(--line)">${SSTEPS().map(([i, t, d], n) => `<button class="item" style="gap:12px;${n === ci ? 'background:var(--lt);margin:0 -14px;padding:12px 14px;width:calc(100% + 28px);border-radius:0' : ''}" data-act="${isP() ? 'pTimeTo' : 'timeTo'}" data-arg="${n}"><span class="ico" style="width:34px;height:34px;border-radius:17px;flex:none;background:${n < ci ? 'var(--green)' : n === ci ? 'var(--violet)' : '#A09CB0'};color:#fff">${n < ci ? I('check', 17) : `<b class="d" style="font-size:15px">${n + 1}</b>`}</span><span style="flex:1;min-width:0"><span class="t" style="display:block;font-size:15.5px">${t}</span><span class="s" style="display:block">${n === ci ? '<b style="color:var(--violet)">You are here</b> · ' : ''}${d}</span></span><span style="color:var(--muted);flex:none">${I('arrow', 18)}</span></button>`).join('')}</div>${ffBack.length ? `<button class="btn ghost sm" data-act="ffUndo">⏪ Undo last jump</button>` : ''}`; };
 const STAGEINFO = () => [
  ['The organiser has typed their idea. The app has picked out where, when, who and the budget.', 'Check the costed plan the app built, change anything, then save it.', 'Home, then tap “The plan”.'],
  ['The app has built a priced weekend and the organiser has saved it.', 'Choose 2 to 4 possible weekends and send the invite link to the group chat.', 'Home, then “Dates and invites”.'],
@@ -1090,16 +1149,16 @@ const STAGEINFO = () => [
  ['Bookings are made, most deposits are in and the balance has been requested.', 'Chase anyone still to pay, then pay the suppliers’ balances before the trip.', 'The Group tab, and Home then “Collect the money”.'],
  ['Everything is booked and paid. It’s day 2 of the trip.', 'Add bills as they happen and use the kitty for shared rounds.', 'The Itinerary, Bills and Kitty tabs.'],
  ['The trip is over and the bills are in.', 'Everyone pays what they owe. The organiser confirms each payment.', 'Home, then “Settle up”.']];
-const infoHTML = () => { const k = curStep(); if (st.jumpInfo == null || k < 0) return ''; const [sofar, next, see] = STAGEINFO()[k];
- return `<div class="tinfo"><div class="row between" style="gap:6px"><b class="tih">Stage ${k + 1} of 8: ${esc(TSTEPS[k][1])}</b><button class="tix" data-act="infoX" aria-label="Hide">${I('x', 14)}</button></div><p class="tik">So far</p><p class="tit">${sofar}</p><p class="tik">Usually next</p><p class="tit">${next}</p><p class="tik">Where to look</p><p class="tit">${see}</p></div>`; };
+const infoHTML = () => { const k = sCur(); if (st.jumpInfo == null || k < 0) return ''; const [sofar, next, see] = (isP() ? PSTAGEINFO() : STAGEINFO())[k];
+ return `<div class="tinfo"><div class="row between" style="gap:6px"><b class="tih">Stage ${k + 1} of ${SSTEPS().length}: ${esc(SSTEPS()[k][1])}</b><button class="tix" data-act="infoX" aria-label="Hide">${I('x', 14)}</button></div><p class="tik">So far</p><p class="tit">${sofar}</p><p class="tik">Usually next</p><p class="tit">${next}</p><p class="tik">Where to look</p><p class="tit">${see}</p></div>`; };
 
 /* tester feedback: goes to the hurrah feedback Google Form */
 const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSdmqSPIDpqOiLbmm_ZflxJDkKW9-lTbpAs1kmMIwrOMGng5tg/formResponse';
 const FE = {tester:'entry.459642761', screen:'entry.660626201', stage:'entry.373876010', view:'entry.1435210495', spot:'entry.1282981814', comment:'entry.346133738', path:'entry.1764070676'};
 const fb = { name: (() => { try { return localStorage.getItem('hurrah-tester') || ''; } catch (e) { return ''; } })(), path: [], stuck: [], pin: false, spot: '', kind: 'like', text: '', link: '', sent: 0, dead: [] };
 const scrName = () => { const h = document.querySelector('#view h1, #view h2, #view .top .t'); return `${(h && h.innerText.replace(/\s+/g, ' ').trim().slice(0, 40)) || st.screen} (${st.screen})`; };
-const stageName = () => { const k = curStep(); return k >= 0 ? `${k + 1} of 8: ${TSTEPS[k][1]}` : 'Not started'; };
-const viewName = () => ({new:'New user', back:'Returning organiser', friend:'Friend with invite'})[st.viewAs] || st.viewAs;
+const stageName = () => { const k = sCur(); return k >= 0 ? `${k + 1} of ${SSTEPS().length}: ${SSTEPS()[k][1]}` : 'Not started'; };
+const viewName = () => ({new:'New user', back:'Returning organiser', friend:'Participant attending'})[st.viewAs] || st.viewAs;
 const fbRow = (comment, spot) => ({tester: fb.name || 'Unnamed', screen: scrName(), stage: stageName(), view: viewName(), spot: spot || 'Whole screen', comment, path: fb.path.slice(-10).join(' > ')});
 const fbUrl = r => FORM + '?' + Object.entries(FE).map(([k, e]) => `${e}=${encodeURIComponent(r[k])}`).join('&') + '&submit=Submit';
 const fbSend = async r => { try { await fetch(FORM, {method:'POST', mode:'no-cors', body:new URLSearchParams(Object.fromEntries(Object.entries(FE).map(([k, e]) => [e, r[k]])))}); return true; } catch (e) { return false; } };
@@ -1113,6 +1172,38 @@ ${!fb.name ? `<div class="twhat"><p class="s" style="margin:0 0 8px">Your first 
 <textarea class="input" id="fbText" rows="4" placeholder="${fb.kind === 'like' ? 'What works well?' : 'What’s unclear, missing or annoying?'}">${esc(fb.text)}</textarea>
 <p class="s" style="margin:-4px 0 0">Tip: use the mic on your keyboard to say it instead.</p>
 <button class="btn sm" data-act="fbSend">Send to Sam</button>`}`;
+
+/* participant (friend attending) view */
+const isP = () => st.viewAs === 'friend';
+const me = () => gSlot();
+const nmP = i => i === 'SB' ? 'Sam' : i === me() ? 'You' : PN(i);
+const pRef = (what) => `${slug().toUpperCase().replace(/-/g, '')} ${what} ${(st.guest ? st.guest.name : 'GUEST').toUpperCase()}`;
+const PSTEPS = [
+ ['mail','Answer the invite','See the plan and cost, say which weekends work',[],'guest'],
+ ['cal','Dates agreed, you’re in','The weekend is set and you’re going',['signed','answers','date'],'phome'],
+ ['money','Pay your deposit','The guest list is locked, deposit due',['signed','answers','date','lock'],'phome'],
+ ['money','Pay the balance','Deposit paid, balance requested',['signed','answers','date','lock','asked','replies','balreq'],'phome'],
+ ['kitty','On the trip','Itinerary, bills and the kitty',['signed','answers','date','lock','asked','replies','balreq','trip'],'phome'],
+ ['check','Settle up','The trip is over, pay back what you owe',['signed','answers','date','lock','asked','replies','balreq','trip','after'],'phome']];
+const pCur = () => st.stage === 'after' ? 5 : st.stage === 'trip' ? 4 : st.balReq ? 3 : st.locked ? 2 : st.date ? 1 : 0;
+const SSTEPS = () => isP() ? PSTEPS : TSTEPS;
+const sCur = () => isP() ? pCur() : curStep();
+const PSTAGEINFO = () => [
+ ['You’ve been sent the invite link. It shows the plan, your share and the weekends on offer.', 'Say which weekends you can make and how Sam can reach you.', 'The invite page.'],
+ ['Most of the group has answered and Sam has confirmed the weekend. You’re going.', 'Wait for Sam to lock the guest list. Your deposit is asked for then.', 'Home, then “The plan” and “Your costs”.'],
+ ['The guest list is locked, so the price per person is fixed. Your deposit is due.', 'Pay Sam the deposit by bank transfer, then tap “I’ve paid”.', 'Home, then “Pay your deposit”.'],
+ ['Your deposit is in. Bookings are made and Sam has asked for the balance.', 'Pay the balance before the due date.', 'Home, then “Pay the balance”, and “Your costs”.'],
+ ['It’s day 2 of the trip. Bills are being added as people pay for things.', 'Check today’s plan, add any bill you pay for, and put your share in the kitty.', 'The Itinerary, Bills and Kitty tabs.'],
+ ['The trip is over and the bills are in.', 'Pay back what you owe, then tap “I’ve paid”. The person you paid confirms it.', 'The Bills tab.']];
+const pOwes = () => PAYS().filter(p => p.from === me());
+const pOwed = () => PAYS().filter(p => p.to === me());
+const pKittyIn = () => !!st.pKitty || kittyIn().includes(me());
+const pTodos = () => { const o = []; const m = st.guest ? moneyOf(me()) : null;
+ if (!st.date) o.push(['cal', 'Waiting for the dates', `${answeredN()} of ${INV()} have answered. Sam will confirm the weekend.`, null]);
+ else if (!st.locked) o.push(['lock', 'Waiting for the guest list to be locked', 'Your deposit is asked for then. Nothing to pay yet.', null]);
+ if (m) m.its.filter(x => x[0] !== 'Deposit' || st.locked).forEach(([l, g, s_, off]) => { if (l === 'Deposit' && s_ === 'due') o.push(['money', `Pay your deposit: ${G2(g)}`, `Due ${fmtOff(off)}`, 'go:ppay:dep']); if (l === 'Deposit' && s_ === 'said') o.push(['clock', 'Deposit sent', 'Waiting for Sam to confirm it arrived', 'go:ppay:dep']); if (l === 'Balance' && s_ === 'due') o.push(['money', `Pay the balance: ${G2(g)}`, `Due ${fmtOff(off)}`, 'go:ppay:bal']); if (l === 'Balance' && s_ === 'said') o.push(['clock', 'Balance sent', 'Waiting for Sam to confirm it arrived', 'go:ppay:bal']); });
+ if (['trip','after'].includes(st.stage)) { const open = pOwes().filter(p => setl(p.id) === 'open'); if (open.length) o.push(['receipt', `Pay back ${open.map(p => nmP(p.to)).join(' and ')}: ${G2(open.reduce((a, p) => a + p.g, 0))}`, 'From bills on the trip', 'tab:bills']); if (st.stage === 'trip' && !pKittyIn()) o.push(['kitty', `Put €${st.kitty.amt} in the kitty`, `${nmP(st.kitty.keeper)} holds it`, 'tab:kitty']); }
+ return o; };
 const timeIntro = () => `<div class="twhat"><p class="s" style="margin:0 0 8px"><b>Not part of the app.</b> Planning normally takes several weeks. Choose a stage to see the app at that point, using sample data. You can move forwards or back.</p><p class="s" style="margin:0">You start on Home. ${st.seeded && st.notes !== SAMPLE ? 'Your own details are kept.' : 'Uses the example stag do until you start your own.'}</p></div>`;
 SH.time = () => `<div class="thead"><h2>See any stage</h2><button class="pbtn" data-close aria-label="Close">${I('x', 18)}</button></div>${timeIntro()}${timeList()}<button class="btn ghost sm" data-close>Close</button>`;
 const JUMPS = [['Welcome (new user)',[],{screen:'start'},true],['How it works',[],{screen:'how'},true],['Tell us',[],{screen:'brief'},true],['What we heard',[],{screen:'playback'}],['The plan',[],{screen:'plan'}],['Flights',[],{screen:'flights'}],['Pick weekends',['signed'],{screen:'poll',pollSaved:false}],['Invite',['signed'],{screen:'invite'}],['Home: planning',['signed','answers'],{screen:'hub'}],['Date results',['signed','answers'],{screen:'results'}],['Group',['signed','answers'],{screen:'group'}],['Lock',['signed','answers','date'],{screen:'lock'}],['Home: just locked',['signed','answers','date','lock'],{screen:'home'}],['Home: replies in',['signed','answers','date','lock','asked','replies'],{screen:'home'}],['Supplier reply',['signed','answers','date','lock','asked','replies'],{screen:'reply',arg:'quad'}],['No reply',['signed','answers','date','lock','asked','replies'],{screen:'alt',arg:'dinner'}],['Itinerary',['signed','answers','date','lock'],{screen:'itin'}],['Kitty set-up',['signed','answers','date','lock'],{screen:'kittyPre'}],['Home: on the trip',['signed','answers','date','lock','asked','replies','trip'],{screen:'trip'}],['Bills',['signed','answers','date','lock','asked','replies','trip'],{screen:'bills'}],['Bill detail',['signed','answers','date','lock','asked','replies','trip'],{screen:'bill'}],['Settle up',['signed','answers','date','lock','asked','replies','trip'],{screen:'settle'}],['Kitty',['signed','answers','date','lock','asked','replies','trip'],{screen:'kitty'}],['After the trip',['signed','answers','date','lock','asked','replies','trip','after'],{screen:'after'}],['Guest: join',['signed','answers'],{screen:'guest'}],['Guest: pay',['signed','answers','date','lock'],{screen:'guest',gName:'Raj'}]];
@@ -1137,19 +1228,19 @@ const render = () => {
  const tst = app.querySelector('.toast'); const dark = st.screen === 'ff' && !st.sheet;
  app.innerHTML = `<div class="view" id="view"${st.sheet ? ' aria-hidden="true"' : ''}>${st.example ? exBar() : ''}${v.h}</div>${v.tab ? tabbar(v.tab) : ''}${st.sheet ? `<div class="sheetbg" data-close><div class="sheet" role="dialog" aria-modal="true" data-stop><div class="handle"></div>${SH[st.sheet]()}</div></div>` : ''}<div class="island"></div><div class="sbar${dark ? ' dark' : ''}"><span>9:41</span><span class="row" style="gap:6px">${SB_ICONS}</span></div><div class="homeind${dark ? ' dark' : ''}"></div>`;
  document.getElementById('pbar').innerHTML = `<div class="protobar" style="color:#FFE45C;white-space:nowrap;gap:8px"><span>🧪 Testing tools</span><span class="row" style="gap:12px"><button data-act="tool" data-arg="menu" style="color:#FFE45C">☰ Screens</button></span></div>
-<div class="viewas"><p>🧪 Testing: view the app as…</p><div class="vseg" role="tablist">${[['new','New user'],['back','Returning organiser'],['friend','Friend with invite']].map(([k, l]) => `<button role="tab" aria-selected="${st.viewAs === k}" class="${st.viewAs === k ? 'on' : ''}" data-act="viewAs" data-arg="${k}">${l}</button>`).join('')}</div><span class="vpoint" aria-hidden="true"></span></div>${fb.pin ? `<div class="pinbar"><span>👆 Tap the part of the screen you mean</span><span class="row" style="gap:8px"><button data-act="fbWhole">Whole screen</button><button data-act="fbCancelPin">Cancel</button></span></div>` : ''}${st.tool ? `<div class="tpanel${['time','comment'].includes(st.tool) ? ' side' : ''}" data-close><div class="tbox" data-stop role="dialog" aria-modal="true">${SH[st.tool]()}</div></div>` : ''}`;
+<div class="viewas"><p>🧪 Testing: view the app as…</p><div class="vseg" role="tablist">${[['new','New user'],['back','Returning organiser'],['friend','Participant attending']].map(([k, l]) => `<button role="tab" aria-selected="${st.viewAs === k}" class="${st.viewAs === k ? 'on' : ''}" data-act="viewAs" data-arg="${k}">${l}</button>`).join('')}</div><span class="vpoint" aria-hidden="true"></span></div>${fb.pin ? `<div class="pinbar"><span>👆 Tap the part of the screen you mean</span><span class="row" style="gap:8px"><button data-act="fbWhole">Whole screen</button><button data-act="fbCancelPin">Cancel</button></span></div>` : ''}${st.tool ? `<div class="tpanel${['time','comment'].includes(st.tool) ? ' side' : ''}" data-close><div class="tbox" data-stop role="dialog" aria-modal="true">${SH[st.tool]()}</div></div>` : ''}`;
  app.style.background = dark ? 'var(--violet)' : '';
  if (tst) app.appendChild(tst);
  const nv = document.getElementById('view'); nv.scrollTop = keep; lastScreen = st.screen;
  if (st.flash) { const f = nv.querySelector('[data-flash]'); if (f) { const r = f.getBoundingClientRect(), vr = nv.getBoundingClientRect(); if (r.top < vr.top + 60 || r.bottom > vr.bottom - 90) nv.scrollTop += r.top - vr.top - vr.height / 3; } st.flash = null; }
  const af = app.querySelector('.sheet [autofocus]'); if (af) setTimeout(() => af.focus(), 60);
- persist(); fbTrack(); app.classList.toggle('pinning', fb.pin); const ts = document.getElementById('tside'); if (ts) ts.innerHTML = `<button class="tcom" data-act="comStart">💬 Comment on this screen</button><div class="tmini" data-act="tool" data-arg="time" role="button" tabindex="0"><span class="tmi">${I('ff', 18)}</span><b>See any stage</b><span class="tmn">Not part of the app.</span><span class="tmd">Shows the app at each stage of planning, using sample data.</span><span class="tms">${curStep() >= 0 ? `Showing stage ${curStep() + 1} of 8` : 'Not started yet'}</span><span class="tmb">Choose a stage</span></div>${infoHTML()}<div class="tfull"><div class="thead"><h2>See any stage</h2></div><div style="margin:8px 0 12px">${timeIntro()}</div>${timeList()}</div>`; const ti = document.getElementById('tinfo'); if (ti) ti.innerHTML = infoHTML(); fit();
+ persist(); fbTrack(); app.classList.toggle('pinning', fb.pin); const ts = document.getElementById('tside'); if (ts) ts.innerHTML = `<button class="tcom" data-act="comStart">💬 Comment on this screen</button><div class="tmini" data-act="tool" data-arg="time" role="button" tabindex="0"><span class="tmi">${I('ff', 18)}</span><b>See any stage</b><span class="tmn">Not part of the app.</span><span class="tmd">Shows the app at each stage of planning, using sample data.</span><span class="tms">${sCur() >= 0 ? `Showing stage ${sCur() + 1} of ${SSTEPS().length}` : 'Not started yet'}</span><span class="tmb">Choose a stage</span></div>${infoHTML()}<div class="tfull"><div class="thead"><h2>See any stage</h2></div><div style="margin:8px 0 12px">${timeIntro()}</div>${timeList()}</div>`; const ti = document.getElementById('tinfo'); if (ti) ti.innerHTML = infoHTML(); fit();
 };
 const toast = t => { const old = app.querySelector('.toast'); if (old) old.remove(); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.innerHTML = `<span style="color:var(--lime)">${I('check', 18)}</span><span>${esc(t)}</span>`; app.appendChild(d); clearTimeout(toastTimer); toastTimer = setTimeout(() => d.remove(), 2000); };
 const go = (s, arg) => { st.stack.push(st.screen); st.screen = s; if (arg !== undefined) st.arg = arg; st.sheet = null; render(); };
-const homeScreen = () => !st.started ? 'start' : st.stage === 'after' ? 'after' : st.stage === 'trip' ? 'trip' : st.locked ? 'home' : 'hub';
+const homeScreen = () => isP() ? (st.guest ? 'phome' : 'guest') : !st.started ? 'start' : st.stage === 'after' ? 'after' : st.stage === 'trip' ? 'trip' : st.locked ? 'home' : 'hub';
 const back = () => { st.sheet = null; st.screen = st.stack.pop() || homeScreen(); render(); };
-const tabTo = s => { st.sheet = null; if (st.started && st.screen !== 'ff') { st.stack.push(st.screen); if (st.stack.length > 30) st.stack.shift(); } if (!st.started) { st.screen = s === 'home' ? 'start' : 'empty'; st.arg = s; } else { const trip = ['trip','after'].includes(st.stage); st.screen = {home:homeScreen(), itin:st.locked ? 'itin' : 'plan', group:'group', bills:trip ? 'bills' : 'billsPre', kitty:trip ? 'kitty' : 'kittyPre'}[s]; } render(); };
+const tabTo = s => { st.sheet = null; if (st.started && st.screen !== 'ff') { st.stack.push(st.screen); if (st.stack.length > 30) st.stack.shift(); } if (isP()) { st.screen = {home:homeScreen(), itin:'itin', bills:'pbills', kitty:'pkitty'}[s]; } else if (!st.started) { st.screen = s === 'home' ? 'start' : 'empty'; st.arg = s; } else { const trip = ['trip','after'].includes(st.stage); st.screen = {home:homeScreen(), itin:st.locked ? 'itin' : 'plan', group:'group', bills:trip ? 'bills' : 'billsPre', kitty:trip ? 'kitty' : 'kittyPre'}[s]; } render(); };
 const sheet = (n, arg) => { st.sheet = n; if (arg !== undefined) st.arg = arg; render(); };
 const withShare = (fn, why) => { const before = Math.round(share()); fn(); const after = Math.round(share()); if (before !== after) st.shareNote = `Changed from about £${before} to about £${after}: ${typeof why === 'function' ? why() : why}`; };
 /* after locking, plan changes are shown as a draft first */
@@ -1168,7 +1259,7 @@ const ACT = {
  viewAs: k => { clearInterval(joinTimer); pending = null; ffBack.length = 0;
   if (k === 'new') { try { localStorage.removeItem(KEY); } catch (e) {} st = fresh(); }
   else if (k === 'back') { buildOwn(['signed','answers','date','lock','asked','replies']); st.screen = 'home'; st.welcome = true; }
-  else { buildOwn(['signed','shared']); st.screen = 'guest'; st.gStep = 0; if (st.guest) { st.gName = st.guest.name; st.gContact = st.guest.contact || ''; st.gAns = Object.fromEntries(pollList().map((w, n) => [n, cap(st.guest.ans[w] || 'no')])); } }
+  else { buildOwn(['signed','shared']); st.screen = st.guest ? 'phome' : 'guest'; st.gStep = 0; if (st.guest) { st.gName = st.guest.name; st.gContact = st.guest.contact || ''; st.gAns = Object.fromEntries(pollList().map((w, n) => [n, cap(st.guest.ans[w] || 'no')])); } }
   st.viewAs = k; st.stack = []; render(); },
  askQ: k => { st.qDraft = false; st.qText = ''; sheet('askq', k); },
  qTalk: () => { st.qText = 'Can we check in early on the Friday, around midday? And is there somewhere to leave bags?'; render(); toast('Got it. Check what we heard, then write the email.'); },
@@ -1181,6 +1272,23 @@ const ACT = {
   if (own) { st = Object.assign(fresh(), keep); } else S.base();
   pt[3].forEach(x => S[x]()); st.viewAs = 'back'; st.stack = []; st.sheet = null; st.screen = homeScreen(); st.jumpInfo = +k; clearInterval(joinTimer); render(); toast(`Jumped to step ${+k + 1}: ${pt[1]}.`); },
 
+
+ pAnswers: () => { st.gName = st.guest.name; st.gContact = st.guest.contact || ''; st.gAns = Object.fromEntries(pollList().map((w, n) => [n, cap(st.guest.ans[w] || 'no')])); st.gStep = 3; go('guest'); },
+ pOpen: () => { st.stack = []; st.screen = 'phome'; render(); },
+ pPaid: k => { if (k === 'bal') st.bal[me()] = 'said'; else st.dep[me()] = 'said'; back(); toast('Marked as paid. Sam gets a message to check it’s arrived.'); },
+ pUnpay: k => { if (k === 'bal') delete st.bal[me()]; else delete st.dep[me()]; render(); },
+ pSettle: id => { st.settle[id] = 'said'; render(); toast('Marked as paid. They’ll confirm when it arrives.'); },
+ pKitty: () => { st.pKitty = true; render(); toast(`Thanks. ${nmP(st.kitty.keeper)} will confirm.`); },
+ pTimeTo: k => { st.tool = null; const pt = PSTEPS[+k]; if (!pt) return; const snap = JSON.parse(JSON.stringify(st)); snap.stack = []; snap.sheet = null; ffBack.push([pt[1], snap]);
+  const own = st.seeded && st.notes !== SAMPLE; const keep = {}; KEEP.forEach(x => { if (st[x] !== undefined) keep[x] = JSON.parse(JSON.stringify(st[x])); });
+  if (own) { st = Object.assign(fresh(), keep); } else { const g = st.guest; S.base(); st.guest = g; }
+  st.viewAs = 'friend'; st.stack = []; st.sheet = null; st.jumpInfo = +k; clearInterval(joinTimer);
+  if (+k === 0) { S.signed(); S.shared(); st.gStep = st.guest ? 3 : 0; if (st.guest) { st.gName = st.guest.name; st.gContact = st.guest.contact || ''; st.gAns = Object.fromEntries(pollList().map((w, n) => [n, cap(st.guest.ans[w] || 'no')])); } st.screen = 'guest'; }
+  else { if (!st.guest) st.guest = {name: fb.name || 'Alex', contact: '', ans: {}}; st.guest.going = true; pt[3].forEach(x => S[x]());
+   if (+k === 3) { st.dep[me()] = 'paid'; delete st.bal[me()]; }
+   if (+k <= 2) { delete st.dep[me()]; delete st.bal[me()]; }
+   st.screen = 'phome'; }
+  render(); toast(`Jumped to stage ${+k + 1}: ${pt[1]}.`); },
  comStart: () => { fb.link = ''; if (fb.name) return ACT.fbPin(); st.tool = 'comment'; render(); },
  fbName: () => { const v = (document.getElementById('fbName') || {}).value || ''; if (!v.trim()) return; fb.name = v.trim(); try { localStorage.setItem('hurrah-tester', fb.name); } catch (e) {} ACT.fbPin(); },
  fbPin: () => { const t = document.getElementById('fbText'); if (t) fb.text = t.value; fb.pin = true; st.tool = null; render(); },
@@ -1276,7 +1384,7 @@ const ACT = {
  abDupOk: () => { st.ab.dupOk = true; render(); },
  abWho: a => { st.ab.who = a; render(); }, abSel: a => { const s = st.ab.sel; st.ab.sel = s.includes(a) ? s.filter(x => x !== a) : [...s, a]; render(); }, abSplit: a => { st.ab.split = a; render(); }, abHon: () => { st.ab.honour = !st.ab.honour; render(); },
  addBill: () => { const ab = st.ab; const sel = ab.who === 'all' ? goingIds() : ab.sel; const n = sel.filter(i => !(ab.honour && i === 'TS')).length; const others = n - (sel.includes('SB') ? 1 : 0);
-  st.extraBill = {t:'Bar Abaco', e:ab.amt, n, others, ids:sel.slice(), honour:ab.honour, eq:ab.split === 'Equally', c:`${sel.length} there · ${ab.split === 'Equally' ? `${others} owe you ${G2(gb(ab.amt / n))} each` : 'waiting for people to claim items'}`};
+  st.extraBill = {by:isP() ? me() : 'SB', t:'Bar Abaco', e:ab.amt, n, others, ids:sel.slice(), honour:ab.honour, eq:ab.split === 'Equally', c:`${sel.length} there · ${ab.split === 'Equally' ? `${others} owe you ${G2(gb(ab.amt / n))} each` : 'waiting for people to claim items'}`};
   back(); toast(ab.split === 'By item' ? 'Bill added. Everyone who was there gets a link to tap what they had.' : ab.split === 'Equally' ? `Bill added. ${others} people each owe you ${G2(gb(ab.amt / n))}.` : 'Bill added. Set each person’s part next.'); },
  drill: a => { st.drill[a] = !st.drill[a]; render(); },
  how: a => { st.how[a] = !st.how[a]; render(); },
