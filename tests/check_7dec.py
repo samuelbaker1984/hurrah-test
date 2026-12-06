@@ -1,4 +1,4 @@
-"""Sam Taylor's 6 Dec feedback: 'Must bring' list, group size includes the stag and isn't
+"""6 Dec tester feedback: 'Must bring' list, group size includes the stag and isn't
 changed to 6, exact dates in the plan header, and small groups at every stage."""
 import re
 
@@ -17,9 +17,9 @@ def screen(page):
     return page.evaluate("__t.st.screen")
 
 
-BRIEF = ("Samwell has asked me to be his best man. He doesn't have many friends. I am arranging his stag do. "
+BRIEF = ("Rob has asked me to be his best man. I am arranging his stag do. "
          "I am thinking Amsterdam for 3 nights. On 17th Dec. I'm thinking all in will be about £1,000 per person "
-         "and if everyone's ok I suggest we pay for Samwell between us. Please bring your passport.")
+         "and if everyone's ok I suggest we pay for Rob between us. Please bring your passport.")
 
 with sync_playwright() as p:
     b, page, errs = new_page(p)
@@ -47,10 +47,10 @@ with sync_playwright() as p:
     ok('Fancy dress' in page.inner_text('#view'), "Added 'Fancy dress'")
     # group size
     tap(page, '[data-sheet="editchip"][data-arg="who|1"]', wait=300)
-    ok('How many people in total, including you and Samwell?' in page.inner_text('.sheet'), "Size sheet says it includes you and Samwell")
+    ok('How many people in total, including you and Rob?' in page.inner_text('.sheet'), "Size sheet says it includes you and Rob")
     page.evaluate("__t.ACT.setN(4)"); page.wait_for_timeout(200)
     tap(page, '.sheet [data-act="nDone"]', wait=300)
-    ok('4 people, including you and Samwell' in page.inner_text('#view'), "Who: '4 people, including you and Samwell'")
+    ok('4 people, including you and Rob' in page.inner_text('#view'), "Who: '4 people, including you and Rob'")
     ok('sample group has 6 to 14' not in page.inner_text('#view'), "No note about the sample size")
     for _ in range(4):
         sel = page.locator('[data-act="mustSel"]')
@@ -67,7 +67,7 @@ with sync_playwright() as p:
     v = page.inner_text('#view')
     print('   plan header:', v[:200].replace('\n', ' | '))
     ok(screen(page) == 'plan' and '4 PEOPLE' in v.upper() and '6 PEOPLE' not in v.upper(), "Plan header: 4 people")
-    ok('17 DECEMBER, 3 NIGHTS' in v.upper() and 'DATES TO BE AGREED' not in v.upper(), "Plan header: 17 December, 3 nights")
+    ok('17 DECEMBER 2027, 3 NIGHTS' in v.upper() and 'DATES TO BE AGREED' not in v.upper(), "Plan header: 17 December 2027, 3 nights")
     # small groups at every stage, organiser
     page.locator('[data-act="save"]').first.click(); page.wait_for_timeout(300)
     page.locator('[data-act="signin"]').first.click(); page.wait_for_timeout(400)

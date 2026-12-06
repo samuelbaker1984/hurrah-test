@@ -87,7 +87,7 @@ with sync_playwright() as p:
     page.evaluate("__t.ACT.pTimeTo(4)"); page.wait_for_timeout(300)
     page.evaluate("__t.tabTo('bills')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
-    ok(re.search(r'YOU OWE\s+£[\d.]+\s+2 people', v) is not None and 'Nobody' in v, "Friend's summary")
+    ok(re.search(r'YOU OWE\s+£[\d.]+\s+2 people', v) is not None and 'OWED TO YOU' not in v.upper().split('YOU OWE')[0] + v.upper().split('2 PEOPLE')[1][:40], "Friend's summary shows only what they owe")
     page.locator('#view [data-sheet="payPerson"]', has_text='Sam').first.click(); page.wait_for_timeout(300)
     ok('Pay Sam by bank transfer' in sheet(page) and 'Sort code' in sheet(page), "Friend sees how to pay Sam")
     tap(page, '.sheet [data-close]', wait=300)
