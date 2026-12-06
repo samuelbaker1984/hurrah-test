@@ -37,7 +37,7 @@ def nights_of(d):
 def score(key, d):
     """Return a list of (field, ok, got) for the fields the key covers."""
     out = []
-    text = " | ".join([*(d.get("must") or []), *(d.get("notes") or []), *(d.get("qs") or []), *(d.get("worry") or []),
+    text = " | ".join([*(d.get("must") or []), *(d.get("notes") or []), *(d.get("bring") or []), *(d.get("qs") or []), *(d.get("worry") or []),
                        d.get("diet") or ""]).lower()
 
     def add(field, ok, got):
@@ -69,7 +69,7 @@ def score(key, d):
     for w in key.get("diet", [])[:1]:
         add("dietary", any(x in text for x in key["diet"]), d.get("diet"))
     for w in key.get("notes", []):
-        add("note: " + w, w in text, "; ".join((d.get("notes") or []) + (d.get("qs") or [])) or "none")
+        add("note: " + w, w in text, "; ".join((d.get("notes") or []) + (d.get("bring") or []) + (d.get("qs") or [])) or "none")
     return out
 
 
@@ -116,7 +116,7 @@ def main():
             if bad:
                 print(f"  {sc['id']} {form:6}: " + "; ".join(f"{f} → {g!r}" for f, g in bad))
             if detail:
-                print("      read:", json.dumps({k: d.get(k) for k in ('type', 'name', 'n', 'where', 'month', 'day', 'nights', 'days', 'hi', 'total', 'incl', 'from', 'must', 'diet', 'notes', 'qs', 'worry')}, ensure_ascii=False))
+                print("      read:", json.dumps({k: d.get(k) for k in ('type', 'name', 'n', 'where', 'month', 'day', 'nights', 'days', 'hi', 'total', 'incl', 'from', 'must', 'diet', 'notes', 'bring', 'qs', 'worry')}, ensure_ascii=False))
     out = {f"{k[0]}-{k[1]}": {"score": [[f, o, g] for f, o, g in v[0]]} for k, v in results.items()}
     json.dump(out, open("/tmp/read_results.json", "w"), ensure_ascii=False, indent=1, default=str)
 
