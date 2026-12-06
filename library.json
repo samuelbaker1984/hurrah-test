@@ -1,0 +1,3694 @@
+{
+ "version": 1,
+ "created": "2026-12-06",
+ "source": "Seed list compiled by Claude from well-known venues. Not verified: check each place is still trading (for example with Google Places) before showing it to users.",
+ "fields": {
+  "type": "stay | restaurant | pub | bar | club | cafe | activity",
+  "kind": "activity kind, e.g. karting, shooting, boat, spa, brewery",
+  "area": "neighbourhood or district",
+  "price": "1 budget to 4 premium",
+  "generic": "true when this is a type of experience rather than a named venue; needs a live search for an operator",
+  "verified": "false until checked against a live source"
+ },
+ "cities": [
+  {
+   "city": "London",
+   "country": "United Kingdom",
+   "cc": "gb",
+   "centre": [
+    51.5072,
+    -0.1276
+   ],
+   "places": [
+    {
+     "name": "The Hoxton, Holborn",
+     "type": "stay",
+     "kind": null,
+     "area": "Holborn",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Generator London",
+     "type": "stay",
+     "kind": null,
+     "area": "King's Cross",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "citizenM Tower of London",
+     "type": "stay",
+     "kind": null,
+     "area": "Tower Hill",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Point A Hotel Shoreditch",
+     "type": "stay",
+     "kind": null,
+     "area": "Shoreditch",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Dishoom Shoreditch",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Shoreditch",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Hawksmoor Spitalfields",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Spitalfields",
+     "price": 4,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Flat Iron Covent Garden",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Covent Garden",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Bao Soho",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Soho",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "The Lamb and Flag",
+     "type": "pub",
+     "kind": null,
+     "area": "Covent Garden",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Ye Olde Cheshire Cheese",
+     "type": "pub",
+     "kind": null,
+     "area": "Fleet Street",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Callooh Callay",
+     "type": "bar",
+     "kind": null,
+     "area": "Shoreditch",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Nightjar",
+     "type": "bar",
+     "kind": null,
+     "area": "Old Street",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Fabric",
+     "type": "club",
+     "kind": null,
+     "area": "Farringdon",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "XOYO",
+     "type": "club",
+     "kind": null,
+     "area": "Old Street",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "The Breakfast Club Soho",
+     "type": "cafe",
+     "kind": null,
+     "area": "Soho",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "All Star Lanes Holborn",
+     "type": "activity",
+     "kind": "bowling",
+     "area": "Holborn",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "TeamSport Go Karting Docklands",
+     "type": "activity",
+     "kind": "karting",
+     "area": "Docklands",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Flight Club Shoreditch",
+     "type": "activity",
+     "kind": "darts",
+     "area": "Shoreditch",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Puttshack Bank",
+     "type": "activity",
+     "kind": "minigolf",
+     "area": "Bank",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Bounce Farringdon",
+     "type": "activity",
+     "kind": "pingpong",
+     "area": "Farringdon",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Camden Town Brewery",
+     "type": "activity",
+     "kind": "brewery",
+     "area": "Kentish Town",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "city": "Manchester",
+   "country": "United Kingdom",
+   "cc": "gb",
+   "centre": [
+    53.4808,
+    -2.2426
+   ],
+   "places": [
+    {
+     "name": "Hotel Gotham",
+     "type": "stay",
+     "kind": null,
+     "area": "City Centre",
+     "price": 4,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Motel One Manchester-Piccadilly",
+     "type": "stay",
+     "kind": null,
+     "area": "Piccadilly",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "YHA Manchester",
+     "type": "stay",
+     "kind": null,
+     "area": "Castlefield",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Hawksmoor Manchester",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Deansgate",
+     "price": 4,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Dishoom Manchester",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Spinningfields",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Mackie Mayor",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Northern Quarter",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "The Briton's Protection",
+     "type": "pub",
+     "kind": null,
+     "area": "Deansgate",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Sinclair's Oyster Bar",
+     "type": "pub",
+     "kind": null,
+     "area": "Shambles Square",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Cottonopolis",
+     "type": "bar",
+     "kind": null,
+     "area": "Northern Quarter",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Speak in Code",
+     "type": "bar",
+     "kind": null,
+     "area": "Northern Quarter",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Albert Hall",
+     "type": "club",
+     "kind": null,
+     "area": "Deansgate",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Gorilla",
+     "type": "club",
+     "kind": null,
+     "area": "Oxford Road",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Federal Café",
+     "type": "cafe",
+     "kind": null,
+     "area": "Northern Quarter",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Lane7 Manchester",
+     "type": "activity",
+     "kind": "bowling",
+     "area": "Northern Quarter",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Flight Club Manchester",
+     "type": "activity",
+     "kind": "darts",
+     "area": "Deansgate",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "TeamSport Go Karting Manchester",
+     "type": "activity",
+     "kind": "karting",
+     "area": "Trafford Park",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Mackie Mayor food hall",
+     "type": "activity",
+     "kind": "food",
+     "area": "Northern Quarter",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "city": "Liverpool",
+   "country": "United Kingdom",
+   "cc": "gb",
+   "centre": [
+    53.4084,
+    -2.9916
+   ],
+   "places": [
+    {
+     "name": "Titanic Hotel Liverpool",
+     "type": "stay",
+     "kind": null,
+     "area": "Stanley Dock",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Hope Street Hotel",
+     "type": "stay",
+     "kind": null,
+     "area": "Georgian Quarter",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Motel One Liverpool",
+     "type": "stay",
+     "kind": null,
+     "area": "Ropewalks",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Bundobust Liverpool",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Bold Street",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Hawksmoor Liverpool",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Old Hall Street",
+     "price": 4,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Lunya",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Liverpool ONE",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "The Philharmonic Dining Rooms",
+     "type": "pub",
+     "kind": null,
+     "area": "Georgian Quarter",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "The Grapes",
+     "type": "pub",
+     "kind": null,
+     "area": "Mathew Street",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Berry and Rye",
+     "type": "bar",
+     "kind": null,
+     "area": "Ropewalks",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Camp and Furnace",
+     "type": "club",
+     "kind": null,
+     "area": "Baltic Triangle",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Cavern Club",
+     "type": "club",
+     "kind": null,
+     "area": "Mathew Street",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Moose Coffee",
+     "type": "cafe",
+     "kind": null,
+     "area": "Dale Street",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Baltic Market",
+     "type": "activity",
+     "kind": "food",
+     "area": "Baltic Triangle",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Flight Club Liverpool",
+     "type": "activity",
+     "kind": "darts",
+     "area": "Albert Dock",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Mersey Ferries",
+     "type": "activity",
+     "kind": "boat",
+     "area": "Pier Head",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Lane7 Liverpool",
+     "type": "activity",
+     "kind": "bowling",
+     "area": "Ropewalks",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "city": "Newcastle",
+   "country": "United Kingdom",
+   "cc": "gb",
+   "centre": [
+    54.9783,
+    -1.6178
+   ],
+   "places": [
+    {
+     "name": "Hotel Indigo Newcastle",
+     "type": "stay",
+     "kind": null,
+     "area": "City Centre",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Motel One Newcastle",
+     "type": "stay",
+     "kind": null,
+     "area": "Quayside",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Malmaison Newcastle",
+     "type": "stay",
+     "kind": null,
+     "area": "Quayside",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Blackhouse Grill",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Grey Street",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Dabbawal",
+     "type": "restaurant",
+     "kind": null,
+     "area": "High Bridge",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Pleased to Meet You",
+     "type": "restaurant",
+     "kind": null,
+     "area": "High Bridge",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "The Bridge Tavern",
+     "type": "pub",
+     "kind": null,
+     "area": "Quayside",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "The Free Trade Inn",
+     "type": "pub",
+     "kind": null,
+     "area": "Ouseburn",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Digital",
+     "type": "club",
+     "kind": null,
+     "area": "Times Square",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Cosmic Ballroom",
+     "type": "club",
+     "kind": null,
+     "area": "Westgate Road",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Kaffeine",
+     "type": "cafe",
+     "kind": null,
+     "area": "Barras Bridge",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Lane7 Newcastle",
+     "type": "activity",
+     "kind": "bowling",
+     "area": "Grey Street",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Hinterland",
+     "type": "activity",
+     "kind": "food",
+     "area": "Ouseburn",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Wylam Brewery",
+     "type": "activity",
+     "kind": "brewery",
+     "area": "Exhibition Park",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "TeamSport Go Karting Newcastle",
+     "type": "activity",
+     "kind": "karting",
+     "area": "Gateshead",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "city": "Leeds",
+   "country": "United Kingdom",
+   "cc": "gb",
+   "centre": [
+    53.8008,
+    -1.5491
+   ],
+   "places": [
+    {
+     "name": "Dakota Leeds",
+     "type": "stay",
+     "kind": null,
+     "area": "City Centre",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Motel One Leeds",
+     "type": "stay",
+     "kind": null,
+     "area": "Leeds Station",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Quebecs Hotel",
+     "type": "stay",
+     "kind": null,
+     "area": "City Centre",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Bundobust Leeds",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Mill Hill",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Ox Club",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Headrow",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Tharavadu",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Mill Hill",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Whitelock's Ale House",
+     "type": "pub",
+     "kind": null,
+     "area": "Briggate",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "North Bar",
+     "type": "pub",
+     "kind": null,
+     "area": "New Briggate",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Jake's Bar",
+     "type": "bar",
+     "kind": null,
+     "area": "Call Lane",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Mint Warehouse",
+     "type": "club",
+     "kind": null,
+     "area": "Holbeck",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Wire",
+     "type": "club",
+     "kind": null,
+     "area": "Call Lane",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Laynes Espresso",
+     "type": "cafe",
+     "kind": null,
+     "area": "New Station Street",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Trinity Kitchen",
+     "type": "activity",
+     "kind": "food",
+     "area": "Trinity Leeds",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Lane7 Leeds",
+     "type": "activity",
+     "kind": "bowling",
+     "area": "Merrion Centre",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Northern Monk Refectory",
+     "type": "activity",
+     "kind": "brewery",
+     "area": "Holbeck",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "city": "Brighton",
+   "country": "United Kingdom",
+   "cc": "gb",
+   "centre": [
+    50.8225,
+    -0.1372
+   ],
+   "places": [
+    {
+     "name": "Hotel du Vin Brighton",
+     "type": "stay",
+     "kind": null,
+     "area": "The Lanes",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Jurys Inn Brighton Waterfront",
+     "type": "stay",
+     "kind": null,
+     "area": "Seafront",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Kipps Brighton",
+     "type": "stay",
+     "kind": null,
+     "area": "Kemptown",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Riddle and Finns",
+     "type": "restaurant",
+     "kind": null,
+     "area": "The Lanes",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Burnt Orange",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Middle Street",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Bincho Yakitori",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Preston Street",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "The Cricketers",
+     "type": "pub",
+     "kind": null,
+     "area": "The Lanes",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "The Basketmakers Arms",
+     "type": "pub",
+     "kind": null,
+     "area": "North Laine",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Brighton Cocktail Club",
+     "type": "bar",
+     "kind": null,
+     "area": "Ship Street",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Patterns",
+     "type": "club",
+     "kind": null,
+     "area": "Seafront",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Concorde 2",
+     "type": "club",
+     "kind": null,
+     "area": "Madeira Drive",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "The Flour Pot Bakery",
+     "type": "cafe",
+     "kind": null,
+     "area": "North Laine",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Brighton Palace Pier",
+     "type": "activity",
+     "kind": "pier",
+     "area": "Seafront",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "British Airways i360",
+     "type": "activity",
+     "kind": "view",
+     "area": "Seafront",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Brighton Harbour Hotel spa",
+     "type": "activity",
+     "kind": "spa",
+     "area": "Seafront",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "city": "Edinburgh",
+   "country": "United Kingdom",
+   "cc": "gb",
+   "centre": [
+    55.9533,
+    -3.1883
+   ],
+   "places": [
+    {
+     "name": "Motel One Edinburgh-Royal",
+     "type": "stay",
+     "kind": null,
+     "area": "Old Town",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Hotel Indigo Edinburgh Princes Street",
+     "type": "stay",
+     "kind": null,
+     "area": "New Town",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Kick Ass Grassmarket",
+     "type": "stay",
+     "kind": null,
+     "area": "Grassmarket",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Dishoom Edinburgh",
+     "type": "restaurant",
+     "kind": null,
+     "area": "St Andrew Square",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Hawksmoor Edinburgh",
+     "type": "restaurant",
+     "kind": null,
+     "area": "West Register Street",
+     "price": 4,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "The Outsider",
+     "type": "restaurant",
+     "kind": null,
+     "area": "George IV Bridge",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "The Bow Bar",
+     "type": "pub",
+     "kind": null,
+     "area": "Victoria Street",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "The Last Drop",
+     "type": "pub",
+     "kind": null,
+     "area": "Grassmarket",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Panda and Sons",
+     "type": "bar",
+     "kind": null,
+     "area": "Queen Street",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Cabaret Voltaire",
+     "type": "club",
+     "kind": null,
+     "area": "Cowgate",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "The Liquid Room",
+     "type": "club",
+     "kind": null,
+     "area": "Victoria Street",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "The Pantry",
+     "type": "cafe",
+     "kind": null,
+     "area": "Stockbridge",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "The Scotch Whisky Experience",
+     "type": "activity",
+     "kind": "whisky",
+     "area": "Royal Mile",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Edinburgh Castle",
+     "type": "activity",
+     "kind": "tour",
+     "area": "Castlehill",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Edinburgh Street Food",
+     "type": "activity",
+     "kind": "food",
+     "area": "Leith Street",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "city": "Glasgow",
+   "country": "United Kingdom",
+   "cc": "gb",
+   "centre": [
+    55.8642,
+    -4.2518
+   ],
+   "places": [
+    {
+     "name": "Motel One Glasgow",
+     "type": "stay",
+     "kind": null,
+     "area": "Central Station",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Kimpton Blythswood Square",
+     "type": "stay",
+     "kind": null,
+     "area": "Blythswood",
+     "price": 4,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Point A Hotel Glasgow",
+     "type": "stay",
+     "kind": null,
+     "area": "City Centre",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Ox and Finch",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Finnieston",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Paesano Pizza",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Miller Street",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "The Gannet",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Finnieston",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "The Horse Shoe Bar",
+     "type": "pub",
+     "kind": null,
+     "area": "Drury Street",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "The Pot Still",
+     "type": "pub",
+     "kind": null,
+     "area": "Hope Street",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "The Butterfly and The Pig",
+     "type": "bar",
+     "kind": null,
+     "area": "Bath Street",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Sub Club",
+     "type": "club",
+     "kind": null,
+     "area": "Jamaica Street",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "SWG3",
+     "type": "club",
+     "kind": null,
+     "area": "Finnieston",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Singl-end",
+     "type": "cafe",
+     "kind": null,
+     "area": "Garnethill",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "WEST Brewery",
+     "type": "activity",
+     "kind": "brewery",
+     "area": "Glasgow Green",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Lane7 Glasgow",
+     "type": "activity",
+     "kind": "bowling",
+     "area": "Mitchell Street",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Platform",
+     "type": "activity",
+     "kind": "food",
+     "area": "Argyle Street",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "city": "Bristol",
+   "country": "United Kingdom",
+   "cc": "gb",
+   "centre": [
+    51.4545,
+    -2.5879
+   ],
+   "places": [
+    {
+     "name": "Hotel du Vin Bristol",
+     "type": "stay",
+     "kind": null,
+     "area": "Narrow Lewins Mead",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Mercure Bristol Grand",
+     "type": "stay",
+     "kind": null,
+     "area": "Broadmead",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "YHA Bristol",
+     "type": "stay",
+     "kind": null,
+     "area": "Harbourside",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Bristol Lido",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Clifton",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Bambalan",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Broadmead",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Spoke and Stringer",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Harbourside",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "The Old Duke",
+     "type": "pub",
+     "kind": null,
+     "area": "King Street",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Llandoger Trow",
+     "type": "pub",
+     "kind": null,
+     "area": "King Street",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Hyde and Co",
+     "type": "bar",
+     "kind": null,
+     "area": "West End",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Motion",
+     "type": "club",
+     "kind": null,
+     "area": "Temple Meads",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Thekla",
+     "type": "club",
+     "kind": null,
+     "area": "Mud Dock",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Mud Dock Café",
+     "type": "cafe",
+     "kind": null,
+     "area": "Harbourside",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Cargo at Wapping Wharf",
+     "type": "activity",
+     "kind": "food",
+     "area": "Harbourside",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Bristol Ferry Boats",
+     "type": "activity",
+     "kind": "boat",
+     "area": "Harbourside",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Lane7 Bristol",
+     "type": "activity",
+     "kind": "bowling",
+     "area": "Broadmead",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "city": "Cardiff",
+   "country": "United Kingdom",
+   "cc": "gb",
+   "centre": [
+    51.4816,
+    -3.1791
+   ],
+   "places": [
+    {
+     "name": "Hotel Indigo Cardiff",
+     "type": "stay",
+     "kind": null,
+     "area": "Dominion Arcade",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Parador 44",
+     "type": "stay",
+     "kind": null,
+     "area": "Quay Street",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "voco St David's Cardiff",
+     "type": "stay",
+     "kind": null,
+     "area": "Cardiff Bay",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Bacareto",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Church Street",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Asador 44",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Quay Street",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Mowgli Cardiff",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Castle Arcade",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "The City Arms",
+     "type": "pub",
+     "kind": null,
+     "area": "Quay Street",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "The Goat Major",
+     "type": "pub",
+     "kind": null,
+     "area": "High Street",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Lab 22",
+     "type": "bar",
+     "kind": null,
+     "area": "Caroline Street",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Clwb Ifor Bach",
+     "type": "club",
+     "kind": null,
+     "area": "Womanby Street",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Kin and Ilk",
+     "type": "cafe",
+     "kind": null,
+     "area": "Pontcanna",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Cardiff Indoor Market",
+     "type": "activity",
+     "kind": "food",
+     "area": "St Mary Street",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Cardiff Castle",
+     "type": "activity",
+     "kind": "tour",
+     "area": "Castle Street",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Cardiff International White Water",
+     "type": "activity",
+     "kind": "water",
+     "area": "Cardiff Bay",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "city": "Amsterdam",
+   "country": "Netherlands",
+   "cc": "nl",
+   "centre": [
+    52.3676,
+    4.9041
+   ],
+   "places": [
+    {
+     "name": "Generator Amsterdam",
+     "type": "stay",
+     "kind": null,
+     "area": "Oosterpark",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "citizenM Amsterdam South",
+     "type": "stay",
+     "kind": null,
+     "area": "Zuidas",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "The Hoxton, Amsterdam",
+     "type": "stay",
+     "kind": null,
+     "area": "Canal Ring",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Foodhallen",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Oud-West",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Moeders",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Jordaan",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "The Butcher",
+     "type": "restaurant",
+     "kind": null,
+     "area": "De Pijp",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Café 't Smalle",
+     "type": "pub",
+     "kind": null,
+     "area": "Jordaan",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Brouwerij 't IJ",
+     "type": "bar",
+     "kind": null,
+     "area": "Oostelijk Havengebied",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Door 74",
+     "type": "bar",
+     "kind": null,
+     "area": "Canal Ring",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Paradiso",
+     "type": "club",
+     "kind": null,
+     "area": "Leidseplein",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Melkweg",
+     "type": "club",
+     "kind": null,
+     "area": "Leidseplein",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Pancakes Amsterdam",
+     "type": "cafe",
+     "kind": null,
+     "area": "Negen Straatjes",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Private canal boat hire",
+     "type": "activity",
+     "kind": "boat",
+     "area": "Canal Ring",
+     "price": 3,
+     "generic": true,
+     "verified": false
+    },
+    {
+     "name": "Heineken Experience",
+     "type": "activity",
+     "kind": "brewery",
+     "area": "De Pijp",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Bike tour of the canals",
+     "type": "activity",
+     "kind": "bike",
+     "area": "City Centre",
+     "price": 1,
+     "generic": true,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "city": "Barcelona",
+   "country": "Spain",
+   "cc": "es",
+   "centre": [
+    41.3874,
+    2.1686
+   ],
+   "places": [
+    {
+     "name": "Generator Barcelona",
+     "type": "stay",
+     "kind": null,
+     "area": "Gràcia",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Yurbban Trafalgar",
+     "type": "stay",
+     "kind": null,
+     "area": "El Born",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Hotel 1898",
+     "type": "stay",
+     "kind": null,
+     "area": "La Rambla",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "El Nacional",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Passeig de Gràcia",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Cervecería Catalana",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Eixample",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "7 Portes",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Barceloneta",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Paradiso",
+     "type": "bar",
+     "kind": null,
+     "area": "El Born",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Dr. Stravinsky",
+     "type": "bar",
+     "kind": null,
+     "area": "El Born",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Bodega La Puntual",
+     "type": "bar",
+     "kind": null,
+     "area": "El Born",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Opium Barcelona",
+     "type": "club",
+     "kind": null,
+     "area": "Port Olímpic",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Razzmatazz",
+     "type": "club",
+     "kind": null,
+     "area": "Poblenou",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Federal Café Barcelona",
+     "type": "cafe",
+     "kind": null,
+     "area": "Sant Antoni",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Catamaran trip from Port Vell",
+     "type": "activity",
+     "kind": "boat",
+     "area": "Port Vell",
+     "price": 3,
+     "generic": true,
+     "verified": false
+    },
+    {
+     "name": "La Boqueria market",
+     "type": "activity",
+     "kind": "food",
+     "area": "La Rambla",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Barceloneta beach",
+     "type": "activity",
+     "kind": "beach",
+     "area": "Barceloneta",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "city": "Berlin",
+   "country": "Germany",
+   "cc": "de",
+   "centre": [
+    52.52,
+    13.405
+   ],
+   "places": [
+    {
+     "name": "Generator Berlin Mitte",
+     "type": "stay",
+     "kind": null,
+     "area": "Mitte",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Michelberger Hotel",
+     "type": "stay",
+     "kind": null,
+     "area": "Friedrichshain",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Hotel Amano",
+     "type": "stay",
+     "kind": null,
+     "area": "Mitte",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Brauhaus Lemke",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Hackescher Markt",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Mustafa's Gemüse Kebap",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Kreuzberg",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Markthalle Neun",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Kreuzberg",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Prater Garten",
+     "type": "pub",
+     "kind": null,
+     "area": "Prenzlauer Berg",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Klunkerkranich",
+     "type": "bar",
+     "kind": null,
+     "area": "Neukölln",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Monkey Bar",
+     "type": "bar",
+     "kind": null,
+     "area": "Tiergarten",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Watergate",
+     "type": "club",
+     "kind": null,
+     "area": "Kreuzberg",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Sisyphos",
+     "type": "club",
+     "kind": null,
+     "area": "Rummelsburg",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "House of Small Wonder",
+     "type": "cafe",
+     "kind": null,
+     "area": "Mitte",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Berlin Wall Memorial",
+     "type": "activity",
+     "kind": "tour",
+     "area": "Mitte",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Brewery tour in Friedrichshain",
+     "type": "activity",
+     "kind": "brewery",
+     "area": "Friedrichshain",
+     "price": 2,
+     "generic": true,
+     "verified": false
+    },
+    {
+     "name": "Spree river cruise",
+     "type": "activity",
+     "kind": "boat",
+     "area": "Mitte",
+     "price": 2,
+     "generic": true,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "city": "Bratislava",
+   "country": "Slovakia",
+   "cc": "sk",
+   "centre": [
+    48.1486,
+    17.1077
+   ],
+   "places": [
+    {
+     "name": "Marrol's Boutique Hotel",
+     "type": "stay",
+     "kind": null,
+     "area": "Old Town",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Hotel Tatra",
+     "type": "stay",
+     "kind": null,
+     "area": "Old Town",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Hostel Folks",
+     "type": "stay",
+     "kind": null,
+     "area": "Old Town",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Bratislavský meštiansky pivovar",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Old Town",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Slovak Pub",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Old Town",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "UFO Restaurant",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Most SNP",
+     "price": 4,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Sky Bar Bratislava",
+     "type": "bar",
+     "kind": null,
+     "area": "Old Town",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Club Rio",
+     "type": "club",
+     "kind": null,
+     "area": "Old Town",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Urban House",
+     "type": "cafe",
+     "kind": null,
+     "area": "Old Town",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Shooting range experience",
+     "type": "activity",
+     "kind": "shooting",
+     "area": "Bratislava",
+     "price": 3,
+     "generic": true,
+     "verified": false
+    },
+    {
+     "name": "Bratislava Castle",
+     "type": "activity",
+     "kind": "tour",
+     "area": "Castle Hill",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Danube river trip",
+     "type": "activity",
+     "kind": "boat",
+     "area": "Riverside",
+     "price": 2,
+     "generic": true,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "city": "Budapest",
+   "country": "Hungary",
+   "cc": "hu",
+   "centre": [
+    47.4979,
+    19.0402
+   ],
+   "places": [
+    {
+     "name": "Hotel Moments Budapest",
+     "type": "stay",
+     "kind": null,
+     "area": "Andrássy Avenue",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Wombat's City Hostel Budapest",
+     "type": "stay",
+     "kind": null,
+     "area": "District VII",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Aria Hotel Budapest",
+     "type": "stay",
+     "kind": null,
+     "area": "District V",
+     "price": 4,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Karaván street food",
+     "type": "restaurant",
+     "kind": null,
+     "area": "District VII",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Menza",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Liszt Ferenc tér",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Hungarikum Bisztró",
+     "type": "restaurant",
+     "kind": null,
+     "area": "District V",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Szimpla Kert",
+     "type": "bar",
+     "kind": null,
+     "area": "Jewish Quarter",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Instant-Fogas",
+     "type": "bar",
+     "kind": null,
+     "area": "District VII",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "360 Bar",
+     "type": "bar",
+     "kind": null,
+     "area": "Andrássy Avenue",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Akvárium Klub",
+     "type": "club",
+     "kind": null,
+     "area": "Deák tér",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "New York Café",
+     "type": "cafe",
+     "kind": null,
+     "area": "District VII",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Széchenyi Thermal Bath",
+     "type": "activity",
+     "kind": "spa",
+     "area": "City Park",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Gellért Thermal Bath",
+     "type": "activity",
+     "kind": "spa",
+     "area": "Gellért Hill",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Danube boat party",
+     "type": "activity",
+     "kind": "boat",
+     "area": "Riverside",
+     "price": 2,
+     "generic": true,
+     "verified": false
+    },
+    {
+     "name": "Budapest shooting range experience",
+     "type": "activity",
+     "kind": "shooting",
+     "area": "Budapest",
+     "price": 3,
+     "generic": true,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "city": "Dublin",
+   "country": "Ireland",
+   "cc": "ie",
+   "centre": [
+    53.3498,
+    -6.2603
+   ],
+   "places": [
+    {
+     "name": "The Morgan Hotel",
+     "type": "stay",
+     "kind": null,
+     "area": "Temple Bar",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Generator Dublin",
+     "type": "stay",
+     "kind": null,
+     "area": "Smithfield",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "The Hendrick Smithfield",
+     "type": "stay",
+     "kind": null,
+     "area": "Smithfield",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "The Woollen Mills",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Ormond Quay",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Bunsen",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Wexford Street",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Gallagher's Boxty House",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Temple Bar",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "The Brazen Head",
+     "type": "pub",
+     "kind": null,
+     "area": "Merchants Quay",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "The Temple Bar",
+     "type": "pub",
+     "kind": null,
+     "area": "Temple Bar",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Kehoe's",
+     "type": "pub",
+     "kind": null,
+     "area": "South Anne Street",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Copper Face Jacks",
+     "type": "club",
+     "kind": null,
+     "area": "Harcourt Street",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Brother Hubbard North",
+     "type": "cafe",
+     "kind": null,
+     "area": "Capel Street",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Guinness Storehouse",
+     "type": "activity",
+     "kind": "brewery",
+     "area": "St James's Gate",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Jameson Distillery Bow St",
+     "type": "activity",
+     "kind": "whiskey",
+     "area": "Smithfield",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Literary pub crawl",
+     "type": "activity",
+     "kind": "tour",
+     "area": "Temple Bar",
+     "price": 1,
+     "generic": true,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "city": "Krakow",
+   "country": "Poland",
+   "cc": "pl",
+   "centre": [
+    50.0647,
+    19.945
+   ],
+   "places": [
+    {
+     "name": "Hotel Stary",
+     "type": "stay",
+     "kind": null,
+     "area": "Old Town",
+     "price": 4,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Mosquito Hostel",
+     "type": "stay",
+     "kind": null,
+     "area": "Old Town",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Puro Kraków Kazimierz",
+     "type": "stay",
+     "kind": null,
+     "area": "Kazimierz",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Pod Wawelem",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Old Town",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Plac Nowy food stalls",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Kazimierz",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Morskie Oko",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Old Town",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Alchemia",
+     "type": "bar",
+     "kind": null,
+     "area": "Kazimierz",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Mleczarnia",
+     "type": "bar",
+     "kind": null,
+     "area": "Kazimierz",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Hevre",
+     "type": "bar",
+     "kind": null,
+     "area": "Kazimierz",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Frantic",
+     "type": "club",
+     "kind": null,
+     "area": "Old Town",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Charlotte",
+     "type": "cafe",
+     "kind": null,
+     "area": "Plac Szczepański",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Krakow Shooting Range",
+     "type": "activity",
+     "kind": "shooting",
+     "area": "Kraków",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Wieliczka Salt Mine",
+     "type": "activity",
+     "kind": "tour",
+     "area": "Wieliczka",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Indoor go-karting",
+     "type": "activity",
+     "kind": "karting",
+     "area": "Kraków",
+     "price": 2,
+     "generic": true,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "city": "Lisbon",
+   "country": "Portugal",
+   "cc": "pt",
+   "centre": [
+    38.7223,
+    -9.1393
+   ],
+   "places": [
+    {
+     "name": "Memmo Alfama",
+     "type": "stay",
+     "kind": null,
+     "area": "Alfama",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Lisbon Destination Hostel",
+     "type": "stay",
+     "kind": null,
+     "area": "Rossio",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Hotel Mundial",
+     "type": "stay",
+     "kind": null,
+     "area": "Baixa",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Time Out Market Lisboa",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Cais do Sodré",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Cervejaria Ramiro",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Intendente",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Taberna da Rua das Flores",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Chiado",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Park Bar",
+     "type": "bar",
+     "kind": null,
+     "area": "Bairro Alto",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Pink Street bars",
+     "type": "bar",
+     "kind": null,
+     "area": "Cais do Sodré",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Pensão Amor",
+     "type": "bar",
+     "kind": null,
+     "area": "Cais do Sodré",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Lux Frágil",
+     "type": "club",
+     "kind": null,
+     "area": "Santa Apolónia",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Manteigaria",
+     "type": "cafe",
+     "kind": null,
+     "area": "Chiado",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Tagus sunset sailing",
+     "type": "activity",
+     "kind": "boat",
+     "area": "Belém",
+     "price": 3,
+     "generic": true,
+     "verified": false
+    },
+    {
+     "name": "Surf lesson at Costa da Caparica",
+     "type": "activity",
+     "kind": "surf",
+     "area": "Costa da Caparica",
+     "price": 2,
+     "generic": true,
+     "verified": false
+    },
+    {
+     "name": "Tram 28 and Alfama walk",
+     "type": "activity",
+     "kind": "tour",
+     "area": "Alfama",
+     "price": 1,
+     "generic": true,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "city": "Madrid",
+   "country": "Spain",
+   "cc": "es",
+   "centre": [
+    40.4168,
+    -3.7038
+   ],
+   "places": [
+    {
+     "name": "Generator Madrid",
+     "type": "stay",
+     "kind": null,
+     "area": "Gran Vía",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Only YOU Boutique Hotel",
+     "type": "stay",
+     "kind": null,
+     "area": "Chueca",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Room Mate Oscar",
+     "type": "stay",
+     "kind": null,
+     "area": "Chueca",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Mercado de San Miguel",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Plaza Mayor",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Sobrino de Botín",
+     "type": "restaurant",
+     "kind": null,
+     "area": "La Latina",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Casa Lucio",
+     "type": "restaurant",
+     "kind": null,
+     "area": "La Latina",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Salmon Guru",
+     "type": "bar",
+     "kind": null,
+     "area": "Huertas",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Cervecería Alemana",
+     "type": "bar",
+     "kind": null,
+     "area": "Plaza de Santa Ana",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Teatro Kapital",
+     "type": "club",
+     "kind": null,
+     "area": "Atocha",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Shôko Madrid",
+     "type": "club",
+     "kind": null,
+     "area": "La Latina",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Chocolatería San Ginés",
+     "type": "cafe",
+     "kind": null,
+     "area": "Sol",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Tapas crawl in La Latina",
+     "type": "activity",
+     "kind": "food",
+     "area": "La Latina",
+     "price": 2,
+     "generic": true,
+     "verified": false
+    },
+    {
+     "name": "Santiago Bernabéu stadium tour",
+     "type": "activity",
+     "kind": "sport",
+     "area": "Chamartín",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Retiro Park boating lake",
+     "type": "activity",
+     "kind": "park",
+     "area": "Retiro",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "city": "Marbella",
+   "country": "Spain",
+   "cc": "es",
+   "centre": [
+    36.5101,
+    -4.8825
+   ],
+   "places": [
+    {
+     "name": "Hotel Fuerte Marbella",
+     "type": "stay",
+     "kind": null,
+     "area": "Old Town",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Marbella Club Hotel",
+     "type": "stay",
+     "kind": null,
+     "area": "Golden Mile",
+     "price": 4,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Hotel Lima Marbella",
+     "type": "stay",
+     "kind": null,
+     "area": "Old Town",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "La Sala Puerto Banús",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Puerto Banús",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "El Estrecho",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Old Town",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Casanis",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Old Town",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Olivia Valere",
+     "type": "club",
+     "kind": null,
+     "area": "Golden Mile",
+     "price": 4,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Pangea",
+     "type": "club",
+     "kind": null,
+     "area": "Puerto Banús",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Café Bar Altamirano",
+     "type": "cafe",
+     "kind": null,
+     "area": "Old Town",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Nikki Beach Marbella",
+     "type": "activity",
+     "kind": "beach",
+     "area": "East Marbella",
+     "price": 4,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Ocean Club Marbella",
+     "type": "activity",
+     "kind": "beach",
+     "area": "Puerto Banús",
+     "price": 4,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Boat hire from Puerto Banús",
+     "type": "activity",
+     "kind": "boat",
+     "area": "Puerto Banús",
+     "price": 3,
+     "generic": true,
+     "verified": false
+    },
+    {
+     "name": "Golf in the Golden Valley",
+     "type": "activity",
+     "kind": "golf",
+     "area": "Nueva Andalucía",
+     "price": 3,
+     "generic": true,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "city": "Benidorm",
+   "country": "Spain",
+   "cc": "es",
+   "centre": [
+    38.5411,
+    -0.1225
+   ],
+   "places": [
+    {
+     "name": "Hotel Benidorm Plaza",
+     "type": "stay",
+     "kind": null,
+     "area": "Rincón de Loix",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Hotel Flamingo Oasis",
+     "type": "stay",
+     "kind": null,
+     "area": "Rincón de Loix",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Meliá Benidorm",
+     "type": "stay",
+     "kind": null,
+     "area": "Levante",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Tapas Alley (Calle Santo Domingo)",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Old Town",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "La Cava Aragonesa",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Old Town",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Ulia Restaurant",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Poniente",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "The Square bars",
+     "type": "bar",
+     "kind": null,
+     "area": "Rincón de Loix",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "KM Benidorm",
+     "type": "club",
+     "kind": null,
+     "area": "Rincón de Loix",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Café Benidorm",
+     "type": "cafe",
+     "kind": null,
+     "area": "Levante",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Aqualandia water park",
+     "type": "activity",
+     "kind": "park",
+     "area": "Rincón de Loix",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Terra Mítica",
+     "type": "activity",
+     "kind": "park",
+     "area": "Benidorm",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Boat to Benidorm Island",
+     "type": "activity",
+     "kind": "boat",
+     "area": "Old Town",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "city": "Porto",
+   "country": "Portugal",
+   "cc": "pt",
+   "centre": [
+    41.1579,
+    -8.6291
+   ],
+   "places": [
+    {
+     "name": "Pestana Vintage Porto",
+     "type": "stay",
+     "kind": null,
+     "area": "Ribeira",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Gallery Hostel Porto",
+     "type": "stay",
+     "kind": null,
+     "area": "Miguel Bombarda",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Hotel Infante Sagres",
+     "type": "stay",
+     "kind": null,
+     "area": "Baixa",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Cantinho do Avillez",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Baixa",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Café Santiago",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Baixa",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Mercado do Bolhão",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Baixa",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Galeria de Paris",
+     "type": "bar",
+     "kind": null,
+     "area": "Baixa",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Base Porto",
+     "type": "bar",
+     "kind": null,
+     "area": "Clérigos",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Plano B",
+     "type": "club",
+     "kind": null,
+     "area": "Baixa",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Majestic Café",
+     "type": "cafe",
+     "kind": null,
+     "area": "Santa Catarina",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Port cellar tour in Gaia",
+     "type": "activity",
+     "kind": "wine",
+     "area": "Vila Nova de Gaia",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Six bridges river cruise",
+     "type": "activity",
+     "kind": "boat",
+     "area": "Ribeira",
+     "price": 1,
+     "generic": true,
+     "verified": false
+    },
+    {
+     "name": "Surf lesson at Matosinhos",
+     "type": "activity",
+     "kind": "surf",
+     "area": "Matosinhos",
+     "price": 2,
+     "generic": true,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "city": "Prague",
+   "country": "Czech Republic",
+   "cc": "cz",
+   "centre": [
+    50.0755,
+    14.4378
+   ],
+   "places": [
+    {
+     "name": "Hotel Josef",
+     "type": "stay",
+     "kind": null,
+     "area": "Old Town",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Czech Inn",
+     "type": "stay",
+     "kind": null,
+     "area": "Vinohrady",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Mosaic House",
+     "type": "stay",
+     "kind": null,
+     "area": "New Town",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Lokál Dlouhááá",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Old Town",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "U Fleků",
+     "type": "restaurant",
+     "kind": null,
+     "area": "New Town",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Kantýna",
+     "type": "restaurant",
+     "kind": null,
+     "area": "New Town",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "U Zlatého Tygra",
+     "type": "pub",
+     "kind": null,
+     "area": "Old Town",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Hemingway Bar",
+     "type": "bar",
+     "kind": null,
+     "area": "Old Town",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Anonymous Bar",
+     "type": "bar",
+     "kind": null,
+     "area": "Old Town",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Karlovy Lázně",
+     "type": "club",
+     "kind": null,
+     "area": "Old Town",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Café Savoy",
+     "type": "cafe",
+     "kind": null,
+     "area": "Malá Strana",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Prague shooting range experience",
+     "type": "activity",
+     "kind": "shooting",
+     "area": "Prague",
+     "price": 3,
+     "generic": true,
+     "verified": false
+    },
+    {
+     "name": "Beer spa and tasting",
+     "type": "activity",
+     "kind": "brewery",
+     "area": "Old Town",
+     "price": 2,
+     "generic": true,
+     "verified": false
+    },
+    {
+     "name": "Vltava river beer boat",
+     "type": "activity",
+     "kind": "boat",
+     "area": "Riverside",
+     "price": 2,
+     "generic": true,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "city": "Riga",
+   "country": "Latvia",
+   "cc": "lv",
+   "centre": [
+    56.9496,
+    24.1052
+   ],
+   "places": [
+    {
+     "name": "Hotel Bergs",
+     "type": "stay",
+     "kind": null,
+     "area": "City Centre",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Wellton Riverside SPA Hotel",
+     "type": "stay",
+     "kind": null,
+     "area": "Old Town",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Naughty Squirrel Backpackers",
+     "type": "stay",
+     "kind": null,
+     "area": "Old Town",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Lido Atpūtas Centrs",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Krasta",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Rozengrāls",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Old Town",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Riga Central Market",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Central Market",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Folkklubs Ala Pagrabs",
+     "type": "pub",
+     "kind": null,
+     "area": "Old Town",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Herbarium",
+     "type": "bar",
+     "kind": null,
+     "area": "Old Town",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Coyote Fly",
+     "type": "club",
+     "kind": null,
+     "area": "Old Town",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Rocket Bean Roastery",
+     "type": "cafe",
+     "kind": null,
+     "area": "Miera iela",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Riga shooting range experience",
+     "type": "activity",
+     "kind": "shooting",
+     "area": "Riga",
+     "price": 3,
+     "generic": true,
+     "verified": false
+    },
+    {
+     "name": "Old Town walking tour",
+     "type": "activity",
+     "kind": "tour",
+     "area": "Old Town",
+     "price": 1,
+     "generic": true,
+     "verified": false
+    },
+    {
+     "name": "Latvian sauna (pirts)",
+     "type": "activity",
+     "kind": "sauna",
+     "area": "Riga",
+     "price": 2,
+     "generic": true,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "city": "Tallinn",
+   "country": "Estonia",
+   "cc": "ee",
+   "centre": [
+    59.437,
+    24.7536
+   ],
+   "places": [
+    {
+     "name": "Hotel Telegraaf",
+     "type": "stay",
+     "kind": null,
+     "area": "Old Town",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Nordic Hotel Forum",
+     "type": "stay",
+     "kind": null,
+     "area": "City Centre",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Red Emperor Hostel",
+     "type": "stay",
+     "kind": null,
+     "area": "Old Town",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Olde Hansa",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Old Town",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Rataskaevu 16",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Old Town",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Telliskivi food hall",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Telliskivi",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Hell Hunt",
+     "type": "pub",
+     "kind": null,
+     "area": "Old Town",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Põhjala Tap Room",
+     "type": "bar",
+     "kind": null,
+     "area": "Kalamaja",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Club Hollywood",
+     "type": "club",
+     "kind": null,
+     "area": "Old Town",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Kehrwieder Chocolate Café",
+     "type": "cafe",
+     "kind": null,
+     "area": "Old Town",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Tallinn shooting range experience",
+     "type": "activity",
+     "kind": "shooting",
+     "area": "Tallinn",
+     "price": 3,
+     "generic": true,
+     "verified": false
+    },
+    {
+     "name": "Põhjala Brewery tour",
+     "type": "activity",
+     "kind": "brewery",
+     "area": "Kalamaja",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Kalma Saun",
+     "type": "activity",
+     "kind": "sauna",
+     "area": "Kalamaja",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    }
+   ]
+  },
+  {
+   "city": "Paris",
+   "country": "France",
+   "cc": "fr",
+   "centre": [
+    48.8566,
+    2.3522
+   ],
+   "places": [
+    {
+     "name": "Generator Paris",
+     "type": "stay",
+     "kind": null,
+     "area": "Canal Saint-Martin",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Hôtel Henriette",
+     "type": "stay",
+     "kind": null,
+     "area": "13th arrondissement",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Le Pigalle",
+     "type": "stay",
+     "kind": null,
+     "area": "Pigalle",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Bouillon Chartier",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Grands Boulevards",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Le Relais de l'Entrecôte",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Saint-Germain",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Bouillon Pigalle",
+     "type": "restaurant",
+     "kind": null,
+     "area": "Pigalle",
+     "price": 1,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Le Syndicat",
+     "type": "bar",
+     "kind": null,
+     "area": "10th arrondissement",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Little Red Door",
+     "type": "bar",
+     "kind": null,
+     "area": "Le Marais",
+     "price": 3,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Rex Club",
+     "type": "club",
+     "kind": null,
+     "area": "Bonne Nouvelle",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Holybelly",
+     "type": "cafe",
+     "kind": null,
+     "area": "Canal Saint-Martin",
+     "price": 2,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Seine river cruise",
+     "type": "activity",
+     "kind": "boat",
+     "area": "Pont de l'Alma",
+     "price": 2,
+     "generic": true,
+     "verified": false
+    },
+    {
+     "name": "Moulin Rouge",
+     "type": "activity",
+     "kind": "show",
+     "area": "Pigalle",
+     "price": 4,
+     "generic": false,
+     "verified": false
+    },
+    {
+     "name": "Wine tasting class",
+     "type": "activity",
+     "kind": "wine",
+     "area": "Le Marais",
+     "price": 3,
+     "generic": true,
+     "verified": false
+    }
+   ]
+  }
+ ]
+}
