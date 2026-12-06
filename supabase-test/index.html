@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hurrah. test (Supabase)</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 20px; background: #fdfaf5; color: #222; max-width: 480px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 8px 0 4px; }
+  p.note { font-size: 13px; color: #666; }
+  label { display: block; margin: 14px 0 4px; font-weight: 600; }
+  input { width: 100%; box-sizing: border-box; padding: 12px; font-size: 16px; border: 1px solid #bbb; border-radius: 8px; }
+  button { width: 100%; margin-top: 16px; padding: 14px; font-size: 16px; border: 0; border-radius: 8px; background: #2d5a3d; color: #fff; }
+  .box { background: #fff; border: 1px solid #e0d8c8; border-radius: 10px; padding: 14px; margin-top: 14px; word-break: break-all; }
+  .hidden { display: none; }
+  .status { margin-top: 12px; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div id="organiser">
+  <h1>hurrah. test plan</h1>
+  <p class="note">Test only. Anyone with the link can see test data. Deleted after the test.</p>
+  <label for="planName">Name of the do</label>
+  <input id="planName" placeholder="e.g. Sam's stag do">
+  <label for="planCity">City</label>
+  <input id="planCity" placeholder="e.g. Prague">
+  <label for="planDate">Date</label>
+  <input id="planDate" type="date">
+  <button id="createBtn">Create plan and get invite link</button>
+  <div id="createResult" class="hidden">
+    <div class="box" id="inviteLink"></div>
+  </div>
+</div>
+
+<div id="friend" class="hidden">
+  <h1 id="friendTitle">You're invited</h1>
+  <div class="box" id="friendDetails"></div>
+  <label for="friendName">Your name</label>
+  <input id="friendName" placeholder="Your first name">
+  <button id="rsvpBtn">I'm in</button>
+  <div class="status" id="rsvpStatus"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+  const SUPABASE_URL = 'https://ohzkwlrkrwikgozgfizu.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_V3NEd4XCtp1AhBwIhMcgug_1IxqlqQe';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const params = new URLSearchParams(window.location.search);
+  const planId = params.get('plan');
+
+  function show(id, on) {
+    document.getElementById(id).classList.toggle('hidden', !on);
+  }
+
+  if (planId) {
+    show('organiser', false);
+    show('friend', true);
+    loadPlan();
+  }
+
+  async function loadPlan() {
+    const { data, error } = await sb.from('plans').select('*').eq('id', planId).single();
+    if (error || !data) {
+      document.getElementById('friendTitle').textContent = 'Plan not found';
+      return;
+    }
+    document.getElementById('friendTitle').textContent = data.name;
+    const d = data.data || {};
+    const lines = [];
+    if (d.city) lines.push('City: ' + d.city);
+    if (d.date) lines.push('Date: ' + d.date);
+    const details = document.getElementById('friendDetails');
+    details.textContent = lines.join('\n') || 'No details yet';
+  }
+
+  document.getElementById('createBtn').addEventListener('click', async () => {
+    const name = document.getElementById('planName').value.trim();
+    const city = document.getElementById('planCity').value.trim();
+    const date = document.getElementById('planDate').value;
+    if (!name) { alert('Add a name for the do first'); return; }
+    const { data, error } = await sb
+      .from('plans')
+      .insert({ name: name, data: { city: city, date: date, rsvps: [] } })
+      .select('id')
+      .single();
+    if (error) { alert('Could not save: ' + error.message); return; }
+    const link = window.location.origin + window.location.pathname + '?plan=' + data.id;
+    document.getElementById('inviteLink').textContent = link;
+    show('createResult', true);
+  });
+
+  document.getElementById('rsvpBtn').addEventListener('click', async () => {
+    const who = document.getElementById('friendName').value.trim();
+    const status = document.getElementById('rsvpStatus');
+    if (!who) { status.textContent = 'Add your name first'; return; }
+    const { data, error } = await sb.from('plans').select('*').eq('id', planId).single();
+    if (error || !data) { status.textContent = 'Could not load the plan'; return; }
+    const d = data.data || {};
+    const rsvps = Array.isArray(d.rsvps) ? d.rsvps : [];
+    rsvps.push({ name: who, at: new Date().toISOString() });
+    const { error: upErr } = await sb.from('plans').update({ data: { ...d, rsvps: rsvps } }).eq('id', planId);
+    if (upErr) { status.textContent = 'Could not save: ' + upErr.message; return; }
+    status.textContent = 'Thanks ' + who + ', you\'re in.';
+  });
+</script>
+</body>
+</html>
