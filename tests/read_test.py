@@ -4,6 +4,9 @@ what the prototype picks up against the answer key in chat_cases.py.
 Run from the repo root with the local server on port 8765:
   python3 tests/read_test.py            # summary table
   python3 tests/read_test.py --detail   # every field
+  python3 tests/read_test.py --heldout  # the 3 dos kept back on 6 Dec
+  python3 tests/read_test.py --round3   # the 5 dos added at 12:40 on 6 Dec
+  python3 tests/read_test.py --all      # all 14
 A chat goes through the app's chat reader (readChat) when the app has one.
 """
 import json
@@ -11,7 +14,7 @@ import sys
 import unicodedata
 
 from common import new_page, sync_playwright
-from chat_cases import SCENARIOS, HELDOUT
+from chat_cases import SCENARIOS, HELDOUT, ROUND3
 
 DAYN = {"monday": 1, "tuesday": 2, "wednesday": 3, "thursday": 4, "friday": 5, "saturday": 6, "sunday": 7}
 
@@ -57,8 +60,9 @@ def score(key, d):
         add("flights in budget", d.get("incl") == key["incl"], d.get("incl"))
     if key.get("from"):
         add("flying from", d.get("from") == key["from"], d.get("from"))
+    musttext = " | ".join(d.get("must") or []).lower()
     for alts in key.get("must", []):
-        add("must-do: " + alts[0], any(a in text for a in alts), ", ".join(d.get("must") or []) or "none")
+        add("must-do: " + alts[0], any(a in musttext for a in alts), ", ".join(d.get("must") or []) or "none")
     extra = [m for m in (d.get("must") or []) if not any(a in m.lower() for alts in key.get("must", []) for a in alts)
              or any(x in m.lower() for x in key.get("not_must", []))]
     add("no wrong must-dos", not extra, ", ".join(extra))
@@ -71,7 +75,8 @@ def score(key, d):
 
 def main():
     detail = "--detail" in sys.argv
-    cases = HELDOUT if "--heldout" in sys.argv else SCENARIOS
+    cases = (SCENARIOS + HELDOUT + ROUND3 if "--all" in sys.argv else HELDOUT if "--heldout" in sys.argv
+             else ROUND3 if "--round3" in sys.argv else SCENARIOS)
     results = {}
     with sync_playwright() as p:
         b, page, errs = new_page(p)

@@ -82,7 +82,7 @@ OPTION: Krakow (7 votes)
         "title": "Stag, Benidorm, Android: banter, links, deleted messages, 'all in' budget",
         "key": {"type": "stag", "name": "Dan", "n": 16, "where": ["Benidorm"], "month": "August", "nights": 4,
                 "hi": 500, "total": False, "incl": True, "from": "Bristol",
-                "must": [["boat"], ["beach club"], ["fancy dress"]]},
+                "must": [["boat"], ["beach club"]], "notes": ["fancy dress"]},
         "chat": """20/10/2026, 22:14 - Messages and calls are end-to-end encrypted. Only people in this chat can read, listen to, or share them. Learn more.
 20/10/2026, 22:14 - Big Kev created group "DAN'S STAG 🔥"
 20/10/2026, 22:15 - Big Kev: Lads!!! Dan's stag. Benidorm. August. No arguments 😂
@@ -238,5 +238,129 @@ HELDOUT = [
                  "from Liverpool. Guinness Storehouse and a hurling match. No strip clubs.",
         "spoken": "Mark's stag do Dublin the weekend of the 6th of March 2 nights about 18 of us budget is 300 each not including "
                   "flights flying from Liverpool Guinness Storehouse and a hurling match and no strip clubs",
+    },
+]
+
+# Round 3 (6 Dec, 12:40): five more dos, written before looking at how the reader handles them.
+ROUND3 = [
+    {
+        "id": "R1",
+        "title": "Hen, Budapest, Android: the plan as one bulleted message, 'Fri 15th to Mon 18th May'",
+        "key": {"type": "hen", "name": "Lucy", "n": 9, "where": ["Budapest"], "month": "May", "day": 15, "nights": 3,
+                "hi": 450, "total": False, "incl": True, "from": "London",
+                "must": [["bath", "spa", "thermal"], ["crawl", "ruin bar"], ["cruise", "boat"]], "diet": ["vegan"],
+                "notes": ["swimwear", "room"]},
+        "chat": """22/11/2026, 18:02 - Messages and calls are end-to-end encrypted. Only people in this chat can read, listen to, or share them. Learn more.
+22/11/2026, 18:02 - Natalie created group "Lucy's Hen 💃 Budapest"
+22/11/2026, 18:05 - Natalie: Right ladies, here's the plan so far:
+- Budapest 🇭🇺
+- Fri 15th to Mon 18th May
+- £450pp inc flights from Stansted
+- Thermal baths on the Saturday
+- Ruin bar crawl Saturday night
+- Danube cruise on the Sunday
+22/11/2026, 18:07 - Priya: Yesss!! Just reminding everyone I'm vegan 🌱
+22/11/2026, 18:09 - Gemma: How many of us is it now?
+22/11/2026, 18:10 - Natalie: 9 including Lucy
+22/11/2026, 18:12 - Natalie: Bring swimwear for the baths!
+22/11/2026, 18:15 - Natalie: Let me know by Sunday if you want to share a room""",
+        "typed": "Lucy's hen do in Budapest, Friday 15th to Monday 18th May. 9 of us including Lucy. £450pp including flights from "
+                 "Stansted. Thermal baths on the Saturday, a ruin bar crawl on Saturday night and a Danube cruise on the Sunday. "
+                 "One vegan. Bring swimwear for the baths. Let me know by Sunday if you want to share a room.",
+        "spoken": "OK so it's Lucy's hen do we're going to Budapest Friday the 15th to Monday the 18th of May there's 9 of us including "
+                  "Lucy budget's 450 per person including flights from Stansted we want the thermal baths on the Saturday a ruin bar "
+                  "crawl on Saturday night and a Danube cruise on Sunday Priya is vegan everyone bring swimwear for the baths and let "
+                  "me know by Sunday if you want to share a room",
+    },
+    {
+        "id": "R2",
+        "title": "Hen, Bath, iPhone: a place that's also a word, one night, group budget",
+        "key": {"type": "hen", "name": "Sarah", "n": 6, "where": ["Bath"], "month": "March", "day": 27, "nights": 1,
+                "hi": 1500, "total": True,
+                "must": [["spa"], ["afternoon tea"], ["cocktail"]], "diet": ["nut"], "notes": ["1920s"]},
+        "chat": f"""[25/11/2026, 20:14:03] Sarah's Hen 🥂: {LRM}Messages and calls are end-to-end encrypted. No one outside of this chat, not even WhatsApp, can read or listen to them.
+[25/11/2026, 20:15:22] Jo: Sarah's hen is booked in for Bath!! Saturday 27th March, one night 🛁
+[25/11/2026, 20:16:40] Jo: There's 6 of us
+[25/11/2026, 20:18:05] Kate: Thermae spa?? 😍
+[25/11/2026, 20:18:51] Jo: Yes! Then afternoon tea and cocktails in the evening
+[25/11/2026, 20:20:13] Jo: Budget is £1,500 for the whole group
+[25/11/2026, 20:22:30] Ellie: FYI I've got a nut allergy
+[25/11/2026, 20:25:44] Jo: Dress code Saturday night is 1920s 💃
+[25/11/2026, 20:27:10] Kate: I'll bring bath bombs for everyone""",
+        "typed": "Sarah's hen do in Bath, Saturday 27th March, one night. 6 of us. Budget £1,500 for the whole group. Thermae spa, "
+                 "afternoon tea and cocktails in the evening. One nut allergy. Dress code on Saturday night is 1920s.",
+        "spoken": "It's Sarah's hen do in Bath on Saturday the 27th of March just one night there's 6 of us budget is £1500 for the "
+                  "whole group we want the Thermae spa afternoon tea and cocktails in the evening Ellie has a nut allergy and the "
+                  "dress code on Saturday night is 1920s",
+    },
+    {
+        "id": "R3",
+        "title": "Stag, Albufeira, US-format iPhone export: 12-hour times, a 'no', halal, t-shirt sizes",
+        "key": {"type": "stag", "name": "Ben", "n": 16, "where": ["Albufeira"], "month": "August", "day": 20, "nights": 4,
+                "hi": 500, "total": False, "incl": True, "from": "Newcastle",
+                "must": [["golf"], ["boat party"], ["quad"]], "not_must": ["strip"], "diet": ["halal"], "notes": ["t-shirt"]},
+        "chat": f"""[11/20/26, 7:45:12 PM] Ben's Stag ⛳: {LRM}Messages and calls are end-to-end encrypted. No one outside of this chat, not even WhatsApp, can read or listen to them.
+[11/20/26, 7:46:01 PM] Robbo: Lads, Ben's stag. Albufeira, 20th-24th August
+[11/20/26, 7:46:30 PM] Robbo: 16 of us confirmed
+[11/20/26, 7:48:12 PM] Deano: Golf on the first day ⛳
+[11/20/26, 7:49:55 PM] Robbo: Boat party and quad biking too
+[11/20/26, 7:52:10 PM] Robbo: No strip clubs, his missus will kill him 😂
+[11/20/26, 7:55:42 PM] Robbo: Budget £500 all in, flying from Newcastle
+[11/20/26, 7:58:03 PM] Faz: Just so you know I eat halal
+[11/20/26, 8:02:17 PM] Robbo: Can everyone tell me their t-shirt size by Friday?""",
+        "typed": "Ben's stag do, Albufeira, 20th to 24th August, 16 lads. £500 each all in, flying from Newcastle. Golf on the first "
+                 "day, a boat party and quad biking. No strip clubs. One lad eats halal. Can everyone tell me their t-shirt size by Friday?",
+        "spoken": "Ben's stag do Albufeira from the 20th to the 24th of August 16 of us budget is 500 each all in flying from Newcastle "
+                  "golf on the first day a boat party and quad biking no strip clubs one of the lads eats halal and can everyone tell "
+                  "me their t-shirt size by Friday",
+    },
+    {
+        "id": "R4",
+        "title": "Stag, Porto, Android: changes of mind on place, numbers and budget; edited message, location",
+        "key": {"type": "stag", "name": "Harry", "n": 12, "where": ["Porto"], "month": "September", "nights": 3,
+                "hi": 350, "total": False, "incl": False, "from": "Bristol",
+                "must": [["port"], ["kart"]]},
+        "chat": """01/12/2026, 09:30 - Messages and calls are end-to-end encrypted. Only people in this chat can read, listen to, or share them. Learn more.
+01/12/2026, 09:30 - Callum created group "Harry's Stag 🍷"
+01/12/2026, 09:31 - Callum: Harry's stag lads. Thinking Lisbon in September?
+01/12/2026, 09:35 - Jordan: Porto is better for a stag, cheaper beer
+01/12/2026, 09:40 - Callum: Fair. Porto it is
+01/12/2026, 09:41 - Callum: About 10 of us, Thursday to Sunday
+01/12/2026, 09:45 - Mike: Port tasting has to happen 🍷
+01/12/2026, 09:47 - Josh: And go karting
+01/12/2026, 09:50 - Callum: 300 each?
+01/12/2026, 09:52 - Jordan: Make it £350 each to be safe <This message was edited>
+01/12/2026, 10:05 - Callum: Actually 12, Mike and Josh are in
+01/12/2026, 10:06 - Callum: location: https://maps.google.com/?q=41.1496,-8.6109
+01/12/2026, 10:08 - Callum: Flights from Bristol, not included in the 350
+01/12/2026, 10:10 - Jordan: <Media omitted>""",
+        "typed": "Harry's stag do, Porto in September, Thursday to Sunday. 12 of us. £350 each, flights from Bristol not included. "
+                 "Port tasting and go karting.",
+        "spoken": "Harry's stag do we were thinking Lisbon but actually Porto in September Thursday to Sunday about 10 no 12 of us "
+                  "budget 300 actually make it 350 each flights from Bristol not included port tasting and go karting",
+    },
+    {
+        "id": "R5",
+        "title": "Hen, Newquay, Android 12-hour times: 'a dozen', travel not included, surf and life drawing",
+        "key": {"type": "hen", "name": "Megan", "n": 12, "where": ["Newquay"], "month": "July", "nights": 2,
+                "hi": 200, "total": False,
+                "must": [["surf"], ["drawing"], ["bbq", "barbecue"]], "diet": ["dairy"], "notes": ["wetsuit", "drive"]},
+        "chat": """18/11/2026, 1:15 pm - Messages and calls are end-to-end encrypted. Only people in this chat can read, listen to, or share them. Learn more.
+18/11/2026, 1:15 pm - Abi created group "Megan's Hen 🌊"
+18/11/2026, 1:16 pm - Abi: Hiya! Megan's hen do, Newquay, first weekend of July 🏄‍♀️
+18/11/2026, 1:17 pm - Abi: A dozen of us so far
+18/11/2026, 1:19 pm - Zoe: Surf lesson!!
+18/11/2026, 1:20 pm - Abi: Yes and a life drawing class, she'll die 😂
+18/11/2026, 1:22 pm - Lou: Beach BBQ on the Saturday night?
+18/11/2026, 1:25 pm - Abi: £200 a head, not including travel
+18/11/2026, 1:27 pm - Lou: I'm dairy free btw
+18/11/2026, 1:30 pm - Abi: Bring a wetsuit if you have one
+18/11/2026, 1:32 pm - Abi: Who can drive? Let me know so we can sort lifts""",
+        "typed": "Megan's hen do in Newquay, first weekend of July. A dozen of us. £200 a head, not including travel. Surf lesson, "
+                 "life drawing class and a beach BBQ on the Saturday night. One dairy free. Bring a wetsuit if you have one. "
+                 "Who can drive? Let me know so we can sort lifts.",
+        "spoken": "Megan's hen do in Newquay the first weekend of July about a dozen of us 200 a head not including travel we want a "
+                  "surf lesson a life drawing class and a beach barbecue on the Saturday night Lou is dairy free tell everyone to "
+                  "bring a wetsuit if they have one and let me know who can drive so we can sort lifts",
     },
 ]
