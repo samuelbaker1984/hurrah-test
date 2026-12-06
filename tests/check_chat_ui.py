@@ -1,6 +1,7 @@
 """The "Add a WhatsApp chat" sheet end to end: an Android .txt export, an iPhone .zip export, pasted messages,
-the example chats, and the "which place?" choice on What we heard. Needs the export files made by read_test data:
-  /tmp/chatfiles/*.txt and *.zip  (see the handover), and jszip.min.js at /tmp/jszipdl/node_modules/jszip/dist/.
+the example chats, the "which place?" choice on What we heard, and the microphone fallback.
+The export files are made from chat_cases.py. The iPhone .zip needs JSZip locally, because the workspace
+can't reach cdnjs: npm install jszip@3.10.1 --prefix /tmp/jszipdl
 """
 import glob
 import re
@@ -11,6 +12,12 @@ from chat_cases import SCENARIOS
 
 JSZIP = "/tmp/jszipdl/node_modules/jszip/dist/jszip.min.js"
 fails = []
+
+import os, zipfile
+os.makedirs("/tmp/chatfiles", exist_ok=True)
+open("/tmp/chatfiles/WhatsApp Chat with Toms Stag.txt", "w", encoding="utf-8").write(SCENARIOS[0]["chat"])
+with zipfile.ZipFile("/tmp/chatfiles/WhatsApp Chat - Chloes Hen.zip", "w") as z:
+    z.writestr("_chat.txt", SCENARIOS[5]["chat"])
 
 
 def ok(cond, msg):
