@@ -94,4 +94,19 @@ with sync_playwright() as p:
     ok(not errs, f"No page errors (friend): {errs}")
     b.close()
 
+# payment details are never sent with feedback: a comment pinned on them records a placeholder
+with sync_playwright() as p:
+    b, page, errs = new_page(p)
+    page.evaluate("__t.ACT.timeTo(7)"); page.wait_for_timeout(300)
+    page.evaluate("__t.go('settle')"); page.wait_for_timeout(300)
+    sent = []
+    page.route("**/formResponse", lambda r: (sent.append(r.request.post_data or ''), r.fulfill(status=200, body='')))
+    page.evaluate("__t.fb.name = 'Test'")
+    page.evaluate("__t.ACT.comStart && __t.ACT.comStart()"); page.wait_for_timeout(300)
+    page.locator('#view [data-private]').first.click(position={'x': 20, 'y': 40}); page.wait_for_timeout(300)
+    spot = page.evaluate("__t.fb.spot")
+    print('   spot:', spot)
+    ok(spot == 'Payment details (hidden)', "A comment pinned on payment details doesn't copy them")
+    ok(not errs, f"No page errors (feedback): {errs}")
+    b.close()
 print("\nFAILED:" if fails else "\nALL PASSED", fails if fails else "")
