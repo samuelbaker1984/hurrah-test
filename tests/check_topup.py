@@ -1,5 +1,9 @@
-"""Kitty top-up: each amount says how it was worked out, and anyone different says why."""
-from common import new_page, sync_playwright, screen, tap
+"""Kitty top-up: the request lists who pays what ("Owed"/"Owes" where it differs);
+tapping a person shows how their amount was worked out."""
+import re
+
+import common
+from common import new_page, sync_playwright, tap
 
 fails = []
 
@@ -21,32 +25,46 @@ with sync_playwright() as p:
     page.wait_for_timeout(300)
     txt = page.inner_text('.sheet')
     print(txt)
-    ok('rounded up to the nearest euro' in txt, "Intro says amounts are rounded up")
-    ok('so each needs' in txt and 'to reach €20' in txt, "Shared row shows the working")
-    ok('wasn’t in on' in txt and 'so has more left' in txt, "The person with more says why")
+    ok('Tap a person to see how their amount was worked out' in txt, "Intro is one plain line")
+    ok(re.search(r'Owed €[\d.]+', txt) is not None, "The person who has had less shows 'Owed €…'")
+    ok(' has €' not in txt and 'from the kitty than' not in txt, "No long explanations on the main sheet")
     page.screenshot(path='/tmp/topup_sheet.png')
-    # a lower level, so someone already has enough
+    # tap the person who is owed
+    owed_row = page.locator('[data-sheet="ktopWhy"]', has_text='Owed').first
+    owed_row.click()
+    page.wait_for_timeout(300)
+    why = page.inner_text('.sheet')
+    print(why)
+    ok('top-up was worked out' in why and 'Everyone asked for this round' in why and 'is owed' in why, "Their sheet shows the sum")
+    ok('less from the kitty than' in why and 'wasn’t in on' in why and 'comes off this round' in why, "Their sheet says why in plain words")
+    ok('Had from the kitty' in why and 'Put in' in why, "Their sheet compares with the others")
+    page.screenshot(path='/tmp/topup_why.png')
+    tap(page, '.sheet [data-sheet="ktop"]', wait=300)
+    ok('Ask for a top-up' in page.inner_text('.sheet'), "Back returns to the request")
+    # someone paying the full amount
+    page.locator('[data-sheet="ktopWhy"]').first.click()
+    page.wait_for_timeout(300)
+    ok('the same as most of the group' in page.inner_text('.sheet'), "A typical person's sheet says they pay the full amount")
+    tap(page, '.sheet [data-sheet="ktop"]', wait=300)
+    # a lower amount, so the person owed pays nothing
     page.locator('[data-act="kTopT"][data-arg="10"]').click()
-    page.wait_for_timeout(200)
-    t10 = page.inner_text('.sheet')
-    ok('Nothing' in t10 and 'already more than €10' in t10, "Nothing-to-pay row says why")
-    page.screenshot(path='/tmp/topup_sheet10.png')
-    # vary: €40 everyone needs something
-    page.locator('[data-act="kTopT"][data-arg="40"]').click()
-    page.wait_for_timeout(200)
-    ok('Nothing' not in page.inner_text('.sheet'), "At €40 everyone is asked")
-    page.locator('[data-act="kTopT"][data-arg="10"]').click()
-    page.wait_for_timeout(200)
+    page.wait_for_timeout(300)
+    ok('Nothing' in page.inner_text('.sheet'), "Someone owed more than the round pays nothing")
+    page.locator('[data-sheet="ktopWhy"]', has_text='Nothing').first.click()
+    page.wait_for_timeout(300)
+    ok('is still owed to' in page.inner_text('.sheet'), "Their sheet says the rest is still owed to them")
+    tap(page, '.sheet [data-sheet="ktop"]', wait=300)
     tap(page, '[data-act="kTopAsk"]', wait=400)
     card = page.inner_text('#view')
-    ok('already had €10 or more, so wasn’t asked' in card, "Kitty card says who wasn't asked and why")
+    ok('Asked everyone for €10 this round' in card and 'wasn’t asked' in card and 'is owed more than that' in card, "Kitty card is plain")
+    page.locator('#view [data-sheet="ktopWhy"]').first.click()
+    page.wait_for_timeout(300)
+    ok('top-up was worked out' in page.inner_text('.sheet'), "Tapping a person on the card opens their working")
     ok(not errs, f"No page errors: {errs}")
     b.close()
 
-# A friend who is asked sees the working. In the sample the friend isn't in the kitty, so this run
-# serves the page with one test-only change that puts them in it.
-import re
-import common
+# A friend who is asked. In the sample the friend isn't in the kitty, so this run serves the page
+# with one test-only change that puts them in it.
 
 
 def serve_in_kitty(route):
@@ -65,10 +83,15 @@ with sync_playwright() as p:
     page.on("pageerror", lambda e: errs.append(str(e)))
     page.goto(common.BASE); page.evaluate("localStorage.clear()"); page.goto(common.BASE); page.wait_for_timeout(400)
     page.evaluate("__t.ACT.pTimeTo(4)"); page.wait_for_timeout(300)
-    page.evaluate("(() => { const m = __t.me(); __t.st.kTop = {T: 20, asks: {[m]: __t.kAsk(m, 20)}, bals: {[m]: __t.kBal(m)}}; __t.st.kTopPaid = {}; })()")
+    page.evaluate("__t.st.kTopT = 20; __t.ACT.kTopAsk()"); page.wait_for_timeout(300)
     page.evaluate("__t.tabTo('kitty')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
-    ok('You had €' in v and 'Everyone is being topped up to €20' in v and 'rounded up to' in v, "Friend's request shows the working")
+    print('   friend card:', v[v.find('Top-up:'):v.find('Top-up:') + 260].replace('\n', ' '))
+    ok('asked everyone for €20 this round' in v and 'How this was worked out' in v, "Friend's request is plain, with a link to the working")
+    page.locator('[data-sheet="ktopWhy"]').first.click(); page.wait_for_timeout(300)
+    w = page.inner_text('.sheet')
+    print('   friend sheet:', w.replace('\n', ' ')[:400])
+    ok('How your top-up was worked out' in w and ('You pay' in w), "Friend's sheet is written to them")
     page.screenshot(path='/tmp/topup_friend.png')
     ok(not errs, f"No page errors (friend): {errs}")
     br.close()
