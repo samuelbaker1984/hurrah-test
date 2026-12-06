@@ -537,7 +537,7 @@ const pickedHTML = () => { const d = effD(); return `<p class="k row" style="gap
 R.brief = () => ({ h: `<div class="pad nt" style="min-height:100%">${top(`Step 1 of ${stepsN()}`, `<button class="link" style="font-size:14px" data-sheet="restart">Start again</button>`)}<div><h1>Tell us about the do</h1><p class="sub" style="margin-top:8px">Write it how you’d say it. Only the app sees this.</p></div>
 <div style="position:relative"><textarea class="input" id="notes" rows="5" aria-label="Your notes about the do" style="padding-bottom:58px" placeholder="${st.listening ? 'Listening…' : 'e.g. Tom’s stag, about 12 of us, Majorca in June, 3 nights, £350 each including flights from Manchester. He really wants to go karting.'}">${esc(st.notes)}</textarea>
 <button data-act="listen" aria-label="${st.listening ? 'Stop talking' : 'Talk instead of typing'}" style="position:absolute;right:10px;bottom:10px;width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;background:${st.listening ? 'var(--violet)' : 'var(--ink)'};color:#fff;${st.listening ? 'box-shadow:0 0 0 6px rgba(91,46,255,.2)' : ''}">${I('mic', 20)}</button></div>
-<div class="row wrap" style="gap:6px 18px;margin-top:-4px"><button class="link" data-sheet="pastechat">${I('chat', 16)}Paste a WhatsApp chat</button><button class="link" data-act="useExample">${I('spark', 16)}Use the example</button><button class="link" data-act="undecided">${st.undecided ? 'We know where' : 'Not sure where yet?'}</button></div>
+<div class="row wrap" style="gap:6px 18px;margin-top:-4px"><button class="link" data-sheet="pastechat">${I('chat', 16)}Paste a WhatsApp chat</button><button class="link" data-act="genIdea">${I('spark', 16)}Generate an idea</button><button class="link" data-act="undecided">${st.undecided ? 'We know where' : 'Not sure where yet?'}</button></div>
 <div id="picked">${pickedHTML()}</div>
 <div style="flex:1"></div>
 <div style="position:sticky;bottom:0;padding:10px 0 14px;background:linear-gradient(rgba(246,244,250,0),var(--bg) 30%)"><button class="btn" id="buildBtn" data-act="build" ${st.notes.trim() ? '' : 'disabled'}>${I('spark', 20)}Build my plan</button><p class="small muted center" style="margin-top:8px">Read once to draft your plan, then deleted.</p></div></div>` });
@@ -1431,6 +1431,23 @@ const ACTS = [['karting','Go-karting',45],['paintball','Paintball',35],['axe_thr
 const actOf = t => { for (const [k, l, p] of ACTS) if (t.sport === k || t.leisure === k || t.amenity === k || t.tourism === k || t.natural === k) return [k, l, p]; return null; };
 const kmTo = (a, b, c, d) => { const r = x => x * Math.PI / 180, R = 6371; const x = r(c - a), y = r(d - b); const h = Math.sin(x / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(y / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
 const distTxt = km => km && km.area ? `in ${km.area}` : km < 0.8 ? `${Math.max(1, Math.round(km * 12))} min walk` : `${km.toFixed(1)} km away`;
+// Ideas for testing: destinations and activities from 2026 booking data (Last Night of Freedom, GroupAccommodation, Big-Cottages): about 41% UK, 22% Spain, 13% Eastern Europe, 12% Portugal
+const IDEAS = {
+ stagUK:['Bristol','Liverpool','Newcastle','Edinburgh','Cardiff','Bournemouth','Manchester','Leeds','York','Nottingham','Brighton','Belfast','London'],
+ henUK:['Liverpool','Brighton','Bath','York','Manchester','Edinburgh','Belfast','London','Newcastle','Cardiff','Bournemouth','the Cotswolds'],
+ stagAbroad:['Benidorm','Prague','Budapest','Krakow','Albufeira','Lisbon','Amsterdam','Tenerife','Riga','Hamburg','Berlin','Dublin','Magaluf','Barcelona','Marbella','Bratislava','Tallinn'],
+ henAbroad:['Marbella','Barcelona','Lisbon','Ibiza','Albufeira','Dublin','Amsterdam','Prague','Budapest','Porto','Benidorm','Madrid'],
+ stagDo:['go-karting','paintball','a gun range','a beer bike','a brewery tour','axe throwing','a round of golf','quad biking','a boat party','a football match','a steak dinner','clay pigeon shooting','a strip club','an escape room','bowling','a big night out on the Saturday','a canal cruise','a medieval banquet','tank driving','a comedy club'],
+ henDo:['a cocktail class','a spa day','a life drawing class','a bottomless brunch','a dance class','a boat party','a drag brunch','afternoon tea','wine tasting','a paella cooking class','a ghost tour','a flamenco show','a pottery class','karaoke','a beach club','a big night out on the Saturday','a cabaret show','a sushi class'],
+ stagN:['Tom','Jack','Dan','Mike','Chris','Ollie','James','Ben','Sam','Luke','Ryan','Matt'], henN:['Amy','Sophie','Emma','Chloe','Lucy','Hannah','Jess','Katie','Ellie','Megan','Laura','Becky'],
+ months:['March','April','May','June','July','August','September','October'], from:['London','Manchester','Bristol','Birmingham','Gatwick','Stansted','Leeds','Glasgow','Newcastle','Edinburgh'],
+ extras:['One of the group is vegan.','He’s paying his own way.','We’d like to keep the cost down.','Please bring smart shoes for the Saturday night.','A couple of us can only do Friday to Sunday.','Someone in the group is gluten free.','Let me know if you can’t make it.']};
+const genIdea = () => { const r = a => a[Math.floor(Math.random() * a.length)]; const hen = Math.random() < 0.5; const abroad = Math.random() < 0.59; const nm = r(hen ? IDEAS.henN : IDEAS.stagN); const where = r(hen ? (abroad ? IDEAS.henAbroad : IDEAS.henUK) : (abroad ? IDEAS.stagAbroad : IDEAS.stagUK)); const n = 6 + Math.floor(Math.random() * 11); const nights = r([2, 2, 2, 3]); const mon = r(IDEAS.months); const pool = (hen ? IDEAS.henDo : IDEAS.stagDo).slice().sort(() => Math.random() - 0.5); const musts = pool.slice(0, 1 + Math.floor(Math.random() * 3)); const bud = abroad ? r([250, 300, 350, 400, 450, 500]) : r([150, 200, 250, 300]); const fl = abroad ? r([` Flying from ${r(IDEAS.from)}.`, ` Flying from ${r(IDEAS.from)}.`, '']) : ''; const list = musts.length > 1 ? musts.slice(0, -1).join(', ') + ' and ' + musts[musts.length - 1] : musts[0];
+ const extra = Math.random() < 0.5 ? ' ' + r(IDEAS.extras.filter(x => hen ? !/He’s/.test(x) : true)) : '';
+ const T = [() => `${nm}’s ${hen ? 'hen' : 'stag'} do in ${where}, ${mon}, ${n} of us, ${nights} nights. Budget around £${bud} each${abroad ? ' not counting flights' : ''}. Must do ${list}.${fl}${extra}`,
+  () => `I’m organising ${nm}’s ${hen ? 'hen' : 'stag'}. Thinking ${where} in ${mon} for ${nights} nights. There’ll be about ${n} of us. £${bud} a head. ${hen ? 'She' : 'He'} would love ${list}.${fl}${extra}`,
+  () => `${hen ? 'Hen' : 'Stag'} do for ${nm}. ${n} people, ${where}, sometime in ${mon}, ${nights} nights. Really want ${list}. Around £${bud} each.${fl}${extra}`];
+ return r(T)(); };
 let MSRCH = null;
 const runSearch = async place0 => { const place = canonPlace(place0);
  const q = encodeURIComponent(place); let g = null;
@@ -1689,6 +1706,7 @@ const ACT = {
  os: a => { st.os = a; render(); },
  paste: () => { st.pasted = true; st.notes = SAMPLE; st.sheet = null; render(); toast('Chat read. We’ll delete it once your plan is built.'); },
  useExample: () => { st.notes = SAMPLE; render(); },
+ genIdea: () => { st.notes = genIdea(); render(); },
  prompt: a => { st.mode = 'type'; const add = {Who:'It’s for … About … of us.', Where:'Thinking of going to …', When:'Roughly when: … Friday to …', Budget:'Budget about £… each, not counting flights.', 'Must-dos':'Must-dos: …', Worries:'Worries: …'}[a]; st.notes = (st.notes.trim() + (st.notes.trim() ? ' ' : '') + add).trim(); render(); const t = document.getElementById('notes'); if (t) { t.focus(); const i = t.value.indexOf('…', t.value.length - add.length - 1); t.setSelectionRange(i, i + 1); } },
  undecided: () => { st.undecided = !st.undecided; render(); },
  build: () => { if (!st.notes.trim()) return; st.d = effD(); if (st.d.flOut) st.leave = st.d.flOut; if (st.undecided) st.d.where = null; toast('Reading your notes…'); setTimeout(() => { if (st.screen === 'brief') go('playback'); }, 600); },
