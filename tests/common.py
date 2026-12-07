@@ -60,7 +60,7 @@ def block(route):
 import os
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "index.html")
 HOOK = ("window.__t = { get st() { return st; }, set st(v) { st = v; }, ACT, fb, render, go, back, tabTo, "
-        "homeScreen, sCur, scrName, R, SH, parse, effD, mustDef, mustClear, mustOpt, readChat, me, kBal, kAsk, kittyIn, kPaid, PN, sheet, DAYS, dayItems, allItems, share, spareNow, addSearch, moreIdeas, townLL };\n")
+        "homeScreen, sCur, scrName, R, SH, parse, effD, mustDef, mustClear, mustOpt, readChat, me, kBal, kAsk, kittyIn, kPaid, PN, sheet, DAYS, dayItems, allItems, share, spareNow, addSearch, moreIdeas, townLL, mustOpt, aiMust };\n")
 
 
 def serve_index(route):
@@ -81,6 +81,8 @@ def new_page(p, w=390, h=844, storage_clear=True):
     ctx.route(re.compile(r".*127\.0\.0\.1:8765/(index\.html)?(\?.*)?$"), serve_index)
     ctx.route(re.compile(r".*nominatim\.openstreetmap\.org.*"), nominatim)
     ctx.route(re.compile(r".*(overpass|docs\.google\.com|google\.com/forms|open-meteo).*"), block)
+    # our server functions (Google place search, AI reader): "not set up" unless a test fakes them, so the fallbacks are tested
+    ctx.route(re.compile(r".*supabase\.co/functions/v1/.*"), lambda route: route.fulfill(status=503, content_type="application/json", body='{"error":"not set up","setup":true}', headers={"Access-Control-Allow-Origin": "*"}))
     page = ctx.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
