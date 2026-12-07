@@ -59,6 +59,7 @@ with sync_playwright() as p:
     page.locator('[data-act="mustSel"]').nth(1).click()
     page.wait_for_timeout(250)
     ok(page.locator('[data-act="mustSel"]').count() == 0, "Choosing an option collapses the must-do")
+    if page.locator('[data-act="honPick"]').count(): page.locator('[data-act="honPick"]').first.click(); page.wait_for_timeout(200)
     ok(page.locator('[data-act="toPlan"]').count() == 1, "Build the plan enabled after confirming")
     # Change reopens with the chosen option ticked; Something else still there
     page.locator('[data-act="mustOpen"]').nth(1).click()
@@ -75,6 +76,7 @@ with sync_playwright() as p:
     ok(page.locator('[data-act="mustOwnYes"]').count() == 1, "Own words: asks to confirm")
     page.locator('[data-act="mustOwnYes"]').click()
     page.wait_for_timeout(300)
+    if page.locator('[data-act="honPick"]').count(): page.locator('[data-act="honPick"]').first.click(); page.wait_for_timeout(200)
     ok(page.locator('[data-act="toPlan"]').count() == 1, "Own words confirmed; Build enabled")
 
     # 3. A vague activity shows 4 options plus 'more options'

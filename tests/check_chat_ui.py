@@ -63,6 +63,7 @@ with sync_playwright() as p:
     page.screenshot(path='/tmp/chat_tie.png')
     page.locator('[data-act="wherePick"]').nth(1).click()
     page.wait_for_timeout(300)
+    if page.locator('[data-act="honPick"]').count(): page.locator('[data-act="honPick"]').first.click(); page.wait_for_timeout(200)
     ok(page.evaluate("__t.st.d.where") in ('Majorca', 'Mallorca') and page.locator('[data-act="toPlan"]').count() == 1,
        "Choosing a place unlocks Build the plan")
     page.evaluate("__t.go('brief')")

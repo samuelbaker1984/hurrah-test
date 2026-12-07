@@ -57,6 +57,7 @@ with sync_playwright() as p:
         if not sel.count():
             break
         sel.first.click(); page.wait_for_timeout(200)
+    if page.locator('[data-act="honPick"]').count(): page.locator('[data-act="honPick"]').first.click(); page.wait_for_timeout(200)
     page.click('[data-act="toPlan"]'); page.wait_for_timeout(500)
     if screen(page) == 'flights':
         page.locator('[data-act="flLater"]').first.click(); page.wait_for_timeout(600)

@@ -31,6 +31,7 @@ with sync_playwright() as p:
     page.fill('#notes', BRIEF); page.wait_for_timeout(200)
     page.click('#buildBtn'); page.wait_for_timeout(900)
     ok('Step 2 of' not in view(page), "No setup step counter on What we heard")
+    if page.locator('[data-act="honPick"]').count(): page.locator('[data-act="honPick"]').first.click(); page.wait_for_timeout(200)
     page.click('[data-act="toPlan"]'); page.wait_for_timeout(600)
     v = view(page)
     ok(re.search(r'MANCHESTER → LISBON', v.upper()) is not None and 'LONDON (ANY)' not in v.upper(), "Travel step: flights from Manchester on first view")
@@ -93,6 +94,7 @@ with sync_playwright() as p:
         if not sel.count():
             break
         sel.first.click(); page.wait_for_timeout(200)
+    if page.locator('[data-act="honPick"]').count(): page.locator('[data-act="honPick"]').first.click(); page.wait_for_timeout(200)
     page.click('[data-act="toPlan"]'); page.wait_for_timeout(600)
     page.locator('[data-act="useFlight"]').first.click(); page.wait_for_timeout(600)
     for _ in range(80):

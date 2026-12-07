@@ -41,6 +41,7 @@ with sync_playwright() as p:
     if where_ok.count():
         where_ok.first.click()
         page.wait_for_timeout(200)
+    if page.locator('[data-act="honPick"]').count(): page.locator('[data-act="honPick"]').first.click(); page.wait_for_timeout(200)
     ok(page.locator('[data-act="toPlan"]').count() == 1, "A: Build the plan enabled")
     ok(not BAD.search(page.inner_text('#view')), "A: What we heard has no broken text")
     page.click('[data-act="toPlan"]')

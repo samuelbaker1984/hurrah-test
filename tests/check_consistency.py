@@ -67,6 +67,7 @@ def build(page, brief):
         if not sel.count():
             break
         sel.first.click(); page.wait_for_timeout(150)
+    if page.locator('[data-act="honPick"]').count(): page.locator('[data-act="honPick"]').first.click(); page.wait_for_timeout(200)
     page.click('[data-act="toPlan"]'); page.wait_for_timeout(500)
     if page.evaluate("__t.st.screen") == 'flights':
         fl = page.locator('[data-act="useFlight"]')
