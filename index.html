@@ -1879,14 +1879,36 @@ const INTENTS = [
  [/spa|massage/, {label:'Spa day', desc:'Pool, sauna and a treatment each', slot:'aft', p:60, q:'spa', what:'a spa'}],
  [/strip|gentlem/, {label:'Strip club night', desc:'Entry and a reserved table at a gentlemen’s club', slot:'night', p:30, q:'stripclub', what:'a strip club'}],
  [/brewery|beer tasting/, {label:'Brewery tour', desc:'A tour and tasting at a local brewery', slot:'aft', p:25, q:'brewery', what:'a brewery'}],
+ [/drag (?:brunch|show|queen|bingo|cabaret)/, {label:'Drag brunch', desc:'Brunch with a drag show, usually with drinks included', slot:'aft', p:45, q:null, what:'a drag brunch'}],
+ [/bottomless/, {label:'Bottomless brunch', desc:'Brunch with unlimited drinks for a set time, usually 90 minutes', slot:'aft', p:40, q:null, what:'a bottomless brunch'}],
+ [/life drawing/, {label:'Life drawing class', desc:'An artist teaches the group to draw a life model, often with drinks', slot:'aft', p:35, q:null, what:'a life drawing class'}],
+ [/dance class|dance lesson|learn (?:a|the) dance|routine/, {label:'Dance class', desc:'A teacher shows the group a routine, such as a music video dance', slot:'aft', p:30, q:null, what:'a dance class'}],
+ [/wine tasting|vineyard|winery/, {label:'Wine tasting', desc:'Tasting several wines with a guide, at a wine bar or vineyard', slot:'aft', p:40, q:null, what:'wine tasting'}],
+ [/ghost (?:tour|walk)|haunted/, {label:'Ghost tour', desc:'An evening walk round haunted spots with a guide', slot:'added', p:15, q:null, what:'a ghost tour'}],
+ [/flamenco/, {label:'Flamenco show', desc:'A live flamenco performance, often with dinner or drinks', slot:'added', p:35, q:null, what:'a flamenco show'}],
+ [/pottery|ceramic/, {label:'Pottery class', desc:'A hands-on session on the wheel; your pieces are fired and sent later', slot:'aft', p:40, q:null, what:'a pottery class'}],
+ [/karaoke/, {label:'Karaoke', desc:'A private karaoke room booked for the group', slot:'added', p:20, q:null, what:'karaoke'}],
+ [/cabaret|burlesque/, {label:'Cabaret show', desc:'A live cabaret or burlesque show, often with dinner', slot:'added', p:45, q:null, what:'a cabaret show'}],
+ [/sushi/, {label:'Sushi-making class', desc:'A chef shows you how to roll sushi, then you eat it', slot:'aft', p:50, q:null, what:'a sushi class'}],
+ [/murder mystery/, {label:'Murder mystery', desc:'Actors stage a murder and the group solves it, usually over dinner', slot:'dinner', p:50, q:null, what:'a murder mystery'}],
+ [/joust/, {label:'Medieval jousting', desc:'Knights jousting on horseback, often with a medieval feast', slot:'dinner', p:55, q:null, what:'medieval jousting'}],
+ [/medieval|banquet/, {label:'Medieval banquet', desc:'A themed feast with entertainment such as knights, jousting or jesters', slot:'dinner', p:55, q:null, what:'a medieval banquet'}],
+ [/comedy|stand.?up/, {label:'Comedy club', desc:'A stand-up comedy night with seats booked together', slot:'added', p:20, q:null, what:'a comedy club'}],
+ [/escape room|escape game/, {label:'Escape room', desc:'Solve puzzles as a team to get out of a themed room within an hour', slot:'quad', p:25, q:'escape', what:'an escape room'}],
+ [/rage room|smash room/, {label:'Rage room', desc:'Smash plates and old electronics in a safe room', slot:'quad', p:30, q:null, what:'a rage room'}],
+ [/balloon/, {label:'Hot air balloon ride', desc:'An early-morning flight, usually about an hour in the air', slot:'quad', p:180, q:null, what:'a hot air balloon ride'}],
+ [/silent disco/, {label:'Silent disco', desc:'Dancing with wireless headphones, sometimes as a walking tour', slot:'added', p:20, q:null, what:'a silent disco'}],
+ [/zorb/, {label:'Zorbing', desc:'Rolling down a hill inside a giant inflatable ball', slot:'quad', p:40, q:null, what:'zorbing'}],
+ [/segway/, {label:'Segway tour', desc:'A guided tour of the sights on Segways', slot:'quad', p:45, q:null, what:'a Segway tour'}],
+ [/axe/, {label:'Axe throwing', desc:'Throwing axes at targets in lanes, with a coach', slot:'quad', p:30, q:'axe', what:'axe throwing'}],
  [/dinner|restaurant|meal/, {label:'Dinner out', desc:'A restaurant, booked for the whole group', slot:'dinner', p:35, q:'restaurant', what:'a restaurant'}]];
 const artOf = n => /ing$|s$/i.test(n) ? n.toLowerCase() : 'a ' + n.toLowerCase();
 const intentOf = t => { const L = t.toLowerCase(); const h = INTENTS.find(([r]) => r.test(L)); if (h) return {...h[1]}; const short = t.replace(/^(?:i|we)\s+(?:really\s+)?(?:want|would like|[’']d like|fancy)(?:\s+us)?(?:\s+to)?\s+/i, '').replace(/[.!]+$/, '').trim(); return {label: cap(short).slice(0, 48), desc:'We don’t recognise this, so we can’t search for it.', slot:'added', p:0, q:null, unknown:true, what: short}; };
-const mustDef = m => { const ml = m.toLowerCase(); const d = MUSTDEF.find(x => x.re.test(ml)); if (d) return d; return {label:m, opts:[MO('find', m, 'We’ll search for this near where you’re going','added',30,null,/./)]}; };
+const mustDef = m => { const ml = m.toLowerCase(); const d = MUSTDEF.find(x => x.re.test(ml)); if (d) return d; const t = intentOf(m); const nm = t.unknown ? cap(m) : t.label; return {label:nm, opts:[MO('find', nm, t.unknown ? `We’ll look for this in ${st.d.where || 'the place you pick'}` : t.desc, t.slot || 'added', t.unknown ? 30 : t.p, t.unknown ? null : t.q, /./)]}; };
 const mustGuess = m => { const d = mustDef(m), ml = m.toLowerCase(); return (d.opts.find(o => o.kw.test(ml)) || d.opts.find(o => ml.split(/\s+/).some(w => w.length > 3 && o.name.toLowerCase().includes(w))) || d.opts[0]).id; };
 const mustOpt = m => { const o0 = mustOpt0(m); return o0 && !o0.q ? Object.assign({}, o0, {q:'must:' + m}) : o0; };
 const mustOpt0 = m => { const d = mustDef(m); const id = (st.d.mustSel || {})[m] || mustGuess(m); if (id === 'own') { const t = (st.d.mustIntent || {})[m] || intentOf((st.d.mustOwn || {})[m] || m); return Object.assign(MO('own', t.label, t.desc, t.slot || 'added', t.p || 0, t.q, /./), {unknown: !!t.unknown}); } return d.opts.find(o => o.id === id) || d.opts[0]; };
-const mustClear = m => { const d = mustDef(m); return !d.ask && d.opts.length && d.opts[0].id !== 'find' && d.opts.some(o => o.kw.test(m.toLowerCase())); };
+const mustClear = m => { const d = mustDef(m); return !d.ask && d.opts.length && d.opts.some(o => o.kw.test(m.toLowerCase())); };
 const unconfirmed = () => (st.d.must || []).filter(m => !(st.d.mustSel || {})[m] && !mustClear(m));
 const knownPlace = w => !!w && (!!LIB[w] || GAZ.some(z => z[1] === w));
 const whereUnsure = () => { const d = st.d; return !!d.where && !d.whereOk && !!(d.whereOpts || d.typo || d.aliasFrom || (!d.cityGuess && !knownPlace(d.where))); };
