@@ -1,0 +1,24 @@
+name: Geocode the place library
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [tools/geocode_library.py]
+permissions:
+  contents: write
+jobs:
+  geocode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Find map positions (OpenStreetMap, 1 request a second)
+        run: python3 tools/geocode_library.py
+      - name: Commit the positions
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add tools/library_ll.json
+          git commit -m "Map positions for the place library (OpenStreetMap)" || exit 0
+          git pull --rebase origin main
+          git push origin HEAD:main
