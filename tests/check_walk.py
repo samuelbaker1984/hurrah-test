@@ -44,14 +44,14 @@ with sync_playwright() as p:
             break
         page.wait_for_timeout(500)
     v = view(page)
-    tile = v[v.find('EACH FRIEND PAYS'):v.find('THE LONG WEEKEND') if 'THE LONG WEEKEND' in v else v.find('THE WEEKEND')]
+    tile = v[v.find('EACH PERSON PAYS'):v.find('Costs')]
     print('   price box:', tile.replace('\n', ' | ')[:300])
-    ok('Plus flights, about £' in tile and 'each with flights' in tile and 'all in' not in tile, "Plan: flights shown once, as 'Plus flights'")
+    ok('All in, with flights' in tile and 'Plus flights' not in tile, "Plan: one all-in price; flights listed once, under Costs")
     ok('Over budget? Tap any item' not in tile, "Plan: no heavy warning when only just over budget")
     ok('within 0 km' not in v, "No 'within 0 km'")
     ok('Step 4 of' not in v, "No setup step counter on the plan")
     flex = re.findall(r'(?:Budget|Sweet spot|Treat|Splash out)\n£([\d,]+)', v)
-    head = int(re.search(r'About £([\d,]+) each', tile).group(1).replace(',', ''))
+    head = int(re.search(r'About £([\d,]+)', tile).group(1).replace(',', ''))
     print('   headline', head, 'levels', flex)
     ok(not flex or min(abs(int(x.replace(',', '')) - head) for x in flex) <= 2, "Budget levels use the same basis as the headline")
     page.locator('[data-act="save"]').first.click(); page.wait_for_timeout(300)
@@ -71,8 +71,8 @@ with sync_playwright() as p:
     ok(re.search(r'£75\.00 deposit\s+(Was due|due) \w+ \d+ \w+\s+then £[\d.]+ balance, due', v) is not None or 'STILL TO PAY' not in v, "Group: deposit and balance shown with their own dates")
     page.evaluate("__t.tabTo('home')"); page.wait_for_timeout(300)
     v = view(page)
-    ok(re.search(r'\d steps done', v) is not None and 'Tell us the idea' not in v, "Home: finished steps folded into one line")
-    page.click('[data-act="jOpen"]'); page.wait_for_timeout(200)
+    ok(re.search(r'On step \d of', v) is not None and 'Tell us the idea' not in v, "Home: steps folded away behind See all steps")
+    page.click('[data-act="jAll"]'); page.wait_for_timeout(200)
     ok('Tell us the idea' in view(page), "Home: tap shows them")
     page.evaluate("__t.ACT.timeTo(3)"); page.wait_for_timeout(400)
     page.evaluate("__t.go('lock')"); page.wait_for_timeout(300)

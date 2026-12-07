@@ -1,0 +1,133 @@
+"""7 Dec plan screen and flights choice (Samuel's review of the first real-app test).
+Krakow stag do with a £300 budget that includes flights: build without flights, then add them,
+make it cheaper, take them out again; Home with one Next card and three tabs; grouped account menu.
+Run from the repo root with the local server on 8765: python3 tests/check_plan_7dec.py [--shots]"""
+import sys
+
+from common import new_page, sync_playwright, tap
+
+SHOTS = "--shots" in sys.argv
+fails = []
+
+
+def ok(c, m):
+    print(("PASS " if c else "FAIL ") + m)
+    if not c:
+        fails.append(m)
+
+
+def shot(page, name, full=False):
+    if SHOTS:
+        page.screenshot(path=f"/tmp/p7_{name}.png", full_page=full)
+
+
+def view(page):
+    return page.inner_text("#view")
+
+
+with sync_playwright() as p:
+    browser, page, errs = new_page(p)
+    tap(page, '[data-go="brief"]')
+    page.fill("#notes", "Stag do, 10 of us, Krakow in June, 3 nights, about £300 each including flights from London. Must do a shooting range and go-karting.")
+    page.wait_for_timeout(300)
+    tap(page, "#buildBtn", wait=900)
+    for _ in range(4):
+        if not page.locator('[data-act="mustSel"]').count():
+            break
+        tap(page, '[data-act="mustSel"]')
+    if page.locator('[data-act="whereOk"]').count():
+        tap(page, '[data-act="whereOk"]')
+    tap(page, '[data-act="toPlan"]', wait=600)
+    t = view(page)
+    ok("builds the plan without flights" in t, "flights step explains Decide later without an estimate")
+    tap(page, '[data-act="flLater"]', wait=600)
+    for _ in range(40):
+        if page.locator('[data-act="save"]').count():
+            break
+        page.wait_for_timeout(300)
+    t = view(page)
+    ok("each person pays" in t.lower() and "Without flights" in t, "price card: each person pays, without flights")
+    ok("Flights aren’t in this price" in t and page.locator('#view [data-go="flights"]').count() >= 1, "amber box with Add flights")
+    ok("over your" not in t, "no guessed over-budget figure before flights")
+    ok("Costs" in t and "Itinerary" in t, "Costs and Itinerary sections")
+    ok("Real place, estimated price" not in t and "Price options" not in t and "plans built from" not in t and "Help us find" not in t, "legend, price options, banner and help card gone from the page")
+    ok(page.locator('[data-act="day"][aria-expanded="false"]').count() == page.locator('[data-act="day"]').count() > 0, "every day starts closed")
+    ok("See cheaper and pricier versions" in t, "one link for other versions")
+    ok("Save and pick dates" in t, "Save and pick dates")
+    ok("Where you’re staying" not in t, "costs start closed")
+    shot(page, "1_plan", True)
+    st = page.evaluate("__t.st")
+    tap(page, '[data-act="secTog"][data-arg="costs"]')
+    t = view(page)
+    ok("Where you’re staying" in t and "Activities and meals" in t and "Flights" in t and "Each person, without flights" in t, "costs list: stay, activities, flights, total")
+    tap(page, '[data-act="day"][data-arg="1"]')
+    t = view(page)
+    ok("On the night" in t and "Kitty" not in t, "night out says On the night, not Kitty")
+    shot(page, "2_costs_open", True)
+    nf = page.evaluate("Object.values(__t.st.swaps).filter(x => x && x.nf).length")
+    ok(nf == 0 or "not found yet" in t, "a must-do that wasn't found shows in its day")
+
+    # add flights from the plan
+    tap(page, '#view [data-go="flights"]', wait=500)
+    tap(page, '[data-act="useFlight"]', wait=600)
+    sheet = page.inner_text(".sheet") if page.locator(".sheet").count() else ""
+    ok("Flights added" in sheet and "Make it cheaper" in sheet and "Keep my plan" in sheet and "Change my budget" in sheet, "adding flights asks first: cheaper / keep / budget")
+    ok("never changed" in sheet, "says must-dos and own picks never change")
+    shot(page, "3_choice")
+    prop = page.evaluate("__t.st.flProp")
+    n = len(prop["ch"]) if prop else 0
+    ok(n >= 1, f"proposes {n} change(s)")
+    ok(all(not x["from"].get("must") for x in (prop or {"ch": []})["ch"]), "never proposes changing a must-do")
+    before = page.evaluate("Math.round(__t.st && (function(){ return 0 })())")
+    tap(page, '[data-act="cheapApply"]', wait=500)
+    t = view(page)
+    ok(f"{n} thing" in t and "Put " in t, "note says what changed, with Put them back")
+    ok("All in, with flights" in t, "price card now all in")
+    ok("changed" in t, "changed items are marked in the itinerary")
+    shot(page, "4_cheaper", True)
+    if not page.locator('[data-act="flRemove"]').count():
+        tap(page, '[data-act="secTog"][data-arg="costs"]')
+    t = view(page)
+    ok("Take them out" in t and "Each person, all in" in t, "flights row with Take them out; total all in")
+    tap(page, '[data-act="flRemove"]', wait=500)
+    t = view(page)
+    st2 = page.evaluate("__t.st")
+    ok(st2["flights"] is None and "Without flights" in t and not st2.get("cheapNote"), "taking flights out puts the plan back")
+    ok(st2["swaps"] == st["swaps"], "plan is exactly as it was before flights")
+
+    # keep my plan path
+    tap(page, '#view [data-go="flights"]', wait=500)
+    tap(page, '[data-act="useFlight"]', wait=600)
+    tap(page, '[data-act="flKeep"]', wait=400)
+    st3 = page.evaluate("__t.st")
+    ok(st3["swaps"] == st["swaps"] and st3["flights"], "Keep my plan changes nothing")
+
+    # save and go home
+    tap(page, '[data-act="save"]', wait=400)
+    if page.locator('[data-act="signin"]').count():
+        tap(page, '[data-act="signin"]', wait=500)
+    elif page.locator('[data-act="emailMode"]').count():
+        page.evaluate("__t.ACT.signin()")
+        page.wait_for_timeout(400)
+    page.evaluate("__t.st.stack = []; __t.st.screen = 'hub'; __t.render()")
+    page.wait_for_timeout(300)
+    t = view(page)
+    tabs = page.locator(".tabbar .tab").all_inner_texts()
+    ok([x.strip() for x in tabs] == ["Home", "Plan", "Group"], f"three tabs before the list is locked: {tabs}")
+    ok("next" in t.lower() and "To do ·" not in t and "On step 3 of 8" in t and "Your plan" in t, "Home: one Next card, progress, your plan")
+    ok("Your do" not in t, "no 'Your do' on Home")
+    shot(page, "5_home", True)
+    tap(page, '[data-act="jAll"]')
+    ok("Lock the guest list" in view(page), "See all steps opens the list")
+    page.evaluate("__t.ACT.hme ? 0 : 0")
+    page.evaluate("__t.st.sheet = 'acct'; __t.render()")
+    page.wait_for_timeout(300)
+    sh = page.inner_text(".sheet")
+    sh = sh.lower()
+    ok("your account" in sh and "help and privacy" in sh and "delete your stag do" in sh and "delete your account" in sh and "your dos" not in sh, "account menu grouped, with both deletes")
+    shot(page, "6_account")
+    ok(not errs, f"no page errors {errs[:3]}")
+    browser.close()
+
+print("\n" + ("All passed" if not fails else f"{len(fails)} failed"))
+sys.exit(1 if fails else 0)
