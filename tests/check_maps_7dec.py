@@ -29,7 +29,7 @@ def sheet_text(page):
 with sync_playwright() as p:
     browser, page, errs = new_page(p)
     tap(page, '[data-go="brief"]')
-    page.fill("#notes", "Stag do for Tom, 10 of us, Krakow in June, 2 nights, about £300 each not including flights. Must do go-karting.")
+    page.fill("#notes", "Stag do for Tom, 10 of us, Krakow in June, 3 nights, about £300 each not including flights. Must do go-karting.")
     page.wait_for_timeout(300)
     tap(page, "#buildBtn", wait=900)
     for _ in range(4):
@@ -151,6 +151,55 @@ with sync_playwright() as p:
         tap(page, ".sheet button[data-close]")
     else:
         ok(False, "Add something button not found")
+
+    # must-dos: no big help card; a loose match says "Not what you meant?" on its own row
+    tap(page, '[data-act="secTog"][data-arg="itin"]') if page.locator('[data-act="secTog"][data-arg="itin"][aria-expanded="false"]').count() else None
+    for i in range(page.locator('[data-act="day"][aria-expanded="false"]').count()):
+        tap(page, '[data-act="day"][aria-expanded="false"]')
+    t = page.inner_text("#view")
+    ok("Help us find" not in t and "Search again" not in t and "Please check this is right" not in t, "no help card or 'Please check this is right' in the itinerary")
+    page.evaluate("Object.values(__t.st.swaps).forEach(x => { if (x && x.must && x.sup && x.mm && !x.mine) x.loose = true; }); __t.render()")
+    loose = page.evaluate("Object.entries(__t.st.swaps).filter(([k, x]) => x && x.must && x.loose).map(([k]) => k)")
+    ok(len(loose) >= 1, f"a must-do matched loosely ({loose})")
+    if loose:
+        k = loose[0]
+        row = page.locator(f'#view [data-sheet="pedit"][data-arg="{k}"]')
+        ok("Not what you meant?" in row.inner_text(), "its row says Not what you meant?")
+        row.scroll_into_view_if_needed(); row.click(); page.wait_for_timeout(300)
+        t = sheet_text(page)
+        shot(page, "loose")
+        ok("not what you meant?" in t.lower() and "what we picked" in t.lower() and "Yes, that’s right" in t and "None of these? Put in your own" in t, "sheet: tell us more, what we picked, yes it's right, put in your own")
+        ok(page.input_value("#psQ") == "" and page.locator('.sheet a[href^="https://www.google.com/maps/search/"]').count() >= 1, "empty box to say more; the pick has a Google Maps pin")
+        page.fill("#psQ", "a brunch with drag queens performing")
+        tap(page, '[data-act="psGo"]', wait=200)
+        for _ in range(40):
+            if page.locator('[data-act="pickPs"]').count() or "couldn’t search" in sheet_text(page) or "Nothing found" in sheet_text(page):
+                break
+            page.wait_for_timeout(200)
+        n = page.locator('[data-act="pickPs"]').count()
+        ok(n >= 1, f"options to choose from ({n})")
+        shot(page, "loose_results")
+        if n:
+            name = page.locator('[data-act="pickPs"]').nth(n - 1).inner_text().split("\n")[0]
+            tap(page, '[data-act="pickPs"]', nth=n - 1, wait=400)
+            it = page.evaluate(f"__t.st.swaps['{k}']")
+            ok(it.get("sup") == name and it.get("must") and not it.get("loose") and it.get("mine"), f"picked option is in the plan as the must-do ({name})")
+            ok(page.evaluate(f"__t.st.d.mustOwn[__t.st.swaps['{k}'].mm]") == "a brunch with drag queens performing", "what they typed is kept for later searches")
+            ok("Not what you meant?" not in page.locator(f'#view [data-sheet="pedit"][data-arg="{k}"]').inner_text(), "row no longer asks")
+    # a must-do we couldn't find: Help us find it, then put in your own
+    page.evaluate("__t.st.swaps.free = {n:'Medieval jousting', s:'Not found yet. Tap to find it or add your own.', p:0, i:'star', must:true, nf:true, phm:'medieval jousting'}; __t.st.removed = {}; __t.render()")
+    rows = page.locator('#view [data-sheet="pedit"][data-arg="free"]')
+    if rows.count():
+        rows.first.scroll_into_view_if_needed(); rows.first.click(); page.wait_for_timeout(300)
+        t = sheet_text(page)
+        ok("help us find it" in t.lower() and "couldn’t find medieval jousting" in t and "Not found yet · price to come" in t, "not found: Help us find it, price to come")
+        tap(page, '.sheet [data-act="peView"][data-arg="own"]')
+        page.fill("#ownN", "Jousting at the castle")
+        page.fill("#ownP", "55")
+        tap(page, '[data-act="ownSave"]', wait=300)
+        ok(page.evaluate("__t.st.d.mustPh['medieval jousting'].p") == 55 and page.evaluate("__t.st.swaps.free.own"), "own entry saved and kept for the must-do")
+    else:
+        ok(False, "not-found row not on screen (4-night plan only)")
 
     html = page.inner_text("body")
     ok("real place" not in html.lower() and "test data" not in html and "website listed" not in html, "no 'real place', 'test data' or 'website listed' anywhere on the page")
