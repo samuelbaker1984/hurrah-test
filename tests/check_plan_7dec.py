@@ -60,7 +60,7 @@ with sync_playwright() as p:
     ok("Save and pick dates" in t, "Save and pick dates")
     tap(page, '[data-sheet="versions"]', wait=500)
     vs = page.inner_text(".sheet")
-    ok("Your plan now" in vs and ("Use this version" in vs or "enough places" in vs), "versions open straight to the list, with prices and what's in each")
+    ok("your plan now" in vs.lower() and ("Use this version" in vs or "No cheaper versions" in vs or "No pricier versions" in vs), "versions open straight to the list, with prices and what's in each")
     shot(page, "1b_versions")
     tap(page, ".sheet [data-close]", wait=300)
     ok("Where you’re staying" not in t, "costs start closed")

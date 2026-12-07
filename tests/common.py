@@ -60,7 +60,7 @@ def block(route):
 import os
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "index.html")
 HOOK = ("window.__t = { get st() { return st; }, set st(v) { st = v; }, ACT, fb, render, go, back, tabTo, "
-        "homeScreen, sCur, scrName, R, SH, parse, effD, mustDef, mustClear, mustOpt, readChat, me, kBal, kAsk, kittyIn, kPaid, PN, sheet };\n")
+        "homeScreen, sCur, scrName, R, SH, parse, effD, mustDef, mustClear, mustOpt, readChat, me, kBal, kAsk, kittyIn, kPaid, PN, sheet, DAYS, dayItems, allItems, share, spareNow };\n")
 
 
 def serve_index(route):
