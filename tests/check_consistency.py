@@ -141,7 +141,7 @@ with sync_playwright() as p:
     ok(sel == 1, f"Only the 17 December weekend is ticked ({sel})")
     nxt = page.locator('#view .btn:not([disabled])').filter(has_text=re.compile('invite|Next|Save|Continue', re.I))
     ok(nxt.count() > 0, "Can carry on with 1 weekend ticked")
-    page.evaluate("__t.st.pollSaved = true; __t.go('invite')"); page.wait_for_timeout(300); inv = T(page)
+    page.evaluate("__t.st.pollSaved = true; __t.go('invite')"); page.wait_for_timeout(300); inv = T(page) + ' ' + page.input_value('#invMsg')  # the message is now an editable box
     ok('say if you can make it' in inv and 'which weekends' not in inv and '6 people in all' in inv,
        "Invite asks if they can make it (not which weekends) and says 6 people in all")
     ok(not re.search(r'\b(?:8|14) people\b', home + inv + playback), "No other group size appears")
