@@ -1,7 +1,8 @@
-"""8 Dec (Samuel's decision): cannabis is free time in the Netherlands only, never searched, priced or booked;
-anywhere else the app says it doesn't plan it. Must-dos the AI says we can't plan (cocaine) are never searched either.
+"""8 Dec (Samuel's decision): the app never plans cannabis, anywhere, even in the Netherlands where it's tolerated
+(Apple's guideline 1.4.3 on illegal drugs). What we heard says so, it stays off the plan and it's never searched.
+Must-dos the AI says we can't plan (cocaine) are never searched either.
 Checked with the AI faked, and with the word rules alone (AI not set up).
-Run from the repo root with the local server on 8765: python3 tests/check_free_8dec.py"""
+Run from the repo root with the local server on 8765: python3 tests/check_weed_8dec.py"""
 import json
 import re
 import sys
@@ -18,13 +19,13 @@ U = {
     "theme": "city stag", "stay": "",
     "where": {"asked": "Amsterdam", "level": "town", "fits": True, "note": "", "suggestions": []},
     "musts": [
-        {"asked": "a coffeeshop to get stoned", "name": "Coffeeshop visit", "what": "Free time for a coffeeshop visit, paid on the spot and not booked through hurrah.",
-         "parts": [], "search": [], "every_day": False, "when": "any", "plain_night_out": False, "allowed": True, "not_allowed_reason": "", "free_time": True},
+        {"asked": "a coffeeshop to get stoned", "name": "Coffeeshop visit", "what": "Getting stoned at a coffeeshop.",
+         "parts": [], "search": [], "every_day": False, "when": "any", "plain_night_out": False, "allowed": False, "not_allowed_reason": "We don't plan cannabis."},
         {"asked": "a canal boat with beers", "name": "Canal boat with beers", "what": "A private canal boat with a beer package.",
          "parts": [{"name": "Boat and beers", "per": "person", "gbp": 40, "optional": False}], "search": ["canal boat hire"],
-         "every_day": False, "when": "day", "plain_night_out": False, "allowed": True, "not_allowed_reason": "", "free_time": False},
+         "every_day": False, "when": "day", "plain_night_out": False, "allowed": True, "not_allowed_reason": ""},
         {"asked": "some coke", "name": "Cocaine", "what": "Buying illegal drugs.", "parts": [], "search": [], "every_day": False, "when": "any",
-         "plain_night_out": False, "allowed": False, "not_allowed_reason": "Cocaine is illegal in the Netherlands, so we can't plan it.", "free_time": False}],
+         "plain_night_out": False, "allowed": False, "not_allowed_reason": "Cocaine is illegal in the Netherlands, so we can't plan it."}],
     "ideas": [], "questions": [],
 }
 
@@ -103,39 +104,29 @@ with sync_playwright() as p:
     page.context.route(re.compile(r".*functions/v1/understand.*"), understand)
     page.context.route(re.compile(r".*functions/v1/places.*"), places)
     heard = build(page, AMS_BRIEF, True)
-    ok("Coffeeshop visit" in heard and "not booked through hurrah" in heard, "What we heard: the coffeeshop is free time, not booked")
+    ok("We don’t plan cannabis" in heard or "We don't plan cannabis" in heard, "What we heard: says we don't plan cannabis, even in Amsterdam")
     ok("can't plan it" in heard or "can’t plan it" in heard, "What we heard: says it can't plan the cocaine")
-    items = page.evaluate("__t.allItems().map(([k, it, di]) => [k, it.n, it.s || '', Math.round(it.p || 0), !!it.free, di])")
-    free = [x for x in items if x[4]]
-    ok(len(free) == 1 and free[0][1] == "Coffeeshop visit" and free[0][3] == 0 and "Free time" in free[0][2], f"the plan has the coffeeshop as free time at £0 ({free})")
+    items = page.evaluate("__t.allItems().map(([k, it, di]) => [k, it.n, it.s || '', Math.round(it.p || 0), di])")
+    ok(not any(BAD.search((x[1] + ' ' + x[2]).lower()) for x in items), f"the coffeeshop isn't in the plan ({[x[1] for x in items][:8]})")
     ok(not any("cocaine" in x[1].lower() or "coke" in x[1].lower() for x in items), "the cocaine isn't in the plan")
     ok(any("Canal boat" in x[1] for x in items), "the canal boat is planned as normal")
     bad = [q for q in calls["places"] + calls["osm"] if BAD.search(q)]
     ok(not bad, f"nothing was searched for cannabis or cocaine ({bad[:3]})")
-    if free:
-        page.evaluate(f"__t.sheet ? __t.sheet('pedit', {json.dumps(free[0][0])}) : (__t.st.sheet = 'pedit', __t.st.arg = {json.dumps(free[0][0])}); __t.render()")
-        page.wait_for_timeout(300)
-        sh = page.inner_text("body")
-        ok("Free time. We don’t search for or book this" in sh and "Find another place" not in sh and "Put in your own" not in sh, "tapping it says it's free time, with no search or put-your-own")
     ok(not errs, f"no page errors {errs[:3]}")
     browser.close()
 
-    # 2. word rules only (AI not set up): Amsterdam is free time, Barcelona isn't planned
-    for brief, where, want_free in [(AMS_BRIEF.replace(", and some coke", ""), "Amsterdam", True),
-                                    ("Stag do in Barcelona, June, 3 nights, 10 lads, £450 each including flights. Dan pays his own way. Beach club, a boat party and we want to get stoned one night.", "Barcelona", False)]:
+    # 2. word rules only (AI not set up): not planned in Amsterdam or Barcelona
+    for brief, where in [(AMS_BRIEF.replace(", and some coke", ""), "Amsterdam"),
+                         ("Stag do in Barcelona, June, 3 nights, 10 lads, £450 each including flights. Dan pays his own way. Beach club, a boat party and we want to get stoned one night.", "Barcelona")]:
         calls["osm"].clear()
         browser, page, errs = new_page(p)
         page.context.route(re.compile(r".*nominatim\.openstreetmap\.org.*"), osm)
         page.context.route(re.compile(r".*overpass.*"), lambda r: r.fulfill(status=200, content_type="application/json", body='{"elements":[]}'))
         heard = build(page, brief, False)
         ok(page.evaluate("__t.st.ai && __t.st.ai.off") == "setup", f"{where}: the AI isn't set up, so the word rules read it")
-        items = page.evaluate("__t.allItems().map(([k, it, di]) => [it.n, it.s || '', Math.round(it.p || 0), !!it.free])")
-        free = [x for x in items if x[3]]
-        if want_free:
-            ok(len(free) == 1 and free[0][2] == 0, f"{where}: getting stoned is free time at £0 ({free})")
-        else:
-            ok("We don’t plan cannabis outside the Netherlands" in heard, f"{where}: What we heard says we don't plan cannabis there")
-            ok(not free and not any(BAD.search(x[0].lower()) for x in items), f"{where}: it isn't in the plan ({[x[0] for x in items][:8]})")
+        items = page.evaluate("__t.allItems().map(([k, it, di]) => [it.n, it.s || ''])")
+        ok("We don’t plan cannabis" in heard, f"{where}: What we heard says we don't plan cannabis")
+        ok(not any(BAD.search((x[0] + ' ' + x[1]).lower()) for x in items), f"{where}: it isn't in the plan ({[x[0] for x in items][:8]})")
         bad = [q for q in calls["osm"] if BAD.search(q)]
         ok(not bad, f"{where}: nothing was searched for it ({bad[:3]})")
         ok(not errs, f"{where}: no page errors {errs[:3]}")
