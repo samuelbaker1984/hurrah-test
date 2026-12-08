@@ -85,6 +85,36 @@ with sync_playwright() as p:
         tap(page, '[data-act="bkSplit"]', wait=400)
         tap(page, '[data-act="addBill"]', wait=400)
         ok(page.evaluate("__t.st.extraBill.by") == other, f"when a friend paid, the bill is paid back to them ({other})")
+    # booked, not paid yet: no split, a to-do, then mark it as paid
+    keys3 = [x for x in keys if x[0] not in (k,) + ((k2,) if keys2 else ())]
+    if keys3:
+        k3, name3, di3 = keys3[0]
+        page.evaluate(f"__t.tabTo('itin'); __t.st.itDay = {di3}; __t.render()")
+        page.wait_for_timeout(200)
+        tap(page, f'[data-sheet="itItem"][data-arg="{k3}"]', wait=300)
+        tap(page, '[data-act="bkOpen"]', wait=300)
+        page.fill("#bkRef", "VILLA-77")
+        tap(page, '[data-act="bkPaidTog"][data-arg="' + k3 + '|0"]', wait=300)
+        ok(page.input_value("#bkRef") == "VILLA-77", "switching to 'Not paid yet' keeps what was typed")
+        ok(page.locator("#bkBy").count() == 0 and page.locator("#bkDue").count() == 1 and "cost in total" in page.inner_text(".sheet").lower(), "not paid: asks for the cost and a due date, not who paid")
+        page.fill("#bkTot", "2279")
+        page.fill("#bkDue", "2027-01-15")
+        tap(page, '[data-act="bkSave"]', wait=300)
+        t = page.inner_text(".sheet")
+        ok("Booked, not paid yet" in t and "To pay" in t and "15 Jan" in t, "the sheet says booked, not paid yet, with what's due and when")
+        ok(page.locator('[data-act="bkSplit"]').count() == 0 and page.locator('[data-act="bkPay"]').count() == 1, "nothing to split yet; 'Mark it as paid' instead")
+        page.evaluate("__t.st.sheet = null; __t.render()")
+        card = page.locator(f'[data-sheet="itItem"][data-arg="{k3}"]').inner_text()
+        ok("Booked · to pay" in card, "the itinerary says Booked · to pay")
+        todo = page.evaluate("__t.todos ? __t.todos().map(t => t[1]).join(' | ') : ''")
+        if todo:
+            ok(f"Pay for {name3}" in todo, f"it's on the organiser's to-do list ({todo[:120]})")
+        tap(page, f'[data-sheet="itItem"][data-arg="{k3}"]', wait=300)
+        tap(page, '[data-act="bkPay"]', wait=300)
+        ok(page.locator("#bkBy").count() == 1, "'Mark it as paid' opens the form on Paid, asking who paid")
+        tap(page, '[data-act="bkSave"]', wait=300)
+        ok(page.locator('[data-act="bkSplit"]').count() == 1, "once paid, it can be split as a bill")
+        page.evaluate("__t.st.sheet = null; __t.render()")
     # the friend's itinerary (example data) still works, with nothing to edit
     t = page.inner_text("body")
     ok(not re.search(r"\bundefined\b|\bNaN\b|\[object", t), "no broken text")
