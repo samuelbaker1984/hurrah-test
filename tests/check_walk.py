@@ -130,7 +130,7 @@ with sync_playwright() as p:
     page.evaluate("__t.ACT.pTimeTo(4)"); page.wait_for_timeout(400)
     page.evaluate("__t.tabTo('kitty')"); page.wait_for_timeout(300)
     v = view(page)
-    ok(re.search(r'Pay £[\d.]+ by bank', v) is not None and 'Bank transfer' in v, "Friend's kitty: pay Sam by bank, or by bank transfer")
+    ok(re.search(r'Pay £[\d.]+ from your banking app', v) is not None and 'Bank transfer' in v, "Friend's kitty: pay Sam from your banking app, or by bank transfer")
     page.evaluate("__t.tabTo('bills')"); page.wait_for_timeout(300)
     v = view(page)
     ok('OWED TO YOU' not in v.upper().split('YOU OWE')[0] and 'Nobody' not in v, "Friend's Bills: no 'Owed to you £0.00'")

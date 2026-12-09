@@ -73,7 +73,7 @@ with sync_playwright() as p:
     page.fill('#pdSort', '04-00-04'); page.fill('#pdLink', 'https://monzo.me/samtest'); tap(page, '.sheet [data-act="pdSave"]', wait=300)
     v = page.inner_text('#view')
     ok('monzo.me/samtest' in v and '04-00-04' in v and 'Changed just now' in v and 'details changed' in toast(page), "Saved bank details and a payment link; changes are flagged")
-    ok('They pay you by bank in two taps' in v, "Premium: says friends pay by bank")
+    ok('They can pay you straight from their banking app' in v, "Premium: says friends can pay straight from their banking app")
     page.screenshot(path='/tmp/settle_org.png', full_page=False)
     ok(not errs, f"No page errors (organiser): {errs}")
     # organiser's Home to-do wording, on the trip
@@ -90,7 +90,7 @@ with sync_playwright() as p:
     ok(re.search(r'YOU OWE\s+£[\d.]+\s+2 people', v) is not None and 'OWED TO YOU' not in v.upper().split('YOU OWE')[0] + v.upper().split('2 PEOPLE')[1][:40], "Friend's summary shows only what they owe")
     page.locator('#view [data-sheet="payPerson"]', has_text='Sam').first.click(); page.wait_for_timeout(300)
     sh = sheet(page)
-    ok(re.search(r'Pay £[\d.]+ by bank', sh) is not None and 'Other ways to pay: Bank transfer' in sh and 'Sort code' not in sh, "Friend (Premium): pay Sam by bank first, bank transfer as another way")
+    ok(re.search(r'Pay £[\d.]+ from your banking app', sh) is not None and 'Other ways to pay: Bank transfer' in sh and 'Sort code' not in sh, "Friend (Premium): pay Sam from your banking app first, bank transfer as another way")
     tap(page, '.sheet [data-act="payWay"]', wait=250)
     ok('Pay Sam by bank transfer' in sheet(page) and 'Sort code' in sheet(page), "Friend sees Sam's bank details for a transfer")
     tap(page, '.sheet [data-close]', wait=300)

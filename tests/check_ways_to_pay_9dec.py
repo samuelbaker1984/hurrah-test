@@ -1,9 +1,9 @@
 """Ways to pay (Samuel, 9 Dec): every payment offers its ways in order, one big button for the first
-and small links for the others: pay by bank for Premium groups (simulated here: pick your bank, approve,
-ticked off as "Paid by bank"), then the payee's Monzo.me or PayPal.Me link with the amount filled in,
+and small links for the others: paying straight from your banking app for Premium groups (open banking,
+simulated here: pick your bank, approve, ticked off), then the payee's Monzo.me or PayPal.Me link with the amount filled in,
 then bank transfer. "I've paid" only for the manual ways. References fit the 18 characters UK banks
 allow. Payment details take bank details plus an optional link. Premium is £14.99 and leads with
-pay by bank."""
+paying from your banking app. Plain words only: never "pay by bank" (Samuel, 9 Dec, 09:07)."""
 import re
 from urllib.parse import urlparse, parse_qs
 
@@ -59,7 +59,7 @@ def pay_by_bank(page, bank='Monzo'):
     """Pay-by-bank sheet: pick a bank, approve (simulated), done. Returns the approve text."""
     tap(page, '[data-act="pbbOpen"]', wait=300)
     sh = sheet(page)
-    ok('Pick your bank' in sh and page.locator('.sheet [data-act="pbbBank"]').count() == 12 and 'no money moves' in sh and 'never holds your money' in sh, "Pay by bank: pick your bank (12 choices), test version, we never hold money")
+    ok('Pick your bank' in sh and page.locator('.sheet [data-act="pbbBank"]').count() == 12 and 'no money moves' in sh and 'never holds it' in sh, "Pay by bank: pick your bank (12 choices), test version, we never hold money")
     tap(page, f'.sheet [data-act="pbbBank"][data-arg="{bank}"]', wait=250)
     approve = sheet(page)
     ok(f'Approve in {bank}' in approve and f'Waiting for {bank}' in approve, f"Pay by bank: approve in {bank}")
@@ -84,7 +84,7 @@ with sync_playwright() as p:
 
     ok(page.evaluate("__t.st.pass") is True, "Premium is on by default in the prototype")
     sh, amt = open_sam()
-    ok(amt != '' and f'Pay £{amt} by bank' in sh and 'Other ways to pay: Bank transfer' in sh and 'Sort code' not in sh, f"Premium: one big Pay £{amt} by bank button, bank transfer as a small link")
+    ok(amt != '' and f'Pay £{amt} from your banking app' in sh and 'Other ways to pay: Bank transfer' in sh and 'Sort code' not in sh, f"Premium: one big 'Pay £{amt} from your banking app' button, bank transfer as a small link")
     ok(page.locator('.sheet [data-act="pSettle"], .sheet [data-act="settleMine"]').count() == 0, "Premium, pay by bank: no 'I've paid' button (it's ticked off for you)")
     # closing the sheet while the bank is approving doesn't pay
     tap(page, '.sheet [data-act="pbbOpen"]', wait=300)
@@ -100,7 +100,7 @@ with sync_playwright() as p:
     ok(rm is not None and fits(rm.group(1)), f"Pay by bank: amount and reference filled in ({rm.group(1) if rm else None})")
     v = view(page)
     row = page.locator('#view [data-sheet="payPerson"]', has_text='Sam').first.inner_text()
-    ok('Paid by bank' in row, f"Bills: Sam's row says Paid by bank ({row.strip()[:60]!r})")
+    ok('Paid from your banking app' in row, f"Bills: Sam's row says Paid from your banking app ({row.strip()[:60]!r})")
 
     # Free: bank transfer only (Sam's sample details), with "I've paid"
     page.evaluate("__t.st.pass = false; __t.st.settle = {}; __t.st.byBank = {}; __t.st.payWay = {}; __t.render()"); page.wait_for_timeout(200)
@@ -128,7 +128,7 @@ with sync_playwright() as p:
     # Premium with a Monzo link: pay by bank first, then Monzo, then bank transfer
     page.evaluate("__t.st.pass = true; __t.st.payWay = {}; __t.render()"); page.wait_for_timeout(200)
     sh, amt = open_sam()
-    ok(f'Pay £{amt} by bank' in sh and 'Other ways to pay: Monzo · Bank transfer' in sh, "Premium: pay by bank, then Monzo, then bank transfer")
+    ok(f'Pay £{amt} from your banking app' in sh and 'Other ways to pay: Monzo · Bank transfer' in sh, "Premium: pay by bank, then Monzo, then bank transfer")
 
     # PayPal (long form of the link) and other links
     page.evaluate("__t.st.pass = false; __t.st.payWay = {}; __t.render()"); page.wait_for_timeout(150)
@@ -144,10 +144,10 @@ with sync_playwright() as p:
     # ---------------- the friend's deposit, in the app
     page.evaluate("__t.st.pass = true; __t.st.payDet = {}; delete __t.st.dep[__t.me()]; __t.st.sheet = null; __t.st.arg = 'dep'; __t.st.screen = 'ppay'; __t.render()"); page.wait_for_timeout(250)
     v = view(page)
-    ok('Pay £75.00 by bank' in v and 'Other ways to pay: Bank transfer' in v and page.locator('#view [data-act="pPaid"]').count() == 0, "Deposit (Premium): Pay £75.00 by bank, no 'I've paid'")
+    ok('Pay £75.00 from your banking app' in v and 'Other ways to pay: Bank transfer' in v and page.locator('#view [data-act="pPaid"]').count() == 0, "Deposit (Premium): Pay £75.00 by bank, no 'I've paid'")
     pay_by_bank(page, 'Lloyds')
     v = view(page)
-    ok('Paid by bank. Sam has been told.' in v and page.evaluate("__t.st.dep[__t.me()]") == 'paid', "Deposit: paid by bank and ticked off")
+    ok('Paid from your banking app. Sam has been told.' in v and page.evaluate("__t.st.dep[__t.me()]") == 'paid', "Deposit: paid by bank and ticked off")
     page.evaluate("__t.st.pass = false; __t.st.dep[__t.me()] = undefined; __t.st.byBank = {}; __t.render()"); page.wait_for_timeout(200)
     v = view(page)
     ok('Pay Sam by bank transfer' in v and 'Sort code' in v and 'Sample details for testing' in v and fits(ref_in(v)) and page.locator('#view [data-act="pPaid"]').count() == 1, "Deposit (Free): Sam's bank details and 'I've paid'")
@@ -160,10 +160,10 @@ with sync_playwright() as p:
     page.evaluate("__t.tabTo('kitty')"); page.wait_for_timeout(300)
     v = view(page)
     gb = page.evaluate("Math.round(__t.st.kitty.amt * (__t.st.d.uk ? 1 : 0.86) * 100) / 100")
-    ok(re.search(r'Pay £[\d.]+ by bank', v) is not None and f'Pay £{gb:.2f} by bank' in v and 'Pay Sam below, or in cash' in v, f"Kitty: Pay £{gb:.2f} by bank (the kitty in pounds)")
+    ok(re.search(r'Pay £[\d.]+ from your banking app', v) is not None and f'Pay £{gb:.2f} from your banking app' in v and 'Pay Sam below, or in cash' in v, f"Kitty: Pay £{gb:.2f} by bank (the kitty in pounds)")
     pay_by_bank(page, 'HSBC')
     v = view(page)
-    ok('Paid by bank' in v and page.evaluate("__t.st.pKitty") is True, "Kitty: first payment ticked off as Paid by bank")
+    ok('Paid from your banking app' in v and page.evaluate("__t.st.pKitty") is True, "Kitty: first payment ticked off as Paid by bank")
     # top-ups by bank: tests/check_topup.py (the sample friend isn't in the kitty, so that test serves a page with them in it)
     page.screenshot(path='/tmp/ways_friend.png', full_page=False)
     ok(not errs, f"No page errors (friend): {errs}")
@@ -214,23 +214,23 @@ with sync_playwright() as p:
     page.evaluate("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(150)
     # Premium: what Sam's details do, and Sam pays someone by bank
     page.evaluate("__t.st.pass = true; __t.render()"); page.wait_for_timeout(200)
-    ok('They pay you by bank in two taps' in view(page), "Premium: Sam's details say friends pay him by bank")
+    ok('They can pay you straight from their banking app, with everything filled in' in view(page), "Premium: Sam's details say friends pay him by bank")
     page.locator('#view [data-sheet="payPerson"]').first.click(); page.wait_for_timeout(300)
     sh = sheet(page)
     if re.search(r'You owe \w+ £', sh):
         nm = re.search(r'You owe (\w+) £', sh).group(1)
         pay_by_bank(page, 'NatWest')
-        ok(re.search(r'Paid by bank', page.locator('#view [data-sheet="payPerson"]').first.inner_text()) is not None, f"Sam paid {nm} by bank: ticked off on the list")
+        ok(re.search(r'Paid from your banking app', page.locator('#view [data-sheet="payPerson"]').first.inner_text()) is not None, f"Sam paid {nm} by bank: ticked off on the list")
     else:
         ok(False, f"The first person on Settle up should be someone Sam owes ({sh[:60]!r})")
     # the friend's web page once the list is locked
     page.evaluate("__t.ACT.timeTo(4)"); page.wait_for_timeout(300)
     page.evaluate("__t.st.locked = true; __t.st.pass = true; __t.st.payDet = {}; __t.st.gPaid = false; __t.st.byBank = {}; __t.go('guest')"); page.wait_for_timeout(300)
     v = view(page)
-    ok('Pay Sam your £75 deposit' in v and 'Pay £75.00 by bank' in v and page.locator('#view [data-act="gPaid"]').count() == 0, "Friend's web page (Premium): Pay £75.00 by bank")
+    ok('Pay Sam your £75 deposit' in v and 'Pay £75.00 from your banking app' in v and page.locator('#view [data-act="gPaid"]').count() == 0, "Friend's web page (Premium): Pay £75.00 by bank")
     pay_by_bank(page, 'Santander')
     v = view(page)
-    ok('Paid by bank. Sam has been told.' in v and 'Undo' not in v, "Friend's web page: paid by bank, nothing to undo")
+    ok('Paid from your banking app. Sam has been told.' in v and 'Undo' not in v, "Friend's web page: paid by bank, nothing to undo")
     page.evaluate("__t.st.pass = false; __t.st.gPaid = false; __t.st.byBank = {}; __t.st.payDet = {SB: {link: 'monzo.me/samtest'}}; __t.render()"); page.wait_for_timeout(200)
     v = view(page)
     href, txt = paylink(page, '#view')
@@ -243,11 +243,15 @@ with sync_playwright() as p:
     # Premium: £14.99, pay by bank first
     page.evaluate("__t.st.locked = false; __t.go('premium')"); page.wait_for_timeout(300)
     v = view(page)
-    ok('Friends pay you by bank in two taps' in v and '£14.99' in v and '£9.99' not in v, "Premium page: pay by bank in the table; £14.99")
+    ok('Friends pay you straight from their banking app' in v and '£14.99' in v and '£9.99' not in v, "Premium page: pay by bank in the table; £14.99")
     page.evaluate("__t.sheet('upgrade')"); page.wait_for_timeout(300)
     sh = sheet(page)
-    ok(sh.find('Friends pay you by bank in two taps, and it’s ticked off for you') > -1 and sh.find('Friends pay you by bank') < sh.find('We email suppliers') and '£14.99' in sh, "Upgrade sheet: pay by bank is the first benefit; £14.99")
+    ok(sh.find('Friends pay you straight from their banking app, and it’s ticked off for you') > -1 and sh.find('Friends pay you straight') < sh.find('We email suppliers') and '£14.99' in sh, "Upgrade sheet: pay by bank is the first benefit; £14.99")
     ok(page.evaluate("Math.ceil(1499 / 10) / 100") == 1.5, "Split for 10: £1.50 each")
+    # plain words: nobody reads "pay by bank", "two taps", "regulated" or "TBC" anywhere in the page's text
+    html = open(__import__('common').REPO, encoding='utf-8').read()
+    words = [w for w in ['by bank in', 'Pay by bank', 'Paid by bank', 'two taps', 'regulated payment partner', 'TBC'] if w in html.split('<script>')[1]]
+    ok(not words, f"Plain words: none of these left in the app's text: {words}")
     ok(not errs, f"No page errors (organiser): {errs}")
     b.close()
 
