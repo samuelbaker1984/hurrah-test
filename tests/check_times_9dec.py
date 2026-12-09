@@ -1,0 +1,123 @@
+"""Samuel, 9 Dec 22:41: the plan showed times nobody had agreed. A time stays an estimate ("About 10:00", amber) until
+it's agreed: a supplier says yes to the time we asked for, the organiser marks it as booked with the time and cost,
+or sets the time of something with nothing to book. Then it's green and exact, and the agreed cost updates everyone's.
+Each booking shows its stage for the organiser: booked by you, booked with the supplier, or how far the asking has got."""
+import re
+
+from common import new_page, sync_playwright, tap
+
+fails = []
+
+
+def ok(cond, msg):
+    print(("PASS " if cond else "FAIL ") + msg)
+    if not cond:
+        fails.append(msg)
+
+
+def card_of(page, name):
+    """The text of the plan card whose name line is exactly `name`."""
+    for c in page.locator('#view .card[data-sheet="itItem"]').all():
+        t = c.inner_text()
+        if name in t.split('\n'):
+            return t
+    return ''
+
+
+with sync_playwright() as p:
+    b, page, errs = new_page(p)
+    # straight after locking: nothing asked, nothing booked
+    page.evaluate("__t.ACT.timeTo(3)"); page.wait_for_timeout(400)
+    page.evaluate("__t.go('lock')"); page.wait_for_timeout(300)
+    tap(page, '#view [data-act="lock"]', wait=400)
+    if page.locator('#view [data-act="premNo"]').count():
+        tap(page, '#view [data-act="premNo"]', wait=400)
+    page.evaluate("__t.tabTo('itin')"); page.wait_for_timeout(300)
+    page.evaluate("__t.ACT.itDay(1)"); page.wait_for_timeout(300)
+    v = page.inner_text('#view')
+    ok('“About” times are our estimates' in v, "The plan says what “About” means")
+    q = card_of(page, 'Quad biking')
+    ok(q.startswith('About') and 'Not booked yet' in q, f"Before anything is booked: About 10:00, Not booked yet ({q[:60]!r})")
+    ok(page.evaluate("__t.R.itin().h.includes('color:#92400E\">' + '<span style=\"font-size:15px\">About </span>')"), "Estimated times are amber")
+
+    # we ask suppliers for the time, so their yes agrees it
+    page.evaluate("__t.st.pass = true; __t.render(); __t.sheet('askAll')"); page.wait_for_timeout(300)
+    sh = page.inner_text('.sheet')
+    ok(re.search(r'Sat 12 June, at about 10:00\. Are you free then', sh) is not None and re.search(r'Fri 11 June, 3 nights\. Are you free,', sh) is not None, "The message to suppliers asks for the time (the stay: the nights)")
+    page.evaluate("__t.st.sheet = null; __t.ACT.timeTo(4)"); page.wait_for_timeout(500)
+    page.evaluate("__t.tabTo('itin')"); page.wait_for_timeout(300)
+    page.evaluate("__t.ACT.itDay(1)"); page.wait_for_timeout(300)
+    q = card_of(page, 'Quad biking')
+    ok('Replied' in q and 'replied. Tap to read it' in q and q.startswith('About'), f"A reply in: still About, and the stage says so ({q[:120]!r})")
+    d = card_of(page, 'Dinner')
+    ok('No reply' in d and 'hasn’t replied' in d, "No reply: says so")
+    # the item's next step is first in its sheet
+    page.evaluate("__t.st.arg = 'quad'; __t.sheet('itItem')"); page.wait_for_timeout(300)
+    sh = page.inner_text('.sheet')
+    ok('Read Santa Ponsa Quad Tours’s reply' in sh, "The sheet starts with the next step: read the reply")
+    ok('About 10:00: our estimate until it’s booked' in sh, "The sheet says the time is an estimate")
+    tap(page, '.sheet [data-go="reply"]', wait=400)
+    ok(page.evaluate("__t.st.screen") == 'reply' and 'Free on Sat 12 June at 10:00' in page.inner_text('#view'), "Their reply confirms the time we asked for")
+    page.evaluate("__t.ACT.accept('quad')"); page.wait_for_timeout(400)
+    page.evaluate("__t.tabTo('itin')"); page.wait_for_timeout(300)
+    page.evaluate("__t.ACT.itDay(1)"); page.wait_for_timeout(300)
+    q = card_of(page, 'Quad biking')
+    ok(q.startswith('10:00') and 'said yes. Pay the deposit to hold it' in q and 'Deposit to pay' in q, f"Said yes: 10:00 confirmed, deposit to pay ({q[:120]!r})")
+    ok(page.evaluate("__t.R.itin().h.includes('color:#08603F\">10:00')"), "Confirmed times are green")
+    page.evaluate("__t.ACT.depPaid('quad')"); page.wait_for_timeout(300)
+    page.evaluate("__t.tabTo('itin')"); page.wait_for_timeout(300)
+    page.evaluate("__t.ACT.itDay(1)"); page.wait_for_timeout(300)
+    q = card_of(page, 'Quad biking')
+    ok('Booked with Santa Ponsa Quad Tours' in q and q.startswith('10:00'), "Deposit paid: Booked with the supplier")
+
+    # booked some other way: the time and cost agreed, and everyone's cost follows
+    before = page.evaluate("Math.round(__t.share())")
+    page.evaluate("__t.st.arg = 'dinner'; __t.sheet('itItem')"); page.wait_for_timeout(300)
+    tap(page, '.sheet [data-act="bkOpen"]', wait=300)
+    page.fill('#bkTime', '20:45')
+    going = page.evaluate("__t.C().going")
+    page.fill('#bkTot', str(35 * going))
+    tap(page, '.sheet [data-act="bkSave"]', wait=400)
+    after = page.evaluate("Math.round(__t.share())")
+    ok(after > before, f"Booked at £35 each instead of the £20 estimate: everyone's cost goes up ({before} -> {after})")
+    page.evaluate("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(200)
+    d = card_of(page, 'Dinner')
+    ok(d.startswith('20:45') and 'Booked by you' in d and '£35' in d, f"Dinner: 20:45 confirmed, booked by you, £35 each ({d[:160]!r})")
+
+    # nothing to book: set the time
+    page.evaluate("__t.st.arg = 'night'; __t.sheet('itItem')"); page.wait_for_timeout(300)
+    sh = page.inner_text('.sheet')
+    ok('Set the time' in sh and 'Mark as booked' not in sh, "Nothing to book: Set the time, not Mark as booked")
+    tap(page, '.sheet [data-act="tOpen"]', wait=300)
+    page.fill('#tTime', '23:00')
+    tap(page, '.sheet [data-act="tSave"]', wait=300)
+    page.evaluate("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(200)
+    n = card_of(page, 'Night out')
+    ok(n.startswith('23:00'), f"The night out: 23:00, confirmed ({n[:60]!r})")
+    ok('“About” times are our estimates' not in page.inner_text('#view'), "Saturday all agreed: the explanation goes")
+    page.screenshot(path='/tmp/plan_sat_done.png', full_page=True)
+
+    # friends see the times, and whether they're confirmed, without the booking stages
+    tap(page, '#view [data-sheet="seeAs"]', wait=300)
+    tap(page, '.sheet [data-act="seeFriend"]', wait=300)
+    page.evaluate("__t.ACT.itDay(2)"); page.wait_for_timeout(300)
+    v = page.inner_text('#view')
+    ok('“About” times aren’t confirmed yet.' in v and 'Waiting for a reply' not in v and 'Asked ' not in v, "As a friend: About times, no booking stages")
+    tap(page, '#view [data-act="seeMine"]', wait=300)
+
+    # renamed items (an activity whose venue says what it is) keep their bookings and surprises
+    nm = page.evaluate("""(() => { const it = __t.item('quad'); return [it.n, it.n0 || null]; })()""")
+    ok(nm[0] == 'Quad biking', f"(the example item keeps its name: {nm})")
+    page.evaluate("""(() => { const s = __t.st; s.added[1] = (s.added[1] || []).concat([{n:'Bowling: Sould Park Bowling', s:'Palma', p:15, i:'star', found:true}]); __t.render(); })()""")
+    k = page.evaluate("`a1_${__t.st.added[1].length - 1}`")
+    it = page.evaluate(f"(() => {{ const it = __t.item('{k}'); return [it.n, it.n0]; }})()")
+    ok(it == ['Sould Park Bowling', 'Bowling: Sould Park Bowling'], f"(a venue that says what it is shows on its own: {it})")
+    page.evaluate(f"__t.st.arg = '{k}'; __t.sheet('itItem')"); page.wait_for_timeout(300)
+    tap(page, '.sheet [data-act="bkOpen"]', wait=300)
+    page.fill('#bkTime', '15:15')
+    tap(page, '.sheet [data-act="bkSave"]', wait=400)
+    ok(page.evaluate(f"!!__t.st.bkInfo['{k}'] && __t.bkState('{k}', __t.item('{k}')) === 'paid'"), "A renamed item's booking is kept (it used to be lost)")
+    ok(not errs, f"No page errors ({errs[:3]})")
+    b.close()
+
+print(f"\n{len(fails)} failed" if fails else "\nALL PASS")

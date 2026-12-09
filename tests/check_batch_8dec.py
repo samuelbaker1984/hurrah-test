@@ -116,7 +116,7 @@ with sync_playwright() as p:
         cards.first.click()
         page.wait_for_timeout(300)
         sh = page.inner_text('body')
-        ok(page.evaluate("__t.st.sheet") == 'itItem' and ("Booked" in sh or "Not booked yet" in sh or "Not asked yet" in sh or "Nothing to book" in sh or "kitty" in sh.lower()), "Tapping one opens its details with the booking status")
+        ok(page.evaluate("__t.st.sheet") == 'itItem' and (any(w in sh for w in ["Booked", "Not booked yet", "Nothing to book", "They’ve replied", "Asked, waiting for a reply", "Agreed, deposit to pay", "No reply yet"]) or "kitty" in sh.lower()), "Tapping one opens its details with the booking status")
         ok("Change it in your plan" in sh, "The organiser can go to the plan to change it")
         if SHOTS:
             page.screenshot(path="/tmp/batch_ititem.png")
