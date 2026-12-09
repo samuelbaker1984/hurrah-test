@@ -118,7 +118,7 @@ with sync_playwright() as p:
     for tk, pk in [(3, 1), (4, 2), (5, 3), (6, 4), (7, 5)]:
         ev(page, f"__t.ACT.pTimeTo({pk})", 450)
         ev(page, "__t.tabTo('home')"); home = T(page)
-        g = re.search(r'(\d+) going, including you', home); e = re.search(r'About £([\d,]+) · Based on (\d+) going', home)
+        g = re.search(r'(\d+) (?:going|went), including you', home); e = re.search(r'About £([\d,]+) · Based on (\d+) going', home)
         if e:
             ok(e.group(1) == org[tk][1] and e.group(2) == org[tk][0],
                f"Friend stage {pk + 1}: price and headcount match the organiser ({e.groups()} vs {org[tk]})")

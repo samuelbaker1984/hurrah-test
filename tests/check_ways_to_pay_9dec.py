@@ -79,6 +79,7 @@ with sync_playwright() as p:
     b, page, errs = new_page(p)
     page.evaluate("__t.ACT.pTimeTo(4)"); page.wait_for_timeout(300)
     page.evaluate("__t.tabTo('bills')"); page.wait_for_timeout(300)
+    set_sam(page)  # bank details only (Sam's sample details now carry a sample Monzo link, v62 test)
 
     def open_sam():
         page.evaluate("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(150)
@@ -109,6 +110,7 @@ with sync_playwright() as p:
 
     # Free: bank transfer only (Sam's sample details), with "I've paid"
     page.evaluate("__t.st.pass = false; __t.st.settle = {}; __t.st.byBank = {}; __t.st.payWay = {}; __t.render()"); page.wait_for_timeout(200)
+    set_sam(page)
     sh, amt = open_sam()
     ref = ref_in(sh)
     ok('Pay Sam by bank transfer' in sh and 'Sort code' in sh and 'Other ways to pay' not in sh and page.locator('.sheet a[data-paylink], .sheet [data-act="pbbOpen"]').count() == 0, "Free, no link: bank transfer, nothing else")
@@ -150,14 +152,17 @@ with sync_playwright() as p:
     page.evaluate("__t.st.pass = true; __t.st.payDet = {}; delete __t.st.dep[__t.me()]; __t.st.sheet = null; __t.st.arg = 'dep'; __t.st.screen = 'ppay'; __t.render()"); page.wait_for_timeout(250)
     v = view(page)
     dl, dn = dep_label(page)
-    ok(f'Pay {dl} from your banking app' in v and 'Other ways to pay: Bank transfer' in v and page.locator('#view [data-act="pPaid"]').count() == 0, f"Deposit (Premium): Pay {dl} from your banking app, no 'I've paid'")
+    ok(f'Pay {dl} from your banking app' in v and 'Other ways to pay: Monzo · Bank transfer' in v and page.locator('#view [data-act="pPaid"]').count() == 0, f"Deposit (Premium): Pay {dl} from your banking app, then Monzo or bank transfer, no 'I've paid'")
     pay_by_bank(page, 'Lloyds')
     v = view(page)
     ok('Paid from your banking app. Sam has been told.' in v and page.evaluate("__t.st.dep[__t.me()]") == 'paid', "Deposit: paid by bank and ticked off")
     page.evaluate("__t.st.pass = false; __t.st.dep[__t.me()] = undefined; __t.st.byBank = {}; __t.render()"); page.wait_for_timeout(200)
     v = view(page)
-    ok('Pay Sam by bank transfer' in v and 'Sort code' in v and 'Sample details for testing' in v and fits(ref_in(v)) and page.locator('#view [data-act="pPaid"]').count() == 1, "Deposit (Free): Sam's bank details and 'I've paid'")
-    set_sam(page, 'monzo.me/samtest')
+    ok(f'Pay {dl} with Monzo' in v and 'Other ways to pay: Bank transfer' in v and 'Sample details for testing' in v and page.locator('#view a[data-paylink]').count() == 0 and page.locator('#view [data-act="pPaid"]').count() == 1, "Deposit (Free): Sam's sample Monzo first (never opened), and 'I've paid'")
+    tap(page, '#view [data-act="payWay"][data-arg$="|bank"]', wait=250)
+    v = view(page)
+    ok('Bank transfer' in v and 'Sort code' in v and 'Sample details for testing' in v and fits(ref_in(v)) and page.locator('#view [data-act="pPaid"]').count() == 1, "Deposit (Free): Sam's bank details a tap away, and 'I've paid'")
+    page.evaluate("__t.st.payWay = {}"); set_sam(page, 'monzo.me/samtest')
     href, txt = paylink(page, '#view')
     ok(urlparse(href or '').path == f'/samtest/{dn}' and txt == f'Pay {dl} with Monzo', f"Deposit (Free, Monzo): {dl} in the link ({href})")
 
@@ -243,9 +248,12 @@ with sync_playwright() as p:
     href, txt = paylink(page, '#view')
     u = urlparse(href or '')
     ok(u.path == f'/samtest/{dn}' and fits(parse_qs(u.query).get('d', [''])[0]) and page.locator('#view [data-act="gPaid"]').count() == 1, f"Friend's web page (Free): Monzo with {dl}, then 'I've paid' ({href})")
-    page.evaluate("__t.st.payDet = {}; __t.render()"); page.wait_for_timeout(200)
+    page.evaluate("__t.st.payDet = {}; __t.st.payWay = {}; __t.render()"); page.wait_for_timeout(200)
     v = view(page)
-    ok('Bank transfer' in v and 'Sort code' in v and 'Sample details for testing' in v and fits(ref_in(v)), "Friend's web page: sample bank details when Sam has none")
+    ok(re.search(r'Pay £\d+ with Monzo', v) is not None and 'Sample details for testing' in v and page.locator('#view a[data-paylink]').count() == 0, "Friend's web page: Sam's sample Monzo when Sam has none of his own (never opened)")
+    page.locator('#view [data-act="payWay"][data-arg$="|bank"]').first.click(); page.wait_for_timeout(250)
+    v = view(page)
+    ok('Bank transfer' in v and 'Sort code' in v and 'Sample details for testing' in v and fits(ref_in(v)), "Friend's web page: sample bank details a tap away")
     page.screenshot(path='/tmp/ways_guest.png', full_page=False)
     # Premium: £14.99, pay by bank first
     page.evaluate("__t.st.locked = false; __t.go('premium')"); page.wait_for_timeout(300)

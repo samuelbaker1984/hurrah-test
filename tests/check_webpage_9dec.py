@@ -1,3 +1,4 @@
+import re
 """Friends' web page, tidied (Samuel, 9 Dec, 11:25): the official Google Play and App Store badge images (not
 green buttons), the deposit title on one line, no second "Pay Sam ..." heading inside the deposit card, no repeated
 breakdown under "Your share", and one "Preview only" note."""
@@ -34,7 +35,10 @@ with sync_playwright() as p:
     ok('Sample details for testing' not in v, "No sample-details note when no bank details are shown")
     page.evaluate("__t.st.pass = false; __t.render()"); page.wait_for_timeout(200)
     v = page.inner_text('#view')
-    ok('Bank transfer' in v and 'Sort code' in v and 'Sample details for testing' in v, "Bank details (Free): a small heading, Copy, and the sample note")
+    ok(re.search(r'Pay £\d+ with Monzo', v) is not None and 'Other ways to pay: Bank transfer' in v and 'Sample details for testing' in v, "Free: Sam's Monzo first (v62 test), bank transfer as another way, with the sample note")
+    page.locator('#view [data-act="payWay"][data-arg$="|bank"]').first.click(); page.wait_for_timeout(250)
+    v = page.inner_text('#view')
+    ok('Bank transfer' in v and 'Sort code' in v and 'Sample details for testing' in v, "Bank details: a small heading, Copy, and the sample note")
     page.screenshot(path='/tmp/webpage_9dec.png')
     ok(not errs, f"No page errors: {errs}")
     b.close()
