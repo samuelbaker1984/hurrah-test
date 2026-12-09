@@ -80,7 +80,7 @@ with sync_playwright() as p:
     v = page.inner_text('#view')
     d = page.evaluate("__t.depOf()")
     label = ('£%d' % d) if d == int(d) else '£%.2f' % d
-    ok(f'Pay Sam your {label} deposit' in v and 'How it’s worked out' in v and 'paid before anything is booked. Part of your share, not extra' in v, f"Web page: Pay Sam your {label} deposit, how it's worked out, paid before booking, part of the share")
+    ok(f'Pay Sam your {label} deposit' in v and 'How it’s worked out' in v and 'Part of your share, paid before anything is booked.' in v, f"Web page: Pay Sam your {label} deposit, how it's worked out, paid before booking, part of the share")
     tap(page, '#view [data-sheet="depWhy"]', wait=300)
     ok('How the deposit is worked out' in page.inner_text('.sheet') and 'about 30% to hold a booking' in page.inner_text('.sheet') and 'If costs come in lower' in page.inner_text('.sheet'), "How it's worked out: a sheet with each item and what happens if costs come in lower")
     ok(not errs, f"No page errors (friend): {errs}")

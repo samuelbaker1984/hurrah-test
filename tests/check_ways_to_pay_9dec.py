@@ -245,7 +245,7 @@ with sync_playwright() as p:
     ok(u.path == f'/samtest/{dn}' and fits(parse_qs(u.query).get('d', [''])[0]) and page.locator('#view [data-act="gPaid"]').count() == 1, f"Friend's web page (Free): Monzo with {dl}, then 'I've paid' ({href})")
     page.evaluate("__t.st.payDet = {}; __t.render()"); page.wait_for_timeout(200)
     v = view(page)
-    ok('Pay Sam by bank transfer' in v and 'Sort code' in v and fits(ref_in(v)), "Friend's web page: sample bank details when Sam has none")
+    ok('Bank transfer' in v and 'Sort code' in v and 'Sample details for testing' in v and fits(ref_in(v)), "Friend's web page: sample bank details when Sam has none")
     page.screenshot(path='/tmp/ways_guest.png', full_page=False)
     # Premium: £14.99, pay by bank first
     page.evaluate("__t.st.locked = false; __t.go('premium')"); page.wait_for_timeout(300)
