@@ -28,7 +28,7 @@ with sync_playwright() as p:
     page.evaluate("__t.st.pass = false; __t.go('settle')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
     print('   top:', v[:260].replace('\n', ' | '))
-    ok(re.search(r'YOU OWE\s+£[\d.]+\s+1 person', v) is not None and re.search(r'OWED TO YOU\s+£[\d.]+\s+\d+ (people|person)', v) is not None, "Summary: what you owe and what you're owed")
+    ok(re.search(r'YOU OWE\s+£[\d.]+\s+\d+ (people|person)', v) is not None and re.search(r'OWED TO YOU\s+£[\d.]+\s+\d+ (people|person)', v) is not None, "Summary: what you owe and what you're owed")
     ok(-1 < v.find('You owe\n') < v.find('Owed to you\n') < v.rfind('Between others'), "Sections: You owe, then Owed to you, then Between others")
     ok('pays Jack' not in v and re.search(r'Between others\s+\d+ payments · \d+ settled', v) is not None, "Between others is folded away")
     ok('How they pay you' in v and '04-00-04' in v, "Your payment details sit in 'Owed to you'")
@@ -43,14 +43,20 @@ with sync_playwright() as p:
     ok(re.search(r'\w+ confirmed your £[\d.]+ arrived', toast(page)) is not None and 'Paid and confirmed' in sheet(page), "They confirm it arrived")
     tap(page, '.sheet [data-close]', wait=300)
     # someone who owes you: drill in and remind (Free: copy a message)
-    owed_open = page.locator('#view [data-sheet="payPerson"]', has_text='Not paid yet').first
-    owed_open.click(); page.wait_for_timeout(300)
-    sh = sheet(page)
+    rows = page.locator('#view [data-sheet="payPerson"]', has_text='Not paid yet')
+    sh = ''
+    for i in range(rows.count()):  # the kitty money now comes back through settling up, so Sam owes several people too
+        rows.nth(i).click(); page.wait_for_timeout(300)
+        sh = sheet(page)
+        if re.search(r'\w+ owes you £', sh):
+            nm_owed = re.search(r'(\w+) owes you £', sh).group(1)
+            break
+        page.evaluate("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(150)
     ok(re.search(r'\w+ owes you £[\d.]+', sh) is not None and 'Remind' in sh, "Their page: what they owe and Remind")
     tap(page, '.sheet [data-act="remindPay"]', wait=300)
     ok('Send this reminder yourself' in sheet(page) and 'you owe me £' in sheet(page), "Free: a reminder message to copy")
     tap(page, '.sheet [data-act="remindCopied"]', wait=300)
-    owed_open.click(); page.wait_for_timeout(300)
+    page.locator('#view [data-sheet="payPerson"]', has_text=nm_owed).first.click(); page.wait_for_timeout(300)
     ok('Reminded today' in sheet(page), "Reminded once today")
     tap(page, '.sheet [data-close]', wait=300)
     # Remind all on Premium

@@ -170,8 +170,8 @@ with sync_playwright() as p:
     page.evaluate("__t.st.pass = true; __t.st.payDet = {}; __t.st.payWay = {}; __t.st.pKitty = false; __t.st.screen = 'phome'; __t.render()"); page.wait_for_timeout(200)
     page.evaluate("__t.tabTo('kitty')"); page.wait_for_timeout(300)
     v = view(page)
-    gb = page.evaluate("Math.round(__t.st.kitty.amt * (__t.st.d.uk ? 1 : 0.86) * 100) / 100")
-    ok(re.search(r'Pay £[\d.]+ from your banking app', v) is not None and f'Pay £{gb:.2f} from your banking app' in v and 'Pay Sam below, or in cash' in v, f"Kitty: Pay £{gb:.2f} by bank (the kitty in pounds)")
+    gb = page.evaluate("__t.st.kitty.amt")  # the kitty is in pounds (v62 test)
+    ok(re.search(r'Pay £[\d.]+ from your banking app', v) is not None and re.search(rf'Pay £{gb:g}(\.00)? from your banking app', v) is not None and 'Pay Sam below, or in cash' in v, f"Kitty: Pay £{gb:g} by bank (the kitty in pounds)")
     pay_by_bank(page, 'HSBC')
     v = view(page)
     ok('Paid from your banking app' in v and page.evaluate("__t.st.pKitty") is True, "Kitty: first payment ticked off as Paid by bank")
@@ -231,7 +231,7 @@ with sync_playwright() as p:
     if re.search(r'You owe \w+ £', sh):
         nm = re.search(r'You owe (\w+) £', sh).group(1)
         pay_by_bank(page, 'NatWest')
-        ok(re.search(r'Paid from your banking app', page.locator('#view [data-sheet="payPerson"]').first.inner_text()) is not None, f"Sam paid {nm} by bank: ticked off on the list")
+        ok(re.search(r'Paid from your banking app', page.locator('#view [data-sheet="payPerson"]', has_text=nm).first.inner_text()) is not None, f"Sam paid {nm} by bank: ticked off on the list")
     else:
         ok(False, f"The first person on Settle up should be someone Sam owes ({sh[:60]!r})")
     # the friend's web page once the list is locked
