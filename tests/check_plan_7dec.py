@@ -71,7 +71,7 @@ with sync_playwright() as p:
     ok("Where you’re staying" in t and "Activities and meals" in t and "Flights" in t and "Each person, without flights" in t, "costs list: stay, activities, flights, total")
     tap(page, '[data-act="day"][data-arg="1"]')
     t = view(page)
-    ok("On the night" in t and "Kitty" not in t, "night out says On the night, not Kitty")
+    ok("Pay on the night" in t and "Kitty" not in t, "night out says Pay on the night, not Kitty")
     shot(page, "2_costs_open", True)
     nf = page.evaluate("Object.values(__t.st.swaps).filter(x => x && x.nf).length")
     ok(nf == 0 or "not found yet" in t, "a must-do that wasn't found shows in its day")

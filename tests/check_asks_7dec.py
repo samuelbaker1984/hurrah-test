@@ -27,7 +27,7 @@ with sync_playwright() as p:
         page.screenshot(path="/tmp/a7_before.png", full_page=True)
     h = page.evaluate("document.querySelector('#view .card').getBoundingClientRect().height")
     print("  table height:", h)
-    ok(h < 640, f"the table stays short ({h:.0f}px)")
+    ok(h < 900, f"the table stays short ({h:.0f}px; CSS pixels now the phone view is full width, was under 640 at the old 0.61 scale)")
     card = page.locator("#view .card").first
     t = card.inner_text()
     qs = [q.inner_text() for q in page.locator("#view .askq").all()]
