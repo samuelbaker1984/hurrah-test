@@ -1,7 +1,10 @@
 """Deposits (Samuel, 9 Dec: "What booking needs"): each person's deposit is their share of what the suppliers
 need to book, item by item (about 30% of each booking), not a flat £75; an estimate ("about") until the guest
 list is locked, then fixed, with any later difference in the balance. The organiser picks when friends pay
-back their share of Premium: with their deposit (default), their balance, or at settle up."""
+back their share of Premium: with their deposit (default), their balance, or at settle up.
+Costs under the plan (Samuel, 11:13): the organiser gives the difference back, off everyone's balance (default)
+or into the kitty; anyone who paid more than their share gets it back at settle up. Friends see how their
+deposit is worked out: paid before booking, part of their share, and what happens if costs come in lower."""
 import math
 import re
 
@@ -67,7 +70,7 @@ with sync_playwright() as p:
     dep = page.evaluate("__t.depOf()")
     amt = re.search(r'Amount\s+£([\d,]+\.\d\d)', v)
     ok(amt is not None and abs(money(amt.group(1)) - dep) < 0.01, f"Friend's deposit is the worked-out amount (£{dep})")
-    ok('what it pays for' in v.lower() and 'usually about 30%' in v and 'Anything left is in your balance' in v, "Friend sees what it pays for")
+    ok('how your deposit is worked out' in v.lower() and 'about 30%' in v, "Friend sees how their deposit is worked out")
     names = [n for n, _, _ in page.evaluate("__t.depLines()")]
     ok(all(n in v for n in names), f"...item by item ({len(names)})")
     ok(('Pay £%s from your banking app' % (('%d' % dep) if dep == int(dep) else '%.2f' % dep)) in v, "The pay button asks for the deposit")
@@ -77,10 +80,54 @@ with sync_playwright() as p:
     v = page.inner_text('#view')
     d = page.evaluate("__t.depOf()")
     label = ('£%d' % d) if d == int(d) else '£%.2f' % d
-    ok(f'Pay Sam your {label} deposit' in v and 'What it pays for' in v, f"Web page: Pay Sam your {label} deposit, and what it pays for")
+    ok(f'Pay Sam your {label} deposit' in v and 'How it’s worked out' in v and 'paid before anything is booked. Part of your share, not extra' in v, f"Web page: Pay Sam your {label} deposit, how it's worked out, paid before booking, part of the share")
     tap(page, '#view [data-sheet="depWhy"]', wait=300)
-    ok('What the deposit pays for' in page.inner_text('.sheet') and 'usually about 30%' in page.inner_text('.sheet'), "What it pays for: a sheet with each item")
+    ok('How the deposit is worked out' in page.inner_text('.sheet') and 'about 30% to hold a booking' in page.inner_text('.sheet') and 'If costs come in lower' in page.inner_text('.sheet'), "How it's worked out: a sheet with each item and what happens if costs come in lower")
     ok(not errs, f"No page errors (friend): {errs}")
+    b.close()
+
+    # ---- costs under the plan: the organiser gives the difference back
+    b, page, errs = new_page(p)
+    page.evaluate("__t.ACT.timeTo(5)"); page.wait_for_timeout(400)
+    sv = page.evaluate("__t.saving()")
+    ok(sv >= 0.5, f"Bookings came in under the plan in the example: £{sv} each")
+    page.evaluate("__t.st.screen = 'todo'; __t.render()"); page.wait_for_timeout(200)
+    ok('Costs came in under the plan' in page.inner_text('#view'), "Organiser's to-do: costs came in under the plan")
+    page.evaluate("__t.go('money')"); page.wait_for_timeout(300)
+    v = page.inner_text('#view')
+    ok('Costs came in under the plan' in v and 'Off everyone’s balance' in v and 'Into the kitty' in v, "Money screen: off everyone's balance, or into the kitty")
+    bal_off = page.evaluate("__t.balOf()"); kin0 = page.evaluate("__t.kIn()")
+    tap(page, '#view [data-act="credit"][data-arg="kitty"]', wait=300)
+    bal_k = page.evaluate("__t.balOf()"); kin1 = page.evaluate("__t.kIn()")
+    ok(abs(bal_k - (bal_off + sv)) < 0.02, f"Into the kitty: balances stay as planned (£{bal_off} -> £{bal_k})")
+    ok(kin1 > kin0 + 0.5, f"...and the kitty has more in it ({kin0:.2f} -> {kin1:.2f})")
+    ok('with £' in page.inner_text('#view') and 'of it for the kitty' in page.inner_text('#view'), "The share card says how much is for the kitty")
+    page.evaluate("__t.st.screen = 'todo'; __t.render()"); page.wait_for_timeout(200)
+    ok('Costs came in under the plan' not in page.inner_text('#view'), "Choosing clears the to-do")
+    page.evaluate("__t.go('money')"); page.wait_for_timeout(300)
+    tap(page, '#view [data-act="credit"][data-arg="bal"]', wait=300)
+    ok(abs(page.evaluate("__t.balOf()") - bal_off) < 0.02, "Off everyone's balance: back to the lower balance")
+    # a deposit bigger than the (lower) share comes back at settle up
+    page.evaluate("__t.st.depFix = __t.st.depFix.map((x, n) => n ? x : [x[0], x[1] + 400, true]); __t.render()"); page.wait_for_timeout(200)
+    backs = page.evaluate("__t.PAYS().filter(r => r.from === 'SB' && r.how.some(h => /Deposit back/.test(h[0]))).length")
+    ok(backs >= 1, f"Paid more than their share: the deposit difference comes back at settle up ({backs} people)")
+    ok(not errs, f"No page errors (money back): {errs}")
+    b.close()
+
+    # ---- friends: how the deposit is worked out, and where a saving went
+    b, page, errs = new_page(p)
+    page.evaluate("__t.ACT.pTimeTo(3)"); page.wait_for_timeout(400)
+    page.evaluate("delete __t.st.dep[__t.me()]; __t.st.sheet = null; __t.st.arg = 'dep'; __t.st.screen = 'ppay'; __t.render()"); page.wait_for_timeout(300)
+    v = page.inner_text('#view')
+    ok('how your deposit is worked out' in v.lower() and 'Suppliers usually want about 30% to hold a booking' in v, "Deposit: how it's worked out")
+    ok('paid before anything is booked' in v and 'part of your share, not extra' in v and 'If costs come in lower, Sam takes the difference off your balance or puts it in the kitty' in v, "Deposit: paid before booking, part of the share, and what happens if costs come in lower")
+    page.evaluate("__t.ACT.pTimeTo(5)"); page.wait_for_timeout(400)
+    if page.evaluate("__t.saving()") >= 0.5:
+        page.evaluate("__t.st.credit = 'kitty'; __t.st.screen = 'pcost'; __t.render()"); page.wait_for_timeout(300)
+        ok('Costs came in under the plan' in page.inner_text('#view') and 'put it in the kitty for you' in page.inner_text('#view'), "Friend's costs: where the saving went")
+    else:
+        ok(True, "Friend's costs: no saving at this stage in the example")
+    ok(not errs, f"No page errors (friend money back): {errs}")
     b.close()
 
 print("\nFAILED:" if fails else "\nALL PASSED", fails if fails else "")
