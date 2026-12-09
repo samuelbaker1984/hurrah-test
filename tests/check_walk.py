@@ -69,7 +69,7 @@ with sync_playwright() as p:
     page.evaluate("__t.tabTo('group')"); page.wait_for_timeout(300)
     v = view(page)
     print('   group:', v[v.find('STILL TO PAY'):][:260].replace('\n', ' | '))
-    ok(re.search(r'£75\.00 deposit\s+(Was due|due) \w+ \d+ \w+\s+then £[\d.]+ balance, due', v) is not None or 'STILL TO PAY' not in v, "Group: deposit and balance shown with their own dates")
+    ok(re.search(r'£[\d,]+\.\d\d deposit\s+(Was due|due) \w+ \d+ \w+\s+then £[\d.]+ balance, due', v) is not None or 'STILL TO PAY' not in v, "Group: deposit and balance shown with their own dates")
     page.evaluate("__t.tabTo('home')"); page.wait_for_timeout(300)
     v = view(page)
     ok(re.search(r'On step \d of', v) is not None and 'Tell us the idea' not in v, "Home: steps folded away behind See all steps")

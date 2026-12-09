@@ -41,6 +41,11 @@ def ref_in(text):
     return m.group(1).strip() if m else ''
 
 
+def dep_label(page):
+    d = page.evaluate("__t.depOf()")
+    return (('£%d' % d) if d == int(d) else '£%.2f' % d), '%.2f' % d
+
+
 def fits(ref):
     return 0 < len(ref) <= 18 and re.fullmatch(r'[A-Z0-9 ]+', ref) is not None
 
@@ -144,7 +149,8 @@ with sync_playwright() as p:
     # ---------------- the friend's deposit, in the app
     page.evaluate("__t.st.pass = true; __t.st.payDet = {}; delete __t.st.dep[__t.me()]; __t.st.sheet = null; __t.st.arg = 'dep'; __t.st.screen = 'ppay'; __t.render()"); page.wait_for_timeout(250)
     v = view(page)
-    ok('Pay £75.00 from your banking app' in v and 'Other ways to pay: Bank transfer' in v and page.locator('#view [data-act="pPaid"]').count() == 0, "Deposit (Premium): Pay £75.00 by bank, no 'I've paid'")
+    dl, dn = dep_label(page)
+    ok(f'Pay {dl} from your banking app' in v and 'Other ways to pay: Bank transfer' in v and page.locator('#view [data-act="pPaid"]').count() == 0, f"Deposit (Premium): Pay {dl} from your banking app, no 'I've paid'")
     pay_by_bank(page, 'Lloyds')
     v = view(page)
     ok('Paid from your banking app. Sam has been told.' in v and page.evaluate("__t.st.dep[__t.me()]") == 'paid', "Deposit: paid by bank and ticked off")
@@ -153,7 +159,7 @@ with sync_playwright() as p:
     ok('Pay Sam by bank transfer' in v and 'Sort code' in v and 'Sample details for testing' in v and fits(ref_in(v)) and page.locator('#view [data-act="pPaid"]').count() == 1, "Deposit (Free): Sam's bank details and 'I've paid'")
     set_sam(page, 'monzo.me/samtest')
     href, txt = paylink(page, '#view')
-    ok(urlparse(href or '').path == '/samtest/75.00' and txt == 'Pay £75.00 with Monzo', f"Deposit (Free, Monzo): £75.00 in the link ({href})")
+    ok(urlparse(href or '').path == f'/samtest/{dn}' and txt == f'Pay {dl} with Monzo', f"Deposit (Free, Monzo): {dl} in the link ({href})")
 
     # ---------------- the kitty: in pounds, converted from the trip's currency
     page.evaluate("__t.st.pass = true; __t.st.payDet = {}; __t.st.payWay = {}; __t.st.pKitty = false; __t.st.screen = 'phome'; __t.render()"); page.wait_for_timeout(200)
@@ -227,7 +233,8 @@ with sync_playwright() as p:
     page.evaluate("__t.ACT.timeTo(4)"); page.wait_for_timeout(300)
     page.evaluate("__t.st.locked = true; __t.st.pass = true; __t.st.payDet = {}; __t.st.gPaid = false; __t.st.byBank = {}; __t.go('guest')"); page.wait_for_timeout(300)
     v = view(page)
-    ok('Pay Sam your £75 deposit' in v and 'Pay £75.00 from your banking app' in v and page.locator('#view [data-act="gPaid"]').count() == 0, "Friend's web page (Premium): Pay £75.00 by bank")
+    dl, dn = dep_label(page)
+    ok(f'Pay Sam your {dl} deposit' in v and f'Pay {dl} from your banking app' in v and page.locator('#view [data-act="gPaid"]').count() == 0, f"Friend's web page (Premium): Pay {dl} from your banking app")
     pay_by_bank(page, 'Santander')
     v = view(page)
     ok('Paid from your banking app. Sam has been told.' in v and 'Undo' not in v, "Friend's web page: paid by bank, nothing to undo")
@@ -235,7 +242,7 @@ with sync_playwright() as p:
     v = view(page)
     href, txt = paylink(page, '#view')
     u = urlparse(href or '')
-    ok(u.path == '/samtest/75.00' and fits(parse_qs(u.query).get('d', [''])[0]) and page.locator('#view [data-act="gPaid"]').count() == 1, f"Friend's web page (Free): Monzo with £75.00, then 'I've paid' ({href})")
+    ok(u.path == f'/samtest/{dn}' and fits(parse_qs(u.query).get('d', [''])[0]) and page.locator('#view [data-act="gPaid"]').count() == 1, f"Friend's web page (Free): Monzo with {dl}, then 'I've paid' ({href})")
     page.evaluate("__t.st.payDet = {}; __t.render()"); page.wait_for_timeout(200)
     v = view(page)
     ok('Pay Sam by bank transfer' in v and 'Sort code' in v and fits(ref_in(v)), "Friend's web page: sample bank details when Sam has none")

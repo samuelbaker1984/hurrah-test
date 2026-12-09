@@ -1,7 +1,7 @@
 """Free vs Premium after locking the guest list (Samuel, 9 Dec): it fits on one phone screen without
 scrolling, with the split on or off; a red cross where a plan doesn't include something and a green tick
 where it does; it leads with friends paying from their banking app; when the organiser splits it, it says
-they pay £14.99 now and each person pays them back with their balance, and each friend's app fee is the
+they pay £14.99 now and everyone pays them back (with their deposit unless they change it), and each friend's app fee is the
 new price split; the account menu has Premium once the list is locked (the screen points there)."""
 import re
 
@@ -44,7 +44,7 @@ with sync_playwright() as p:
     s1 = page.evaluate("__t.share()")
     ok(each and abs((s1 - s0) - float(each)) < 0.005, f"Each friend's app fee is the £14.99 split (£{each}), not the old £9.99 one: {s1 - s0:.2f}")
     v = page.inner_text('#view')
-    ok(f'You pay £14.99 now. Each person pays you back £{each} with their balance.' in v, f"Split on: you pay £14.99 now, and each person pays £{each} back with their balance")
+    ok(f'You pay £14.99 now. Everyone pays you back £{each} with their deposit.' in v and 'Change' in v, f"Split on: you pay £14.99 now, and everyone pays £{each} back with their deposit (or Change)")
     ok(fits(page), "Fits on one screen, split on")
     page.screenshot(path='/tmp/premium_9dec.png')
     tap(page, '#view [data-act="premYes"]', wait=400)
