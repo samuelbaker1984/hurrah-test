@@ -38,9 +38,7 @@ with sync_playwright() as p:
     if page.locator('[data-act="whereOk"]').count():
         tap(page, '[data-act="whereOk"]')
     t = view(page)
-    ok("Who pays the stag’s share?" in t and not page.locator('[data-act="toPlan"]').count(), "asks who pays the stag's share; can't build until answered")
-    tap(page, '[data-act="honPick"][data-arg="0"]')
-    ok(page.locator('[data-act="toPlan"]').count() == 1 and "The group covers" in view(page), "after choosing, Build the plan is enabled")
+    ok("Who pays" not in t and page.locator('[data-act="toPlan"]').count() == 1 and "The group covers" in view(page), "the group covers the stag's share by default, and Build the plan is enabled (v62 test)")
     tap(page, '[data-act="toPlan"]', wait=600)
     t = view(page)
     ok("builds the plan without flights" in t, "flights step explains Decide later without an estimate")

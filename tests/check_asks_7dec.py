@@ -32,10 +32,11 @@ with sync_playwright() as p:
     t = card.inner_text()
     qs = [q.inner_text() for q in page.locator("#view .askq").all()]
     print("  questions:", qs)
-    for need in ["How many people", "When is it?", "How many nights?", "What’s the budget?", "Who pays Ollie’s share?", "Where are you flying from?"]:
+    for need in ["How many people", "When is it?", "How many nights?", "What’s the budget?", "Where are you flying from?"]:
         ok(any(need in q for q in qs), f"asks: {need}")
     ok("Where are you flying from? (optional)" in card.inner_text(), "flying from is marked optional")
-    plus_links = card.locator("button.link").count()
+    ok("Who pays" not in t and "The group covers Ollie’s share" in t, "Ollie's share: the group covers it, one line to change (v62 test)")
+    plus_links = card.locator("button.link:not([data-act='honPay'])").count()
     ok(plus_links == 0, f"no purple '+ Add' links left in the table ({plus_links})")
     boxes = card.locator("button.chip").count()
     ok(boxes == 0, f"no boxed chips in the table ({boxes})")
@@ -44,7 +45,6 @@ with sync_playwright() as p:
     ok(page.evaluate("__t.st.d.n") == 10, "tapping 10 sets the group size")
     tap(page, '.alink[data-act="setLen"][data-arg="3"]')
     ok("How many nights?" not in page.inner_text("#view"), "tapping 3 nights answers it")
-    tap(page, '.alink[data-act="honPick"][data-arg="0"]')
     tap(page, '.alink[data-act="fromPick"][data-arg="London"]')
     ok(page.evaluate("__t.st.d.from") == "London" and "flying from?" not in page.inner_text("#view"), "tapping London answers flying from")
     tap(page, '.alink[data-act="budNone"]')

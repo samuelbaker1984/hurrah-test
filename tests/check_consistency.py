@@ -115,7 +115,7 @@ with sync_playwright() as p:
 
     b, page, errs = new_page(p)
     page.goto(common.BASE + '?invite'); page.wait_for_timeout(500)
-    for tk, pk in [(3, 1), (4, 2), (5, 3), (6, 4), (7, 5)]:
+    for tk, pk in [(3, 1), (3, 2), (5, 3), (6, 4), (7, 5)]:  # deposit stage = just after locking (supplier quotes, which now count, come later)
         ev(page, f"__t.ACT.pTimeTo({pk})", 450)
         ev(page, "__t.tabTo('home')"); home = T(page)
         g = re.search(r'(\d+) (?:going|went), including you', home); e = re.search(r'About £([\d,]+) · Based on (\d+) going', home)
