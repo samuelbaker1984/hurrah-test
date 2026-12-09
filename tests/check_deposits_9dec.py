@@ -52,7 +52,9 @@ with sync_playwright() as p:
     page.evaluate("__t.sheet('feeWhen')"); page.wait_for_timeout(200)
     tap(page, '.sheet [data-act="feeWhen"][data-arg="settle"]', wait=300)
     ok('at settle up, after the trip' in page.inner_text('#view') and abs(page.evaluate("__t.depOf()") - fixed) < 0.01 and abs(page.evaluate("__t.balOf()") - bal0) < 0.02, "At settle up: in neither the deposit nor the balance")
-    tap(page, '#view [data-act="premYes"]', wait=400)
+    tap(page, '#view [data-sheet="gpay"]', wait=300)  # Samuel, 9 Dec: Add Premium asks for payment straight away
+    ok('Google Play' in page.inner_text('.sheet') and 'nothing is charged' in page.inner_text('.sheet'), "Add Premium opens the store's payment step")
+    tap(page, '.sheet [data-act="premYes"]', wait=400)
     page.evaluate("__t.ACT.timeTo(7)"); page.wait_for_timeout(400)
     page.evaluate("__t.st.split = true; __t.st.feeWhen = 'settle'; __t.render()"); page.wait_for_timeout(200)
     rows = page.evaluate("__t.PAYS().filter(r => (r.to === 'SB' || r.from === 'SB') && r.how.some(h => /Premium: your share/.test(h[0]))).length")

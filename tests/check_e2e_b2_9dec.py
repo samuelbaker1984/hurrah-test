@@ -27,8 +27,8 @@ with sync_playwright() as p:
     v = page.inner_text('#view')
     m = re.search(r'About £(\d+) each, all in', v)
     ok(m is not None, f"Invite: the cost all in, first ({v[:200]!r})")
-    ok('Everyone books their own flights, so that part is an estimate to show the rough total.' in v, "Flights: everyone books their own; an estimate for the rough total")
-    ok(re.search(r'What you pay Sam, and when: a deposit of about £\d+ once the guest list is locked \(not for flights\), then the rest, about £\d+, six weeks before the trip\.', v) is not None, "What you pay Sam, and when (deposit not for flights)")
+    ok(re.search(r'£\d+ for the weekend, paid to Sam, plus about £\d+ for flights, which you book yourself\.', v) is not None, "Flights: everyone books their own, and the flight cost is an estimate (9 Dec, 22:19: one line, quicker to read)")
+    ok(re.search(r'You pay Sam: about £\d+ as a deposit once the guest list is locked, then about £\d+ six weeks before the trip\.', v) is not None, "What you pay Sam, and when (the weekend only, not flights)")
     ok('\nTravel\n' not in v and '\nCost\n' not in v, "No separate Travel or Cost rows")
     pos = page.evaluate("""(() => { const c = [...document.querySelectorAll('#view .card')].find(e => /your cost/i.test(e.innerText)); const s = document.querySelector('#gname').closest('div[style*="sticky"]');
       return [c.getBoundingClientRect().bottom, s.getBoundingClientRect().top]; })()""")

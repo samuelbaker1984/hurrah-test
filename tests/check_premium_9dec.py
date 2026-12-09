@@ -30,7 +30,7 @@ with sync_playwright() as p:
     v = page.inner_text('#view')
     ok('Guest list locked' in v and 'Want everyone to pay you in the app?' in v, "Heading leads with paying in the app")
     ok(v.find('Friends pay you from their banking app') < v.find('Reminders to late payers') < v.find('Shared photo album'), "Premium-only rows, paying from the banking app first")
-    ok('Both include the costed plan, dates, guest list, bills, kitty, settle-up and supplier contacts' in v, "What both include: one line")
+    ok('Both include your costed plan, dates, guest list, split bills, a shared pot for drinks, and settling up.' in v, "What both include: one line, in plain words (no 'kitty')")
     crosses = page.locator('#view [aria-label="Not included"]').count()
     ticks = page.locator('#view [aria-label="Included"]').count()
     ok(crosses == 4 and ticks == 5, f"Red crosses where Free doesn't include it (4), green ticks where included (5): {crosses}, {ticks}")
@@ -47,7 +47,9 @@ with sync_playwright() as p:
     ok(f'You pay £14.99 now. Everyone pays you back £{each} with their deposit.' in v and 'Change' in v, f"Split on: you pay £14.99 now, and everyone pays £{each} back with their deposit (or Change)")
     ok(fits(page), "Fits on one screen, split on")
     page.screenshot(path='/tmp/premium_9dec.png')
-    tap(page, '#view [data-act="premYes"]', wait=400)
+    tap(page, '#view [data-sheet="gpay"]', wait=300)  # Samuel, 9 Dec: Add Premium asks for payment straight away
+    ok('Google Play' in page.inner_text('.sheet') and 'nothing is charged' in page.inner_text('.sheet'), "Add Premium opens the store's payment step")
+    tap(page, '.sheet [data-act="premYes"]', wait=400)
     ok(page.evaluate("__t.st.pass") is True and 'Friends can now pay you from their banking app' in page.inner_text('.toast'), "Add Premium: on, with a plain message")
     ok(page.evaluate("__t.st.split") is True, "The split is kept after adding Premium")
     # account menu: Premium row once locked
