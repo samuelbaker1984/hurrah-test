@@ -147,7 +147,7 @@ with sync_playwright() as p:
     row = page.locator(f'#view [data-sheet="pedit"][data-arg="{canal[0]["k"]}"]') if canal else None
     ok(row is not None and row.count() and "£20" in row.inner_text(), "the plan row shows the same £20")
     free_rows = [page.locator('#view [data-sheet="pedit"]').nth(i).inner_text() for i in range(page.locator('#view [data-sheet="pedit"]').count())]
-    free_rows = [r.replace("\n", " ") for r in free_rows if re.search(r"\bFree\b", r) and "Free day" not in r and "Beach" not in r]
+    free_rows = [r.replace("\n", " ") for r in free_rows if re.search(r"\bFree\b", r) and "Free day" not in r and "Free morning" not in r and "Beach" not in r]
     ok(not free_rows, f"no plan row says Free unless it is ({free_rows[:2]})")
 
     res = add_search(page, "hat shopping")

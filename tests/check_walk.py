@@ -51,7 +51,7 @@ with sync_playwright() as p:
     ok('Over budget? Tap any item' not in tile, "Plan: no heavy warning when only just over budget")
     ok('within 0 km' not in v, "No 'within 0 km'")
     ok('Step 4 of' not in v, "No setup step counter on the plan")
-    flex = re.findall(r'(?:Budget|Sweet spot|Treat|Splash out)\n£([\d,]+)', v)
+    flex = re.findall(r'(?:Cheaper|Sweet spot|Pricier|Priciest)\n£([\d,]+)', v)
     head = int(re.search(r'About £([\d,]+)', tile).group(1).replace(',', ''))
     print('   headline', head, 'levels', flex)
     ok(not flex or min(abs(int(x.replace(',', '')) - head) for x in flex) <= 2, "Budget levels use the same basis as the headline")

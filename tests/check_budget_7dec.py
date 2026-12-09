@@ -62,7 +62,7 @@ with sync_playwright() as p:
     link.scroll_into_view_if_needed(); link.click(); page.wait_for_timeout(400)
     if SHOTS:
         page.screenshot(path="/tmp/b7_over.png")
-    first_version = page.evaluate("(() => { const c = [...document.querySelectorAll('.sheet .card')].find(x => /Your plan now|cheaper|more|About the same/.test(x.innerText)); return c ? c.getBoundingClientRect().top - document.querySelector('.sheet').getBoundingClientRect().top : 9999; })()")
+    first_version = page.evaluate("(() => { const c = [...document.querySelectorAll('.sheet .card')].find(x => /Your plan now|Cheaper ·|Pricier ·|cheaper|more|About the same/.test(x.innerText)); return c ? c.getBoundingClientRect().top - document.querySelector('.sheet').getBoundingClientRect().top : 9999; })()")
     ok(first_version < 420, f"the first version shows without scrolling ({first_version:.0f}px from the top of the sheet)")
     ok(not errs, f"no page errors {errs[:3]}")
     browser.close()
