@@ -1711,7 +1711,6 @@ const bookOn = (k, it) => { if (!it || it.kitty || it.p === 0 || ((it.nf || it.p
  const a = it.mm || it.phm ? aiMust(it.mm || it.phm) : null; const q = [(a && a.name) || String(it.n0 || it.n).split(':')[0], town].filter(Boolean).join(' ');
  return {t:'Book on Viator', sub:'Tours and activities you can book straight away', href:`https://www.viator.com/searchResults/all?text=${encodeURIComponent(q)}`}; };
 const writeTo = (k, it) => `mailto:?subject=${encodeURIComponent(`Group booking: ${doName()}`)}&body=${encodeURIComponent(askText(k, it))}`;
-const contactOf = (k, it) => { const n = supplierOf(k, it).split(' · ')[0]; const sl = n.toLowerCase().replace(/[^a-z0-9]+/g, ''); let h = 0; for (const ch of sl) h = (h * 31 + ch.charCodeAt(0)) % 9000; return {email:`bookings@${sl.slice(0, 18)}.com`, phone: isUK() ? `01273 ${String(100000 + h * 7).slice(0, 6)}` : `+34 971 ${String(1000 + h).slice(0, 3)} ${String(100 + h % 900)}`}; };
 // Reminders (Samuel, 10 Dec): the app writes them and the organiser sends them; we send nothing ourselves
 /* how to pay the organiser, from the details they typed (10 Dec): a Monzo or PayPal link with the amount, and/or bank transfer */
 const payTxt = (amt, ref) => { const d = payDetOf(youId()); if (!d) return ''; const a = d.link ? payApp(d.link) : null;
