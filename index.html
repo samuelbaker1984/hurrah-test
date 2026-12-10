@@ -1818,6 +1818,7 @@ const VIATOR = {pid:'P00336572', mcid:'42383'};
 const bookOn = (k, it) => { if (!it || it.kitty || it.p === 0 || ((it.nf || it.ph) && !it.placeholder)) return null; const town = townOf() || st.d.where || ''; const dd = tripDates();
  if (k === 'stay' || it.i === 'bed') { const ph = it.stPh && STY[it.stype]; const q = ph ? ptName(town) : [placeOf(it) || it.sup || it.n, ptName(town)].filter(Boolean).join(', '); return {t: ph ? `Find ${aOf(ph[1])} on Booking.com` : 'See it on Booking.com', via:'Booking.com', sub: ph ? `${ph[0] === 'apt' ? 'Apartments and villas' : ph[1] + 's'} in ${esc(town || 'town')}, for ${dd ? 'your dates and ' : ''}your group size` : `${dd ? 'Your dates and' : 'Your'} group size, ready to book`, href:`https://www.booking.com/searchresults.en-gb.html?ss=${encodeURIComponent(q)}${dd ? `&checkin=${dd.out}&checkout=${dd.back}` : ''}&group_adults=${Math.max(1, C().going)}&no_rooms=1${ph ? `&nflt=${STYNF[it.stype]}` : ''}`}; }
  if (!ptEligible(k, it) || ptNone(k, it)) return null; if (!fView() && bookable(k, it) && vtWhere()) vtLoad(k, it);
+ { const c = VTC[vtKey(k, it)]; const P = c && c.done ? ptOrder(c)[0] : null; if (P && P.id !== 'viator') return {t:`Book on ${P.name}`, sub:'Tours and activities you can book straight away', via:P.name, aff:true, href:c.res[P.id].list[0].url}; }
  const a = it.mm || it.phm ? aiMust(it.mm || it.phm) : null; const q = [(a && a.name) || String(it.n0 || it.n).split(':')[0], VTALIAS[nrm(town)] || town].filter(Boolean).join(' ');
  return {t:'Book on Viator', sub:'Tours and activities you can book straight away', via:'Viator', aff:true, href:`https://www.viator.com/searchResults/all?text=${encodeURIComponent(q)}&pid=${VIATOR.pid}&mcid=${VIATOR.mcid}&medium=link&campaign=hurrah-app`}; };
 const mailMsg = (k, it) => `Hello,\n\n${askText(k, it)}\n\nThanks${(st.orgName || '').trim() ? `,\n${st.orgName.trim()}` : ''}`;
@@ -1864,26 +1865,45 @@ const ptEligible = (k, it) => { if (!it || it.kitty || k === 'stay' || it.i === 
  if (/\b(tour|tasting|class|lesson|cruise|experience|workshop|crawl)\b/i.test(nm)) return true;
  if (['fork', 'moon', 'sun'].includes(it.i)) return !!(it.mm || it.phm) && !/^(dinner|lunch|brunch|breakfast|night out|drinks|tapas|beach club)\b/i.test(nm);
  return true; };
-const PARTNERS = [{id:'viator', name:'Viator'}];
+/* Booking partners for activities, searched in this order and all of them before we offer the supplier (Samuel, 10 Dec
+   22:28: "make sure the rules are built so it's ready when the other affiliates are live"). Each has a server function
+   that answers {products:[{title, url, from, rating, reviews, minutes}]}, or 503 {notSetUp:true} until its key is in
+   Supabase: a partner that isn't set up is skipped, so GetYourGuide switches itself on the day its key goes in. */
+const PARTNERS = [
+ {id:'viator', name:'Viator', fn:'viator', ok:/^https:\/\/www\.viator\.com\//, tag:u => vtTag(u)},
+ {id:'gyg', name:'GetYourGuide', fn:'getyourguide', ok:/^https:\/\/www\.getyourguide\.[a-z.]+\//, tag:u => u}];
+/* the partners that have it, the one with the most options first */
+const ptOrder = c => PARTNERS.filter(P => c && c.res && c.res[P.id] && c.res[P.id].state === 'ok' && c.res[P.id].list.length).sort((a, b) => c.res[b.id].list.length - c.res[a.id].list.length);
+const ptLive = c => PARTNERS.filter(P => c && c.res && c.res[P.id] && c.res[P.id].state === 'ok');
 /* search the plan's activities with partners as soon as there's a plan, so each one shows the right way to book from the start */
 const ptWarm = () => { if (!st.seeded || fView() || !vtWhere() || !['plan', 'itin', 'bookings', 'home', 'detail'].includes(st.screen)) return; setTimeout(() => { try { allItems().forEach(([k, it]) => { if (ptEligible(k, it) && bookable(k, it)) vtLoad(k, it); }); } catch (e) {} }, 0); };
 const vtKey = (k, it) => `${nrm(vtQ(k, it))}|${nrm(vtWhere())}`;
-/* every partner searched and none has it: book with the supplier directly */
-const ptNone = (k, it) => { const c = VTC[vtKey(k, it)]; return !!(c && !c.busy && !c.fail && c.list && !c.list.length && c.done); };
+/* every partner that's set up searched, none failed, and none has it: book with the supplier directly */
+const ptNone = (k, it) => { const c = VTC[vtKey(k, it)]; return !!(c && c.done && !c.busy && PARTNERS.every(P => (c.res[P.id] || {}).state !== 'fail') && ptLive(c).length && !ptOrder(c).length); };
+/* one partner, thoroughly: each name in turn (up to 4) until it has 3 real matches */
+const ptSearch = async (P, k, it, qs, where) => { const out = [], seen = new Set(), tried = []; let dest = null, ok = false;
+ for (const q of qs) { if (out.length >= 3) break;
+  const r = await fetchT(FN + P.fn, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({q, where, n: 20})}, 15000).catch(() => null);
+  const j = r ? await r.json().catch(() => ({})) : null;
+  if (j && j.notSetUp) return {state:'off', list:[], tried:[]};
+  if (!(j && Array.isArray(j.products))) continue; ok = true; tried.push(q); dest = dest || j.dest || null;
+  j.products.filter(x => x && x.title && P.ok.test(x.url || '') && ptFits(k, it, x.title)).forEach(x => { if (!seen.has(x.url) && out.length < 5) { seen.add(x.url); out.push({...x, url: P.tag(x.url)}); } }); }
+ return {state: ok ? 'ok' : 'fail', list: out, tried, dest}; };
 const vtLoad = (k, it) => { const key = vtKey(k, it); const c = VTC[key]; if (c && (c.busy || Date.now() - c.t < 6 * 3600000)) return c;
- VTC[key] = {busy:true, t:Date.now(), list:c ? c.list : null, dest:c ? c.dest : null, tried:[]};
+ VTC[key] = {busy:true, t:Date.now(), res: c ? c.res : {}, list:c ? c.list : null, dest:c ? c.dest : null, tried:[]};
  const qs = ptQs(k, it); const where = vtWhere();
- (async () => { const out = [], seen = new Set(), tried = []; let dest = null, anyOk = false;
-  for (const q of qs) { if (out.length >= 3) break;
-   const j = await fetchT(FN + 'viator', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({q, where, n: 20})}, 15000).then(r => r.json().catch(() => ({}))).catch(() => ({}));
-   if (!(j && Array.isArray(j.products))) continue; anyOk = true; tried.push(q); dest = dest || j.dest || null;
-   j.products.filter(p => p && p.title && /^https:\/\/www\.viator\.com\//.test(p.url || '') && ptFits(k, it, p.title)).forEach(p => { if (!seen.has(p.url) && out.length < 5) { seen.add(p.url); out.push({...p, url: vtTag(p.url)}); } }); }
-  VTC[key] = {busy:false, done:true, t:Date.now(), fail: !anyOk, list: anyOk ? out : null, dest, tried};
-  if (st.sheet && !['itItem', 'pedit'].includes(st.sheet)) return; render(); })();
+ Promise.all(PARTNERS.map(P => ptSearch(P, k, it, qs, where).catch(() => ({state:'fail', list:[], tried:[]})))).then(rs => {
+  const res = Object.fromEntries(PARTNERS.map((P, i) => [P.id, rs[i]])); const v = res.viator || {};
+  VTC[key] = {busy:false, done:true, t:Date.now(), res, fail: v.state !== 'ok', list: v.state === 'ok' ? v.list : null, dest: v.dest || null, tried:[...new Set(rs.flatMap(r => r.tried || []))]};
+  if (st.sheet && !['itItem', 'pedit'].includes(st.sheet)) return; render(); });
  return VTC[key]; };
 const vtPlace = c => (c && c.dest && c.dest.name) || VTALIAS[nrm(vtWhere())] || vtWhere();
 const durTxt = m => !m ? '' : m < 60 ? `${m} minutes` : m === 60 ? '1 hour' : `${Math.round(m / 30) / 2} hours`;
+const ptRow = (k, P, c, row) => { const l = c.res[P.id].list; const lo = Math.min(...l.map(p => p.from || Infinity));
+ return P.id === 'viator' ? row('star', 'Book on Viator', `${l.length === 1 ? '1 option' : `${l.length} options`} in ${esc(vtWhere())}${isFinite(lo) ? `, from ${r0(lo)}` : ''}`, `data-act="vtOpen" data-arg="${k}"`)
+  : row('star', `Book on ${P.name}`, `${l.length === 1 ? '1 option' : `${l.length} options`} in ${esc(vtWhere())}${isFinite(lo) ? `, from ${r0(lo)}` : ''}. ${backNote(P.name)}`, `href="${esc(l[0].url)}" target="_blank" rel="sponsored noopener" data-bkaway="${k}|${P.name}"`); };
 const bookRows = (k, it, row) => { if (fView() || !bookable(k, it) || isBkd(k, it)) return []; const bo = bookOn(k, it);
+ if (bo && ptEligible(k, it) && bo.aff) { const c0 = vtLoad(k, it); const ord = ptOrder(c0); if (c0.done && ord.length) return ord.map(P => ptRow(k, P, c0, row)); }
  if (bo && bo.via === 'Viator') { const c = vtLoad(k, it); const l = c.list || []; const lo = Math.min(...l.map(p => p.from || Infinity));
   return [l.length || c.busy ? row('star', 'Book on Viator', l.length ? `${l.length === 1 ? '1 option' : `${l.length} options`} in ${esc(vtWhere())}${isFinite(lo) ? `, from ${r0(lo)}` : ''}` : 'Looking on Viator…', `data-act="vtOpen" data-arg="${k}"`)
    : row('star', 'Book on Viator', `Search Viator for this in ${esc(vtWhere())}. ${backNote('Viator')}`, `href="${bo.href}" target="_blank" rel="sponsored noopener" data-bkaway="${k}|Viator"`)]; }
@@ -1904,7 +1924,7 @@ const ctView = (k, it, row) => { const s = bkState(k, it); const pl = placeOf(it
   !st.pass && s === 'ask' ? row('spark', 'Let the app ask them for you', 'Premium: we email them from the app, read their reply and tell you when it comes', 'data-act="ctPrem"') : ''].filter(Boolean);
  const ask = st.pass && s === 'ask' ? `<p class="s" style="margin:0">We send this from ${slug()}@in.hurrahapp.com, in their language, and read their reply for you. You’ll get a notification and an email when they reply.</p>${askCard([k, it])}<button class="btn" data-act="askOne" data-arg="${k}" ${st.askOpen || st.askRead ? 'disabled' : ''}>${I('mail', 20)}Send it</button>` : '';
  const none = ptNone(k, it) ? (VTC[vtKey(k, it)].tried || []) : [];
- return `<h2>Contact ${esc(nm)}</h2><p class="sub" style="margin-top:-6px">${esc(it.n)}. ${st.pass ? 'We ask them for you.' : 'Book it with them directly.'} Once it’s booked, add the details so the plan shows it as booked.</p>${none.length ? `<p class="s" style="margin:-4px 0 0">We looked on ${PARTNERS.map(x => x.name).join(' and ')} for ${esc(none.length > 1 ? none.slice(0, -1).join(', ') + ' and ' + none[none.length - 1] : none[0])} in ${esc(vtWhere())}, and none of our booking partners has it.</p>` : ''}${ask}${rows.length ? `<div class="card" style="background:var(--bg);padding:2px 16px">${rows.join('')}</div>` : ''}<button class="link center" style="justify-content:center;width:100%" data-act="bkBack">Back</button>`; };
+ return `<h2>Contact ${esc(nm)}</h2><p class="sub" style="margin-top:-6px">${esc(it.n)}. ${st.pass ? 'We ask them for you.' : 'Book it with them directly.'} Once it’s booked, add the details so the plan shows it as booked.</p>${none.length ? `<p class="s" style="margin:-4px 0 0">We looked on ${ptLive(VTC[vtKey(k, it)]).map(x => x.name).join(' and ')} for ${esc(none.length > 1 ? none.slice(0, -1).join(', ') + ' and ' + none[none.length - 1] : none[0])} in ${esc(vtWhere())}, and none of our booking partners has it.</p>` : ''}${ask}${rows.length ? `<div class="card" style="background:var(--bg);padding:2px 16px">${rows.join('')}</div>` : ''}<button class="link center" style="justify-content:center;width:100%" data-act="bkBack">Back</button>`; };
 /* the booked part at the top of the plan item */
 const bkDone = (k, it) => { if (isP() || !bookable(k, it) || !isBkd(k, it)) return ''; const b0 = bkInf(k, it);
  return `<div class="card" style="background:#E7F6EE;padding:12px 16px"><p class="t row" style="font-size:15px;color:#08603F;gap:6px">${I('check', 16)}${b0 ? `Booked${viaOf(b0) ? ` on ${esc(viaOf(b0))}` : ''}` : `Booked with ${esc(supName(k, it))}`}</p>${b0 ? `<p class="s" style="margin:2px 0 0">${esc([b0.what || '', bkSum(k, it, b0)].filter(Boolean).join(' · '))}</p>` : ''}</div>`; };
