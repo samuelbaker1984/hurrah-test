@@ -2506,7 +2506,9 @@ const aiMustWait = () => new Promise(res => { const t0 = Date.now(); const tick 
 // cannabis (Samuel, 8 Dec): never planned anywhere, even where it's tolerated (Apple's guideline 1.4.3 on illegal drugs)
 const WEEDRE = /\b(stoned|weed|cannabis|marijuana|coffeeshops?|spliffs?|space ?cakes?|edibles)\b/i;
 const aiIn = () => { const d = st.d || {}; return {type:d.type, name:d.name, people:d.n, where:d.where, country:d.country, month:d.month, day:d.day, nights:d.nights, budget:d.hi ? {lo:d.lo, hi:d.hi, total:!!d.total, flights_included:d.incl} : null, flying_from:d.from || null, must:d.must || []}; };
-const aiSig = () => JSON.stringify([st.notes || '', !!st.chatD, st.undecided ? 1 : 0]);
+let CHATTXT = ''; /* the cleaned chat, in memory only: never saved, gone when the app closes */
+const chatForAI = () => { const t = CHATTXT.trim(); if (!t) return ''; const room = 5200 - Math.min((st.notes || '').trim().length, 1200); return t.length <= room ? t : t.slice(0, 1200) + '\n…\n' + t.slice(-(room - 1210)); };
+const aiSig = () => JSON.stringify([st.notes || '', st.chat ? `${st.chat.count}|${st.chat.group}|${st.chat.h || ''}` : !!st.chatD, st.undecided ? 1 : 0]);
 const aiApply = u => { const d = st.d; if (!d || !u) return; const W = u.where || {}; d.aiWhere = null;
  if (W.fits === false && (W.suggestions || []).length) { d.aiWhere = {note: W.note || '', level: W.level, sug: W.suggestions.slice(0, 4)};
   if (['country','region','several','none'].includes(W.level) && !d.whereOk) { const s0 = W.suggestions[0]; d.where = s0.place; if (s0.country) d.country = s0.country; d.cityGuess = false; d.typo = null; d.aliasFrom = null; d.whereOpts = null; d.whereFound = null; st.wlFor = null; d.whereNew = true; st.undecided = false; } }
@@ -2518,7 +2520,7 @@ const aiApply = u => { const d = st.d; if (!d || !u) return; const W = u.where |
  am.forEach((x, j) => { if (used.has(j) || !x.name) return; if (!ms.includes(x.name)) ms.push(x.name); map[x.name] = x; });
  d.must = ms; d.mustAI = map; d.aiIdeas = (u.ideas || []).slice(0, 4); };
 const aiRead = async () => { const sig = aiSig(); if (st.ai && st.ai.sig === sig && st.ai.u) { aiApply(st.ai.u); return; } if (aiBusy || (st.ai && st.ai.sig === sig && st.ai.off)) return; if (!(st.notes || '').trim() && !st.chatD) return;
- aiBusy = true; st.ai = {sig, busy:true}; let u = null, off = 'error'; const brief = (st.notes || '').trim() || ('Details from the group chat: ' + JSON.stringify(aiIn()));
+ aiBusy = true; st.ai = {sig, busy:true}; let u = null, off = 'error'; const notes = (st.notes || '').trim().slice(0, 1200), chat = chatForAI(); const brief = chat ? `${notes ? 'The organiser’s notes: ' + notes + '\n\n' : ''}The group chat, oldest message first:\n${chat}` : notes || ('Details from the group chat: ' + JSON.stringify(aiIn()));
  try { const r = await fetchT(FN + 'understand', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({brief, read: aiIn(), today: new Date().toISOString().slice(0, 10)})}, 45000); const j = await r.json().catch(() => ({})); if (r.ok && j.understanding) u = j.understanding; else off = j.setup ? 'setup' : j.capped ? 'capped' : 'error'; } catch (e) {}
  aiBusy = false; if (aiSig() !== sig) return; st.ai = u ? {sig, u} : {sig, off}; if (u) aiApply(u); render(); };
 const aiParts = a => { const ps = (a && a.parts) || []; if (!ps.length) return ''; const req = ps.filter(x => !x.optional), opt = ps.filter(x => x.optional); const est = Math.round(req.reduce((t, x) => t + (+x.gbp || 0), 0)); const daily = a.every_day || req.some(x => x.per === 'person_per_day');
@@ -2693,10 +2695,10 @@ const ACT = {
  os: a => { st.os = a; render(); },
  pasteOpen: () => { st.pasteOpen = true; render(); setTimeout(() => { const t = document.getElementById('chatText'); if (t) t.focus(); }, 60); },
  chatLoad: raw => { const r = readChat(raw); const plain = !r; const txt = plain ? String(raw || '').trim() : r.text; if (!txt) { toast('That chat looks empty. Export it again, or paste the messages.'); return; }
-  st.chatD = parse(txt); st.chat = {group: plain ? '' : r.group, count: plain ? txt.split(/\n+/).filter(x => x.trim()).length : r.count}; st.ov = {}; st.pasted = true; st.pasteOpen = false; st.sheet = null; render(); toast(`Read ${st.chat.count} messages. The chat itself is deleted.`); },
+  CHATTXT = txt; st.chatD = parse(txt); st.chat = {h: [...txt].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7), group: plain ? '' : r.group, count: plain ? txt.split(/\n+/).filter(x => x.trim()).length : r.count}; st.ov = {}; st.pasted = true; st.pasteOpen = false; st.sheet = null; render(); toast(`Read ${st.chat.count} messages. The chat itself is deleted.`); },
  chatRead: () => { const v = ((document.getElementById('chatText') || {}).value || '').trim(); if (!v) { toast('Paste the messages first.'); return; } ACT.chatLoad(v); },
  chatExample: () => { st.exChat = ((st.exChat ?? -1) + 1) % EXCHATS.length; ACT.chatLoad(EXCHATS[st.exChat]); },
- chatDrop: () => { st.chat = null; st.chatD = null; st.ov = {}; render(); },
+ chatDrop: () => { CHATTXT = ''; st.chat = null; st.chatD = null; st.ov = {}; render(); },
  wherePick: a => { const d = st.d; const gp = findPlaces(a.toLowerCase(), a); d.where = a; d.whereOpts = null; d.whereOk = true; if (gp[0]) d.uk = gp[0].uk; d.whereNew = a !== 'Majorca'; render(); },
  paste: () => { st.pasted = true; st.notes = SAMPLE; st.sheet = null; render(); toast('Chat read. We’ll delete it once your plan is built.'); },
  useExample: () => { st.notes = SAMPLE; render(); },
