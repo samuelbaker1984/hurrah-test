@@ -103,7 +103,7 @@ with sync_playwright() as p:
         ev(page, "__t.tabTo('home')"); home = T(page)
         ev(page, "__t.go('money')"); money = T(page)
         ev(page, "__t.go('lock')"); lock = T(page)
-        g = re.search(r'(\d+) going', home); e = re.search(r'About £([\d,]+) each', money)
+        g = re.search(r'(\d+) going', home); e = re.search(r'each friend pays you[\s|]*£([\d,]+)', money, re.I)
         lk = re.search(r'(\d+) going · (\d+) paying · about £([\d,]+) each', lock)
         org[tk] = (g and g.group(1), e and e.group(1))
         ok(lk is not None and lk.group(1) == org[tk][0] and lk.group(3) == org[tk][1],

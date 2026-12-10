@@ -214,14 +214,14 @@ with sync_playwright() as p:
     if who:
         tap(page, '.sheet [data-act="remindPay"]', wait=300)
         rem = sheet(page)
-        lm = re.search(r'Or pay me with Monzo: (https://monzo\.me/\S+)', rem)
-        lu = urlparse(lm.group(1)) if lm else None
+        lm = re.search(r'Pay me with Monzo at (https://monzo\.me/[^\s,]+)', rem)  # 10 Dec: the organiser's own ways to pay, in the message
+        lu = urlparse(lm.group(1).rstrip('.')) if lm else None
         ok(lu is not None and lu.path == f"/samtest/{who.group(2).replace(',', '')}" and fits(parse_qs(lu.query).get('d', [''])[0]), f"Reminder: the link with their amount and reference ({lm.group(1) if lm else None})")
         tap(page, '.sheet [data-close]', wait=300)
     page.evaluate("__t.st.remD = {}; __t.st.sheet = null; __t.render()"); page.wait_for_timeout(150)
     tap(page, '#view [data-act="remindAll"]', wait=300)
     rem = sheet(page)
-    ok('Or pay me with Monzo: https://monzo.me/samtest' in rem and 'monzo.me/samtest/' not in rem, "Group reminder: the link without an amount")
+    ok('Pay me with Monzo at https://monzo.me/samtest' in rem and 'monzo.me/samtest/' not in rem, "Group reminder: the link without an amount")
     page.evaluate("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(150)
     # Premium: what Sam's details do, and Sam pays someone by bank
     page.evaluate("__t.st.pass = true; __t.render()"); page.wait_for_timeout(200)

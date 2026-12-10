@@ -1,6 +1,6 @@
 """Samuel's test of Ryan's stag (9 Dec, 22:19-22:44): the guest of honour toggle works and prices follow; what happens
 next instead of how the money works; your own deposit starts unpaid and you mark it yourself; the money page in order
-(budget, the cost now, the deposit, the balance) with reminder toggles; one cost figure across screens; the kitty's
+(what each pays, the deposit, the balance, who's paid; simplified 10 Dec); one cost figure across screens; the kitty's
 who's in; the Kitty tab once it's set up; supplier messages you can edit and check; see the plan as someone else."""
 import re
 
@@ -42,17 +42,24 @@ with sync_playwright() as p:
 
     page.evaluate("__t.go('money')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
-    idx = [v.find(x) for x in ['1 · YOUR BUDGET', '2 · THE COST NOW', '3 · THE DEPOSIT', '4 · THE BALANCE']]
-    if -1 in idx:
-        idx = [v.lower().find(x) for x in ['1 · your budget', '2 · the cost now', '3 · the deposit', '4 · the balance']]
-    ok(-1 not in idx and idx == sorted(idx), f"Money page in order: budget, the cost now, the deposit, the balance ({idx})")
-    ok(v.count('Remind anyone who hasn’t paid') == 2, "A reminder toggle for the deposit and for the balance")
-    mm = re.search(r'About £([\d,]+) each', v)
-    ok(mm and lock_price and mm.group(1) == lock_price, f"The cost now matches the lock screen ({mm and mm.group(1)} vs {lock_price})")
-    ok('How it’s worked out' in v, "How it's worked out, one tap away")
-    if not page.evaluate("__t.st.pass"):
-        tap(page, '#view [data-act="autoRem"][data-arg="dep"]', wait=300)
-        ok(page.evaluate("__t.st.screen") == 'premium', "On Free, the reminder toggle opens Premium")
+    # the money page made simple (Samuel, 10 Dec): what each pays, the deposit, the balance, who's paid, how it's worked out
+    vl = v.lower()
+    idx = [vl.find(x) for x in ['each friend pays you', ': the deposit', ': the balance', 'who’s paid', 'how it’s worked out']]
+    ok(-1 not in idx and idx == sorted(idx), f"Money page in order: what each pays, the deposit, the balance, who's paid ({idx})")
+    ok('Remind anyone who hasn’t paid' not in v and 'Premium' not in v, "No Premium reminder switches on the money page")
+    mm = re.search(r'each friend pays you\s+£([\d,]+)', vl)
+    fl = page.evaluate("__t.flPart()")
+    lp = int(lock_price.replace(',', '')) if lock_price else None
+    ok(mm and lp is not None and abs(int(mm.group(1).replace(',', '')) + fl - lp) <= 1, f"What each pays (plus their flights) matches the lock screen ({mm and mm.group(1)} + {fl} vs {lock_price})")
+    tap(page, '#view [data-sheet="moneyHow"]', wait=300)
+    sh = page.inner_text('.sheet')
+    ok('What each person pays' in sh and 'The deposit' in sh and 'The balance' in sh, "How it's worked out: one place, three answers")
+    page.evaluate("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(200)
+    if page.locator('#view [data-act="nudge"]').count():
+        tap(page, '#view [data-act="nudge"]', wait=300)
+        sh = page.inner_text('.sheet')
+        ok('Share to WhatsApp' in sh and 'deposit' in sh.lower() and 'Premium' not in sh, "Send a reminder: written for you, sent by you on WhatsApp")
+        page.evaluate("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(200)
 
     # the kitty: who's in, the guest of honour toggle, and the tab once it's set up
     page.evaluate("__t.st.screen = 'home'; __t.st.stack = []; __t.render(); __t.sheet('kittyset')"); page.wait_for_timeout(300)

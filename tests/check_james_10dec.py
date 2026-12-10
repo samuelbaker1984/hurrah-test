@@ -1,0 +1,78 @@
+"""Samuel, 10 Dec 09:02–09:07: the guest of honour answers the dates like everyone else, from his own link; until he answers
+he isn't counted as going; the organiser chooses what he sees; a pop-up before the plan explains it. Real guest list mode
+(st.members set by hand, st.honMember for his answers); the prototype's sample mode keeps its sample answers."""
+from common import new_page, sync_playwright
+
+fails = []
+
+
+def ok(cond, msg):
+    print(("PASS " if cond else "FAIL ") + msg)
+    if not cond:
+        fails.append(msg)
+
+
+with sync_playwright() as p:
+    b, page, errs = new_page(p)
+    page.evaluate("__t.ACT.timeTo(2)"); page.wait_for_timeout(400)
+    page.evaluate("__t.st.members = []; __t.st.honMember = null; __t.st.orgName = 'Brian'; __t.render()"); page.wait_for_timeout(200)
+    hon = page.evaluate("__t.st.d.name")
+    ok('TS' in page.evaluate("__t.asked()") and page.evaluate("__t.INV()") == page.evaluate("__t.N()") - 1, f"{hon} is asked, and counted among the invited")
+    w = page.evaluate("__t.pollList()")
+    going = page.evaluate(f"(() => {{ const st = __t.st; return __t.ansOf('{w[0]}', 'TS'); }})()")
+    ok(going == 'none', f"{hon} hasn't answered yet ({going})")
+    page.evaluate("__t.go('results')"); page.wait_for_timeout(300)
+    v = page.inner_text('#view')
+    ok(f"{hon} hasn’t answered yet" in v, f"Each weekend says {hon} hasn't answered yet")
+    ok(f"including {hon} (not counting you)" in v, "The count includes him, not you")
+
+    # he answers: yes to the first weekend, no to the second
+    page.evaluate(f"__t.st.honMember = {{id:'h1', name:'{hon}', rsvp:'yes', answers:{{weeks:{{'{w[0]}':'yes', '{w[1]}':'no'}}}}}}; __t.render()"); page.wait_for_timeout(200)
+    ok(page.evaluate("__t.answeredN()") == 1, "His answer counts as answered")
+    page.evaluate("__t.go('results')"); page.wait_for_timeout(300)
+    v = page.inner_text('#view')
+    ok(f"{hon} can’t make this one" in v, "A weekend he can't make says so")
+    first = page.evaluate(f"__t.whoGoing(2, ['SB', 'TS'])")
+    ok(first == f"you and {hon}", f"Who can make it names him once he says yes ({first})")
+    ok(page.evaluate(f"__t.whoGoing(1, ['SB'])") == "you", "...and leaves him out when he hasn't")
+
+    # his own link and what he sees
+    page.evaluate("__t.go('invite')"); page.wait_for_timeout(300)
+    v = page.inner_text('#view')
+    ok(f"{hon}’s own link".lower() in v.lower() and "not to the group" in v, "The invite screen has his own link, sent to him on his own")
+    page.evaluate("(() => { window.__shared = []; navigator.share = async d => { window.__shared.push(d.text); }; return true; })()")
+    page.click('#view [data-act="shareHon"]'); page.wait_for_timeout(300)
+    ok(page.evaluate("window.__shared.length") == 0, "No saved link yet: nothing shared (the app says to check the connection)")
+    page.evaluate("__t.st.honCode = 'hon123hon456'; __t.render()"); page.wait_for_timeout(200)
+    page.click('#view [data-act="shareHon"]'); page.wait_for_timeout(300)
+    sh = page.evaluate("window.__shared")
+    ok(len(sh) == 1 and sh[0].startswith(hon) and "Brian is organising your" in sh[0] and sh[0].rstrip().endswith('https://hurrahapp.com/join/?code=hon123hon456'), f"His message: from Brian, with his own link ({sh[:1]})")
+    page.click('#view [data-act="honSees"][data-arg="dates"]'); page.wait_for_timeout(200)
+    ok(page.evaluate("__t.st.honSees") == 'dates', "Just the dates: chosen")
+    inv = page.evaluate("__t.invitePublic('hon')")
+    ok(inv['planHidden'] is True and inv['plan'] == [] and inv['stay'] is None and inv['as'] == 'honoree', "His version: the plan stays a surprise")
+    ok(inv['free'] is (not page.evaluate("__t.st.honPays")), "He doesn't see a cost when the group covers him")
+    page.click('#view [data-act="honSees"][data-arg="plan"]'); page.wait_for_timeout(200)
+    k = page.evaluate("__t.allItems().find(([k, it]) => k !== 'stay' && it.i !== 'bed')[0]")
+    n0 = page.evaluate(f"__t.item('{k}').n")
+    page.evaluate(f"(() => {{ const it = __t.item('{k}'); __t.st.surp = Object.assign({{}}, __t.st.surp, {{['{k}']: {{n: it.n0 || it.n, note:''}}}}); __t.render(); }})()")
+    hv = page.evaluate("JSON.stringify(__t.invitePublic('hon').plan)")
+    fv = page.evaluate("JSON.stringify(__t.invitePublic().plan)")
+    ok('A surprise' in hv and n0 not in hv, f"His version hides the surprise ({n0})")
+    ok('A surprise' not in fv and n0.replace(', then fly home', '') in fv, "Friends see what it really is")
+
+    # the pop-up before the plan is first shown
+    page.evaluate("window.__noHonTip = false; __t.st.honTipSeen = false; __t.st.sheet = null; __t.go('plan'); __t.honTipMaybe()"); page.wait_for_timeout(300)
+    ok(page.evaluate("__t.st.sheet") == 'honTip', "The pop-up shows when the plan is first shown")
+    sh = page.inner_text('.sheet')
+    ok(f"Planning surprises for {hon}?" in sh and "Keep the whole plan a surprise" in sh and f"Show {hon} the plan" in sh, "It explains his link and offers both choices")
+    page.click('.sheet [data-act="honSees"][data-arg="dates"]'); page.wait_for_timeout(300)
+    ok(page.evaluate("__t.st.honSees") == 'dates' and page.evaluate("__t.st.sheet") is None and page.evaluate("__t.st.honTipSeen") is True, "Choosing closes it and is remembered")
+    page.evaluate("__t.honTipMaybe()"); page.wait_for_timeout(200)
+    ok(page.evaluate("__t.st.sheet") is None, "It shows once")
+
+    ok(not errs, f"No page errors {errs[:3]}")
+    b.close()
+
+print("\nAll passed" if not fails else f"\n{len(fails)} failed")
+raise SystemExit(1 if fails else 0)

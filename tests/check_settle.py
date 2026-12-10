@@ -59,10 +59,11 @@ with sync_playwright() as p:
     page.locator('#view [data-sheet="payPerson"]', has_text=nm_owed).first.click(); page.wait_for_timeout(300)
     ok('Reminded today' in sheet(page), "Reminded once today")
     tap(page, '.sheet [data-close]', wait=300)
-    # Remind all on Premium
-    page.evaluate("__t.st.pass = true; __t.st.remD = {}; __t.render()"); page.wait_for_timeout(200)
+    # Remind all: the app writes one message for the group chat, the organiser sends it (10 Dec: we send nothing ourselves)
+    page.evaluate("__t.st.remD = {}; __t.render()"); page.wait_for_timeout(200)
     tap(page, '#view [data-act="remindAll"]', wait=300)
-    ok(re.search(r'Reminders sent to \d+ (people|person)', toast(page)) is not None and page.locator('#view [data-act="remindAll"]').count() == 0, "Premium: Remind all sends them, once a day")
+    ok('Hi all, a quick reminder' in sheet(page) and 'Share to WhatsApp' in sheet(page) and 'Premium' not in sheet(page), "Remind all: one message for the group chat, shared by you")
+    page.evaluate("__t.st.sheet = null; __t.st.pass = true; __t.render()"); page.wait_for_timeout(200)   # Premium's own view, below
     # someone says they've paid you: Confirm on the row
     page.evaluate("__t.st.settle = {...__t.st.settle, p3: 'said', p4: 'said'}; __t.render()"); page.wait_for_timeout(200)
     v = page.inner_text('#view')

@@ -57,10 +57,33 @@ def block(route):
     route.abort()
 
 
+# A fixed answer from our flights server function, in its real shape (tests only: the app never shows made-up fares).
+FAKE_FLIGHTS = [
+    {"p": 96, "a": "Ryanair", "st": 0, "o1": "18:40", "o2": "21:55", "oA": "STN", "oB": "PMI", "b1": "07:05", "b2": "08:20", "bA": "PMI", "bB": "STN"},
+    {"p": 104, "a": "Vueling", "st": 1, "o1": "09:30", "o2": "14:40", "oA": "LGW", "oB": "PMI", "b1": "10:45", "b2": "15:55", "bA": "PMI", "bB": "LGW"},
+    {"p": 118, "a": "easyJet", "st": 0, "o1": "06:10", "o2": "09:25", "oA": "LGW", "oB": "PMI", "b1": "19:40", "b2": "20:55", "bA": "PMI", "bB": "LGW"},
+    {"p": 125, "a": "TUI", "st": 0, "o1": "16:10", "o2": "19:25", "oA": "LGW", "oB": "PMI", "b1": "12:30", "b2": "13:45", "bA": "PMI", "bB": "LGW"},
+    {"p": 131, "a": "easyJet", "st": 0, "o1": "08:45", "o2": "12:00", "oA": "LTN", "oB": "PMI", "b1": "21:30", "b2": "22:45", "bA": "PMI", "bB": "LTN"},
+    {"p": 142, "a": "Jet2", "st": 0, "o1": "13:20", "o2": "16:35", "oA": "STN", "oB": "PMI", "b1": "15:10", "b2": "16:25", "bA": "PMI", "bB": "STN"},
+    {"p": 164, "a": "British Airways", "st": 0, "o1": "07:15", "o2": "10:30", "oA": "LHR", "oB": "PMI", "b1": "18:05", "b2": "19:20", "bA": "PMI", "bB": "LHR"},
+]
+
+
+def fake_flights(route):
+    try:
+        body = json.loads(route.request.post_data or "{}")
+    except Exception:
+        body = {}
+    import datetime
+    out = {"ok": True, "at": datetime.datetime.utcnow().isoformat() + "Z", "from": body.get("from"), "to": body.get("to"),
+           "out": body.get("out"), "back": body.get("back"), "list": [dict(f, oB=body.get("to") or f["oB"], bA=body.get("to") or f["bA"]) for f in FAKE_FLIGHTS], "conv": None}
+    route.fulfill(status=200, content_type="application/json", body=json.dumps(out), headers={"Access-Control-Allow-Origin": "*"})
+
+
 import os
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "index.html")
 HOOK = ("window.__t = { get st() { return st; }, set st(v) { st = v; }, ACT, fb, render, go, back, tabTo, "
-        "homeScreen, sCur, scrName, R, SH, parse, effD, mustDef, mustClear, mustOpt, readChat, me, kBal, kAsk, kittyIn, PN, sheet, DAYS, dayItems, allItems, share, spareNow, addSearch, moreIdeas, townLL, mustOpt, aiMust, depOf, depLines, feeWhen, balOf, PAYS, saving, kIn, kPaid, total, item, settleOpen, ND, totalFirm, kitPick, C, bkState, timeOk, itTime, realG, invitePublic, memAt, INV, answeredN, pollList, N, flPart, dayItems };\n")
+        "homeScreen, sCur, scrName, R, SH, parse, effD, mustDef, mustClear, mustOpt, readChat, me, kBal, kAsk, kittyIn, PN, sheet, DAYS, dayItems, allItems, share, spareNow, addSearch, moreIdeas, townLL, mustOpt, aiMust, depOf, depLines, feeWhen, balOf, PAYS, saving, kIn, kPaid, total, item, settleOpen, ND, totalFirm, kitPick, C, bkState, timeOk, itTime, realG, invitePublic, memAt, INV, answeredN, pollList, N, flPart, dayItems, asked, hasAns, ansOf, PN, FLX, FLC, flKey, flTo, flFrom, flDates, flEst, skyUrl, flRes, linkAttr, aiMustCheck, effD, honUrl, honMsg, memOf, whoGoing, remindMsg, bookOn, ucf, honTipMaybe, payTxt, payDetOf, youId };\nwindow.__noHonTip = true;\n")
 
 
 def serve_index(route):
@@ -83,6 +106,8 @@ def new_page(p, w=390, h=844, storage_clear=True):
     ctx.route(re.compile(r".*(overpass|docs\.google\.com|google\.com/forms|open-meteo).*"), block)
     # our server functions (Google place search, AI reader): "not set up" unless a test fakes them, so the fallbacks are tested
     ctx.route(re.compile(r".*supabase\.co/functions/v1/.*"), lambda route: route.fulfill(status=503, content_type="application/json", body='{"error":"not set up","setup":true}', headers={"Access-Control-Allow-Origin": "*"}))
+    # Live flight prices (functions/v1/flights): a fixed test answer, registered last so it wins over the 503 above.
+    ctx.route(re.compile(r".*supabase\.co/functions/v1/flights.*"), fake_flights)
     page = ctx.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))

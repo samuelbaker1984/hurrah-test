@@ -123,10 +123,11 @@ with sync_playwright() as p:
         if page.locator('[data-act="itChange"]').count():
             tap(page, '[data-act="itChange"]', wait=400)
             ok(page.evaluate("__t.st.screen") == 'plan' and page.evaluate("__t.st.sheet") is None, "'Change it in your plan' opens the plan")
-    # remind sheet mentions the split too
+    # the reminder sheet: the app writes it, the organiser sends it (10 Dec)
     page.evaluate("__t.st.pass = false; __t.sheet('remindFree', 'balance')")
     page.wait_for_timeout(200)
-    ok("each split across" in page.inner_text('body') or "easy to share" in page.inner_text('body'), "Reminder sheet: Premium's price is shown with the split")
+    sh = page.inner_text('.sheet')
+    ok("Share to WhatsApp" in sh and "Copy message" in sh and "Premium" not in sh, "Reminder sheet: written for you, sent by you, no Premium upsell (10 Dec)")
     t = page.inner_text('body')
     ok(not re.search(r'\bundefined\b|\bNaN\b|\[object', t), "No broken text")
     ok(not errs, f"no page errors {errs[:3]}")

@@ -24,6 +24,8 @@ with sync_playwright() as p:
     # the friend's invite
     b, page, errs = new_page(p)
     page.goto(common.BASE + '?invite'); page.wait_for_timeout(600)
+    # 10 Dec: flights are live prices now, so the sample has none until the organiser adds one (as if they had: £120)
+    page.evaluate("__t.st.flights = 120; __t.st.flLater = false; __t.st.noFl = false; __t.render()"); page.wait_for_timeout(200)
     v = page.inner_text('#view')
     m = re.search(r'About £(\d+) each, all in', v)
     ok(m is not None, f"Invite: the cost all in, first ({v[:200]!r})")

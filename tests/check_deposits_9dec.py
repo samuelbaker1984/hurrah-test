@@ -103,7 +103,7 @@ with sync_playwright() as p:
     bal_k = page.evaluate("__t.balOf()"); kin1 = page.evaluate("__t.kIn()")
     ok(abs(bal_k - (bal_off + sv)) < 0.02, f"Into the kitty: balances stay as planned (£{bal_off} -> £{bal_k})")
     ok(kin1 > kin0 + 0.5, f"...and the kitty has more in it ({kin0:.2f} -> {kin1:.2f})")
-    ok('with £' in page.inner_text('#view') and 'of it for the kitty' in page.inner_text('#view'), "The share card says how much is for the kitty")
+    ok('each of it goes into the kitty' in page.inner_text('#view'), "The money page says how much of the balance is for the kitty")
     page.evaluate("__t.st.screen = 'todo'; __t.render()"); page.wait_for_timeout(200)
     ok('Costs came in under the plan' not in page.inner_text('#view'), "Choosing clears the to-do")
     page.evaluate("__t.go('money')"); page.wait_for_timeout(300)
