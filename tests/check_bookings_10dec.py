@@ -49,8 +49,11 @@ with sync_playwright() as p:
         page.evaluate("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(200)
         if food:
             page.locator(f'#view [data-sheet="itItem"][data-arg="{food}"]').first.click(); page.wait_for_timeout(300)
+            t = page.inner_text('.sheet')
+            ok('Contact ' in t and 'Mark as booked' in t and 'Book on' not in t and 'See it on Booking.com' not in t, "Food with no partner: one Contact row, and Mark as booked; no partner link")
+            page.locator('.sheet [data-act="ctOpen"]').first.click(); page.wait_for_timeout(300)
             t = page.inner_text('.sheet'); h = page.inner_html('.sheet')
-            ok('Write to them' in t and 'mailto:' in h and 'Copy the message' in t and 'Mark as booked' in t, "Food with no partner: Write to them, Copy the message and Mark as booked")
+            ok('Write to them' in t and 'mailto:' in h and 'Copy the message' in t, "Contact: Write to them and Copy the message")
             page.evaluate("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(200)
         maps = 0
         for i in range(rows.count()):

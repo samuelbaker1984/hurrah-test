@@ -40,9 +40,10 @@ with sync_playwright() as p:
 
     # B. The plan item: Book it, already at the plan stage
     tap(page, f'#view [data-sheet="pedit"][data-arg="{act}"]', wait=350)
+    page.wait_for_selector('.sheet a[data-bkaway]', timeout=5000)   # Viator's tours aren't available in tests, so the search link
     t = page.inner_text('.sheet')
     ok('book it' in t.lower() and 'Book on Viator' in t and 'Mark as booked' in t and AFF in t, "Plan item: Book it, with Book on Viator, the commission line and Mark as booked")
-    ok('dates aren’t agreed yet' in t, "Before the dates are agreed it says it's best to book once they are")
+    ok('best once your dates are agreed' in t.lower(), "Before the dates are agreed it says it's best to book once they are")
     a = page.locator('.sheet a[data-bkaway]')
     ok(a.count() == 1 and 'sponsored' in (a.get_attribute('rel') or '') and 'pid=P00336572' in (a.get_attribute('href') or '') and a.get_attribute('target') == '_blank',
        "The link opens Viator in a new tab, marked as sponsored")
