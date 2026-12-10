@@ -1,6 +1,7 @@
 """Bookings (Samuel, 10 Dec 09:09–09:15): links, not pretend emails. The stay links to Booking.com with the dates and
 group size, activities to Viator, food and drink to nothing made up; every row taps through to its item, which has
-Google Maps and "Write to them" (an email the organiser sends); no made-up supplier email or phone number anywhere."""
+Google Maps and "Write to them" (an email the organiser sends); no made-up supplier email or phone number anywhere.
+Updated 10 Dec 13:42: a partner's link where a partner takes the booking, email options (Write to them, Copy the message) where none does."""
 import re
 from urllib.parse import urlparse, parse_qs
 from common import new_page, sync_playwright
@@ -44,8 +45,13 @@ with sync_playwright() as p:
         rows.first.click(); page.wait_for_timeout(300)
         t = page.inner_text('.sheet')
         h = page.inner_html('.sheet')
-        ok('Write to them' in t and 'mailto:' in h and 'Mark as booked' in t, "The item: Write to them and Mark as booked")
+        ok('See it on Booking.com' in t and 'Mark as booked' in t and 'Write to them' not in t, "The stay: the Booking.com link and Mark as booked (a partner takes the booking, so no email)")
         page.evaluate("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(200)
+        if food:
+            page.locator(f'#view [data-sheet="itItem"][data-arg="{food}"]').first.click(); page.wait_for_timeout(300)
+            t = page.inner_text('.sheet'); h = page.inner_html('.sheet')
+            ok('Write to them' in t and 'mailto:' in h and 'Copy the message' in t and 'Mark as booked' in t, "Food with no partner: Write to them, Copy the message and Mark as booked")
+            page.evaluate("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(200)
         maps = 0
         for i in range(rows.count()):
             rows.nth(i).click(); page.wait_for_timeout(250)
