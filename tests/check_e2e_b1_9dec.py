@@ -66,8 +66,9 @@ with sync_playwright() as p:
     no_old_domain(page, "Invite")
     ok('hurrahapp.com/j/' in v, "Invite link on hurrahapp.com")
     page.evaluate("__t.st.shared = true; __t.st.date = null; __t.render()"); page.wait_for_timeout(250)
-    btns = page.evaluate("[...document.querySelectorAll('#view .card .btn')].map(b => b.innerText.trim())")
-    ok('Done – go to my stag do' in btns and btns.index('Done – go to my stag do') < btns.index('Share again'), f"After sharing: Done – go to my stag do, above Share again ({btns})")
+    btns = page.evaluate("[...document.querySelectorAll('#view .btn')].map(b => b.innerText.trim())")
+    # Samuel, 10 Dec: both links first (the group's, then the stag's own), then Done
+    ok('Done – go to my stag do' in btns and btns.index('Done – go to my stag do') > btns.index('Share it with the group again') and any(b.startswith('Send ') for b in btns[:btns.index('Done – go to my stag do')]), f"After sharing: both links, then Done – go to my stag do ({btns})")
     tap(page, '#view [data-go="hub"]', wait=350)
     ok(page.evaluate("__t.st.screen") == 'hub', "Done goes to Home")
 

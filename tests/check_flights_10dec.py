@@ -74,7 +74,7 @@ with sync_playwright() as p:
     answer(page, {"ok": False, "why": "setup"}); reset(page)
     page.evaluate("__t.st.flights = null; __t.st.flChosen = null; __t.go('flights')"); page.wait_for_timeout(800)
     v = page.inner_text("#view")
-    ok("Live prices aren’t available just now" in v and page.locator('#view [data-act="fsel"]').count() == 0, "No live prices: says so, lists nothing")
+    ok("Live flight prices aren’t switched on yet" in v and page.locator('#view [data-act="fsel"]').count() == 0, "No live prices (switched off): says so, lists nothing")
     ok("Live prices, checked" not in v and page.locator('#view a[href*="skyscanner.net/transport/flights/lond/pmi/"]').count() == 1, "No claim of live prices; Skyscanner still opens the search")
     ok(page.evaluate("__t.flEst()") is None, "No estimate is made up")
     page.evaluate("__t.go('plan')"); page.wait_for_timeout(300)
