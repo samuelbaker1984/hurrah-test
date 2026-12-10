@@ -42,7 +42,7 @@ with sync_playwright() as p:
     tap(page, f'#view [data-sheet="pedit"][data-arg="{act}"]', wait=350)
     page.wait_for_selector('.sheet a[data-bkaway]', timeout=5000)   # Viator's tours aren't available in tests, so the search link
     t = page.inner_text('.sheet')
-    ok('book it' in t.lower() and 'Book on Viator' in t and 'Mark as booked' in t and AFF in t, "Plan item: Book it, with Book on Viator, the commission line and Mark as booked")
+    ok('book it' in t.lower() and 'Book on Viator' in t and 'Mark as booked' in t and AFF not in t, "Plan item: Book it, with Book on Viator and Mark as booked, no commission line")
     ok('best once your dates are agreed' in t.lower(), "Before the dates are agreed it says it's best to book once they are")
     a = page.locator('.sheet a[data-bkaway]')
     ok(a.count() == 1 and 'sponsored' in (a.get_attribute('rel') or '') and 'pid=P00336572' in (a.get_attribute('href') or '') and a.get_attribute('target') == '_blank',
@@ -98,7 +98,7 @@ with sync_playwright() as p:
     ok(bk.count() == 1 and 'pid=' not in (bk.get_attribute('href') or ''), "The stay: See it on Booking.com")
     ok(page.locator('#view a[data-bkaway$="|Viator"]').count() + page.locator('#view a[data-bkaway$="|Viator"]').count() >= 0, "(Viator links listed for any other activities)")
     if page.locator('#view a[data-bkaway$="|Viator"]').count():
-        ok(AFF in v, "Viator links carry the commission line")
+        ok(AFF not in v, "no commission line next to Viator links (it's in the privacy policy)")
     mail = page.locator('#view a[href^="mailto:"]')
     ok(mail.count() >= 1 and page.locator('#view [data-act="bkCopy"]').count() >= 1, "Food with no partner: Write to them and Copy message")
     body = unquote(parse_qs(urlparse(mail.first.get_attribute('href')).query).get('body', [''])[0])

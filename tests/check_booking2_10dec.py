@@ -56,7 +56,7 @@ with sync_playwright() as p:
     low = t.lower()
     ok(all(x in low for x in ['book it', 'update your plan', 'surprise']), "Plan item: Book it, Update your plan and Surprise (See it only for a real place)")
     ok(low.index('book it') < low.index('update your plan') < low.index('surprise'), "...in that order")
-    ok('Book on Viator' in t and '2 tours in Mallorca, from £50' in t, f"Book on Viator: 2 tours in Mallorca, from £50 ({t[:400]!r})")
+    ok('Book on Viator' in t and '2 options in Majorca, from £50' in t, f"Book on Viator: 2 options in Majorca, from £50 ({t[:400]!r})")
     ok(bool(asked) and asked[-1].get('q') == 'Quad biking' and asked[-1].get('where') == 'Majorca', f"Asked our server for quad biking in Majorca ({asked[-1:] })")
     ok('Contact' not in t and 'Write to them' not in t, "A Viator activity has no supplier contact")
     ok('Mark as booked' in t and 'Find another place' in t and 'Keep it a surprise' in t, "Update your plan: Mark as booked and the plan changes; Surprise")
@@ -68,7 +68,7 @@ with sync_playwright() as p:
     h0 = links.first.get_attribute('href') or ''
     q = parse_qs(urlparse(h0).query)
     ok(q.get('pid') == ['P00336572'] and q.get('mcid') == ['42383'] and q.get('campaign') == ['hurrah-app'] and 'sponsored' in (links.first.get_attribute('rel') or ''), f"Each tour links straight to it with our code ({h0[:140]})")
-    ok(AFF in t and 'See more on Viator' in t, "The commission line, and See more on Viator")
+    ok(AFF not in t and 'close Viator and come back here' in t and 'See more on Viator' in t, "No commission line; says to close Viator and come back; See more on Viator")
     with page.context.expect_page() as pg:
         links.nth(1).click()
     pg.value.close(); page.wait_for_timeout(200)

@@ -51,7 +51,7 @@ with sync_playwright() as p:
     page.goto(page.url); page.wait_for_timeout(800)
     b = body(page)
     ok("Carry on with Dan’s stag do" in b, "385: after a reload, the start page offers to carry on with the draft")
-    tap(page, '[data-act="draftGo"]', wait=600)
+    tap(page, '[data-act="resumeGo"]', wait=600)
     ok(page.evaluate("__t.st.screen") == 'plan' and "newcastle" in body(page).lower(), "385: carrying on opens the plan as it was")
     ok(not errs, f"no page errors (UK) {errs[:2]}")
     browser.close()
