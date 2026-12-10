@@ -57,4 +57,41 @@ with sync_playwright() as p:
     ok("Your costs" in page.inner_text('#view'), "a friend's Money starts with their costs")
     ok(not errs and not errs2, f"no page errors {(errs + errs2)[:2]}")
     b.close()
-print("\n" + ("All passed" if not fails else f"{len(fails)} failed")); sys.exit(1 if fails else 0)
+
+# What's new card (Samuel's decision 2, 10 Dec 12:59)
+fails_n = []
+with sync_playwright() as p:
+    b, page, errs = new_page(p, 390, 844)
+    page.evaluate("__t.ACT.timeTo(4)"); page.wait_for_timeout(300)
+    page.evaluate("__t.st.screen = 'home'; __t.render()")
+    ok("New in this test version" in page.inner_text('#view'), "Home shows what's new")
+    tap(page, '#view [data-act="newsSeen"]', wait=200)
+    ok("New in this test version" not in page.inner_text('#view'), "Got it hides it")
+    page.evaluate("__t.ACT.pTimeTo(3)"); page.wait_for_timeout(300)
+    page.evaluate("__t.st.newsSeen = null; __t.render()")
+    ok("New in this test version" in page.inner_text('#view'), "a friend's Home shows it too")
+    ok(not errs, f"no page errors {errs[:2]}")
+    b.close()
+
+# the five tabs from the first plan, before it's saved (Samuel, 10 Dec 19:52)
+with sync_playwright() as p:
+    b, page, errs = new_page(p, 390, 844)
+    tap(page, '[data-go="brief"]'); page.fill("#notes", "Amy's hen, 8 of us, Albufeira in July, 2 nights, £300 each.")
+    tap(page, "#buildBtn", wait=1500)
+    ok(page.locator('.tabbar').count() == 0, "no tabs before there's a plan (the brief and What we heard)")
+    if page.locator('[data-act="honPick"]').count(): tap(page, '[data-act="honPick"][data-arg="0"]')
+    tap(page, '[data-act="toPlan"]', wait=600)
+    if page.locator('[data-act="flLater"]').count(): tap(page, '[data-act="flLater"]', wait=1500)
+    for _ in range(40):
+        if page.evaluate("__t.st.screen") == 'plan': break
+        page.wait_for_timeout(300)
+    ok(tabs(page) == ['Home', 'Plan', 'Group', 'Money', 'Photos'], f"the first plan has the five tabs ({tabs(page)})")
+    tap(page, '.tabbar [data-tab="home"]', wait=300)
+    ok("Save your plan to get started" in page.inner_text('#view'), "Home before saving says to save the plan")
+    tap(page, '.tabbar [data-tab="group"]', wait=300)
+    ok("Invite your group next" in page.inner_text('#view'), "Group before saving says what comes next")
+    tap(page, '#view [data-act="save"]', wait=300)
+    ok(page.evaluate("__t.st.sheet") == 'signin', "Save and pick dates works from there")
+    ok(not errs, f"no page errors {errs[:2]}")
+    b.close()
+print("\n" + ("All passed (first plan)" if not fails else f"{len(fails)} failed")); sys.exit(1 if fails else 0)
