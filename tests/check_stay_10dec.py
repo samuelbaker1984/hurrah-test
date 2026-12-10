@@ -47,7 +47,7 @@ with sync_playwright() as p:
     # cheaper and nicer types in the versions sheets
     page.evaluate("__t.sheet('versions', 'less')"); page.wait_for_timeout(400)
     t = page.inner_text('.sheet')
-    ok("Or a cheaper place to stay" in t and "saves £" in t, "Make it cheaper offers cheaper places to stay")
+    ok("Or a cheaper place to stay" in t and "saves about £" in t, "Make it cheaper offers cheaper places to stay")
     page.locator('.sheet [data-act="stayType"]').first.click(); page.wait_for_timeout(500)
     ok(page.evaluate("__t.item('stay').stype") == 'h4', "the nearest cheaper type is 4-star, and Use it switches to it")
     page.evaluate("__t.sheet('versions', 'more')"); page.wait_for_timeout(400)
