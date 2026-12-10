@@ -26,7 +26,7 @@ with sync_playwright() as p:
     tap(page, '[data-go="brief"]')
     notes0 = page.evaluate("__t.st.notes")
     tap(page, '#view [data-act="ovEdit"][data-arg="who|0"]', wait=300)
-    ok('Whose do is it?' in page.inner_text('.sheet') and '…' not in page.evaluate("__t.st.notes"), "Who opens a picker, nothing typed into the notes")
+    ok('Is it a stag do or a hen do?' in page.inner_text('.sheet') and '…' not in page.evaluate("__t.st.notes"), "Who opens a picker, nothing typed into the notes")
     tap(page, '.sheet [data-act="setTypeE"][data-arg="stag"]', wait=150)
     page.fill('#chipv', 'Tom'); page.wait_for_timeout(100)
     tap(page, '.sheet [data-act="nameSave"]', wait=300)

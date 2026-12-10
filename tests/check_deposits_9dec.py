@@ -70,7 +70,7 @@ with sync_playwright() as p:
     page.evaluate("delete __t.st.dep[__t.me()]; __t.st.sheet = null; __t.st.arg = 'dep'; __t.st.screen = 'ppay'; __t.render()"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
     dep = page.evaluate("__t.depOf()")
-    amt = re.search(r'Amount\s+£([\d,]+\.\d\d)', v)
+    amt = re.search(r'Amount\s+£([\d,]+(?:\.\d\d)?)\b', v)
     ok(amt is not None and abs(money(amt.group(1)) - dep) < 0.01, f"Friend's deposit is the worked-out amount (£{dep})")
     ok('how your deposit is worked out' in v.lower() and 'about 30%' in v, "Friend sees how their deposit is worked out")
     names = [n for n, _, _ in page.evaluate("__t.depLines()")]

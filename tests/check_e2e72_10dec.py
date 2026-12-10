@@ -1,0 +1,251 @@
+"""Changes agreed after Claude's end-to-end test of ?v=72 (Samuel, 10 Dec, 15:20), items 1, 3-9 and 11-14:
+money adds up to the penny; Tom's view is the friends' view; after locking, Home asks for deposits first; the Costs
+label names only what's in the price; versions never share a name; the friend's balance has no "about"; the plan's
+price says who it's for; "Already booked?" on every Bookings row; going means yes, maybes ticked at locking; whole
+pounds without ".00"; "Is it a stag do or a hen do?"; no "What everyone sees" pill."""
+import re
+
+from common import new_page, sync_playwright, tap
+
+fails = []
+
+
+def ok(cond, msg):
+    print(("PASS " if cond else "FAIL ") + msg)
+    if not cond:
+        fails.append(msg)
+
+
+def money(t):
+    return float(t.replace(',', ''))
+
+
+def T(page):
+    v = page.inner_text('#view')
+    if page.locator('.sheet').count():
+        v += '\n' + page.inner_text('.sheet')
+    return v
+
+
+POUNDS00 = re.compile(r'[£€][\d,]+\.00\b')
+
+with sync_playwright() as p:
+    # ---- 11. going means yes; the lock screen ticks maybes in
+    b, page, errs = new_page(p)
+    page.evaluate("__t.ACT.timeTo(3)"); page.wait_for_timeout(450)
+    mb = page.evaluate("__t.ppl().map(x => x[0]).filter(i => i !== 'SB' && i !== 'TS' && __t.ansOf(__t.st.date, i) === 'maybe')") if page.evaluate("typeof __t.ppl") == 'function' else None
+    if mb is None:
+        mb = page.evaluate("(() => { const out = []; for (const i of ['RK','DM','JW','LH','MC','AP','KO','BN','OS','FT','GW','HP']) if (__t.ansOf(__t.st.date, i) === 'maybe') out.push(i); return out; })()")
+    yes = page.evaluate("(() => { let n = 0; for (const i of ['RK','DM','JW','LH','MC','AP','KO','BN','OS','FT','GW','HP','CB','DP']) if (__t.ansOf(__t.st.date, i) === 'yes') n++; return n; })()")
+    going = page.evaluate("__t.C().going")
+    ok(len(mb) >= 1, f"The sample has someone who said maybe ({mb})")
+    ok(going == yes + 2, f"Going counts only yeses, plus you and Tom ({going} = {yes} + 2)")
+    page.evaluate("__t.tabTo('group')"); page.wait_for_timeout(250)
+    v = T(page)
+    ok(f"{going} going, including you and Tom, and {len(mb)} maybe" in v, "Group: 'N going, including you and Tom, and M maybe'")
+    page.evaluate("__t.tabTo('home')"); page.wait_for_timeout(250)
+    v = T(page)
+    ok(v.count(f"{going} going, {len(mb)} maybe") >= 1, f"Home: '{going} going, {len(mb)} maybe'")
+    page.evaluate("__t.go('lock')"); page.wait_for_timeout(250)
+    v = T(page)
+    m0 = re.search(r'(\d+) going, (\d+) maybe · (\d+) paying · about £([\d,]+) each', v)
+    ok(m0 is not None and int(m0.group(1)) == going, f"Lock: '{going} going, {len(mb)} maybe · … paying' ({m0 and m0.group(0)})")
+    ok('Said maybe · ' in v and page.locator('#view [data-act="inclMaybe"]').count() == len(mb), "Lock: the maybes, each with a tick box")
+    price0 = money(m0.group(4)) if m0 else None
+    tap(page, '#view [data-act="inclMaybe"]', wait=300)
+    v = T(page)
+    m1 = re.search(r'(\d+) going(?:, (\d+) maybe)? · (\d+) paying · about £([\d,]+) each', v)
+    ok(m1 is not None and int(m1.group(1)) == going + 1 and page.evaluate("__t.C().going") == going + 1, f"Ticking a maybe counts them in ({m1 and m1.group(0)})")
+    ok(m1 is not None and price0 is not None and money(m1.group(4)) < price0, "...and everyone's share goes down")
+    tap(page, '#view [data-act="inclMaybe"]', wait=300)
+    ok(page.evaluate("__t.C().going") == going, "Unticking takes them out again")
+    tap(page, '#view [data-act="inclMaybe"]', wait=300)  # tick, then lock with them in
+    tap(page, '#view [data-act="lock"]', wait=400)
+    if page.locator('#view [data-act="premNo"]').count():
+        tap(page, '#view [data-act="premNo"]', wait=400)
+    ok(mb[0] in page.evaluate("__t.st.lockedGoing"), "A ticked maybe is on the locked guest list")
+
+    # ---- 4. after locking: ask for deposits, confirm them, then book
+    page.evaluate("__t.tabTo('home')"); page.wait_for_timeout(300)
+    v = T(page)
+    nx = v[v.find('NEXT'):][:200] if 'NEXT' in v else v[v.find('Next'):][:200]
+    ok('Ask everyone for their deposit' in nx, f"Home after locking: Next is 'Ask everyone for their deposit' ({nx[:80]!r})")
+    ok('Guest list locked. Next: ask everyone for their deposit.' in v, "The banner says the same")
+    order = page.evaluate("__t.st.screen = 'todo'; __t.render(); [...document.querySelectorAll('#view p.t, #view .t')].map(x => x.innerText)")
+    page.evaluate("__t.tabTo('home')"); page.wait_for_timeout(200)
+    todos = page.evaluate("(() => { const r = []; document.querySelectorAll('#view .t').forEach(x => r.push(x.innerText)); return r; })()")
+    tap(page, '#view [data-act="askDep"]', wait=300)
+    sh = page.inner_text('.sheet')
+    dep = page.evaluate("__t.depOf()")
+    ok('Ask for the deposit' in sh and f"Your deposit is £{dep:g}" in sh and 'about' not in sh.split('Your deposit')[1][:20], f"The written message: 'Your deposit is £{dep:g}', no 'about' ({sh[:160]!r})")
+    page.evaluate("__t.ACT.copyRemind()"); page.wait_for_timeout(300)
+    ok(page.evaluate("__t.st.depAsked") is True and page.locator('.sheet').count() == 0, "Copying the message marks deposits as asked")
+    page.evaluate("__t.tabTo('home')"); page.wait_for_timeout(300)
+    v = T(page)
+    nx = v[v.find('NEXT'):][:200]
+    ok('Deposits still to come' in nx or 'Confirm' in nx, f"Then Next is the deposits still to come ({nx[:80]!r})")
+    lst = page.evaluate("(() => { const out = []; for (const x of ['Deposits still to come', 'Book everything']) out.push(x); return out; })()")
+    todo_titles = page.evaluate("__t.st.screen = 'todo'; __t.render(); [...document.querySelectorAll('#view .t')].map(x => x.innerText)")
+    di = next((n for n, t in enumerate(todo_titles) if 'Deposits still to come' in t), None)
+    bi = next((n for n, t in enumerate(todo_titles) if 'Book everything' in t), None)
+    ok(di is not None and bi is not None and di < bi, f"To do: deposits before booking ({di}, {bi})")
+    # a friend says they've paid: confirming comes before booking
+    page.evaluate("__t.st.dep[__t.PAYS ? 'RK' : 'RK'] = 'said'; __t.st.screen = 'todo'; __t.render()"); page.wait_for_timeout(200)
+    todo_titles = page.evaluate("[...document.querySelectorAll('#view .t')].map(x => x.innerText)")
+    ci = next((n for n, t in enumerate(todo_titles) if 'Confirm' in t and 'deposit' in t), None)
+    bi = next((n for n, t in enumerate(todo_titles) if 'Book everything' in t), None)
+    ok(ci is not None and bi is not None and ci < bi, f"To do: confirming a deposit before booking ({ci}, {bi})")
+    ok(not errs, f"No page errors: {errs}")
+    b.close()
+
+    # ---- 1. money adds up to the penny; 12. whole pounds without .00
+    b, page, errs = new_page(p)
+    page.evaluate("__t.ACT.timeTo(5)"); page.wait_for_timeout(500)
+    page.evaluate("__t.go('money')"); page.wait_for_timeout(300)
+    v = T(page)
+    s = re.search(r'Each friend pays you\s+£([\d,]+(?:\.\d\d)?)', v, re.I)
+    d = re.search(r'£([\d,]+(?:\.\d\d)?) each, due', v)
+    bal = re.search(r'the balance\s+£([\d,]+(?:\.\d\d)?) each, due', v, re.I)
+    sv = re.search(r'£([\d,]+(?:\.\d\d)?) less each than when you locked the guest list \(£([\d,]+(?:\.\d\d)?) in total\)', v)
+    ok(s and d and bal and abs(money(s.group(1)) - money(d.group(1)) - money(bal.group(1))) < 0.001, f"Money page: what each pays = deposit + balance, to the penny ({s and s.group(1)}, {d and d.group(1)}, {bal and bal.group(1)})")
+    lock_each = page.evaluate("(() => { const c = __t.C(); return Math.round(__t.st.totLock * c.going / c.pay * 100) / 100; })()")
+    ok(sv and s and abs(lock_each - money(sv.group(1)) - money(s.group(1))) < 0.001, f"Share at locking − the saving = the share now ({lock_each} − {sv and sv.group(1)} vs {s and s.group(1)})")
+    pay = page.evaluate("__t.C().pay")
+    ok(sv and abs(money(sv.group(1)) * pay - money(sv.group(2))) < 0.001, f"The saving's total is the rounded saving × {pay} ({sv and sv.groups()})")
+    col = re.search(r'Collected\s+£([\d,]+(?:\.\d\d)?) of £([\d,]+(?:\.\d\d)?)', v)
+    ok(col and s and abs(money(col.group(2)) - money(s.group(1)) * pay) < 0.001, f"Due = what each pays × {pay} ({col and col.groups()})")
+    tap(page, '#view [data-sheet="moneyHow"]', wait=300)
+    tap(page, '.sheet [data-sheet="balWhy"]', wait=300)
+    sh = page.inner_text('.sheet')
+    lines = [money(x) for x in re.findall(r'£([\d,]+(?:\.\d\d)?)', sh)]
+    ok(len(lines) >= 3 and abs(lines[0] - lines[-2] - lines[-1]) < 0.001, f"How the balance is worked out adds up ({lines[:4]})")
+    # the Bills page on the trip
+    page.evaluate("__t.st.sheet = null; __t.ACT.timeTo(6)"); page.wait_for_timeout(500)
+    page.evaluate("__t.tabTo('bills')"); page.wait_for_timeout(300)
+    v = T(page)
+    yo = re.search(r'You’re owed\s+£([\d,]+(?:\.\d\d)?)', v, re.I)
+    tp = re.search(r'Friday tapas[\s\S]*?£([\d,]+(?:\.\d\d)?) owed', v)
+    ok(yo and tp and abs(money(yo.group(1)) - money(tp.group(1))) < 0.001, f"Bills: 'You’re owed' matches the tapas still owed ({yo and yo.group(1)} vs {tp and tp.group(1)})")
+    page.evaluate("__t.go('bill')"); page.wait_for_timeout(300)
+    v = T(page)
+    owers = [money(x) for x in re.findall(r'(?:Tapas, cava, bread|Tapas, soft drink, bread|Tapas, bread)[^£]*£([\d,]+(?:\.\d\d)?)', v)]
+    still = re.search(r'£([\d,]+(?:\.\d\d)?) still owed', v)
+    ok(owers and still and abs(sum(owers) - money(still.group(1))) < 0.001, f"The tapas bill: 'still owed' = the people's lines ({owers} vs {still and still.group(1)})")
+    # whole pounds: no ".00" on any organiser screen
+    seen = []
+    for tk in range(0, 8):
+        page.evaluate(f"__t.st.sheet = null; __t.ACT.timeTo({tk})"); page.wait_for_timeout(350)
+        for tab in ['home', 'itin', 'group', 'bills', 'kitty']:
+            try:
+                page.evaluate(f"__t.tabTo('{tab}')"); page.wait_for_timeout(150)
+            except Exception:
+                continue
+            m = POUNDS00.search(T(page))
+            if m:
+                seen.append((tk, tab, m.group(0)))
+        for scr in ['money', 'bookings', 'settle']:
+            try:
+                page.evaluate(f"__t.go('{scr}')"); page.wait_for_timeout(150)
+                m = POUNDS00.search(T(page))
+                if m:
+                    seen.append((tk, scr, m.group(0)))
+            except Exception:
+                pass
+    ok(not seen, f"No '£…00' on the organiser's screens ({seen[:5]})")
+    ok(not errs, f"No page errors: {errs}")
+    b.close()
+
+    # ---- 7. the friend's balance; 14. no pill on the friend's Plan; 12. friend screens
+    b, page, errs = new_page(p)
+    page.goto(page.url.split('?')[0] + '?invite'); page.wait_for_timeout(500)
+    page.evaluate("__t.ACT.pTimeTo(3)"); page.wait_for_timeout(450)
+    page.evaluate("__t.st.bal[__t.me()] = null; __t.st.sheet = null; __t.st.arg = 'bal'; __t.st.screen = 'ppay'; __t.render()"); page.wait_for_timeout(300)
+    v = T(page)
+    m = re.search(r'Your share of £([\d,]+(?:\.\d\d)?), minus your £([\d,]+(?:\.\d\d)?) deposit\.', v)
+    amt = re.search(r'Amount\s+£([\d,]+(?:\.\d\d)?)', v)
+    ok(m is not None and 'share of about' not in v, f"Friend's balance: 'Your share of £X, minus your £Y deposit.' ({m and m.group(0)})")
+    ok(m and amt and abs(money(m.group(1)) - money(m.group(2)) - money(amt.group(1))) < 0.001, f"...and share − deposit = the balance ({m and m.groups()}, {amt and amt.group(1)})")
+    ok(m and money(m.group(1)) == page.evaluate("__t.share()"), "...with the share to the penny")
+    page.evaluate("__t.tabTo('itin')"); page.wait_for_timeout(300)
+    ok('What everyone sees' not in T(page), "Friend's Plan tab: no 'What everyone sees' pill")
+    seen = []
+    for pk in range(0, 6):
+        page.evaluate(f"__t.st.sheet = null; __t.ACT.pTimeTo({pk})"); page.wait_for_timeout(350)
+        for tab in ['home', 'itin', 'bills', 'kitty']:
+            try:
+                page.evaluate(f"__t.tabTo('{tab}')"); page.wait_for_timeout(150)
+                mm = POUNDS00.search(T(page))
+                if mm:
+                    seen.append((pk, tab, mm.group(0)))
+            except Exception:
+                pass
+    ok(not seen, f"No '£…00' on the friend's screens ({seen[:5]})")
+    ok(not errs, f"No page errors (friend): {errs}")
+    b.close()
+
+    # ---- 3. Tom's view; 9. Already booked? on every row
+    b, page, errs = new_page(p)
+    page.evaluate("__t.ACT.timeTo(4)"); page.wait_for_timeout(500)
+    page.evaluate("__t.go('bookings')"); page.wait_for_timeout(300)
+    rows = page.evaluate("__t.allItems().filter(([, it]) => it.p > 0 && !it.kitty && !it.placeholder && !it.nf && !it.ph).length")
+    marks = page.locator('#view [data-act="bkMark"]').count()
+    ok(rows > 0 and marks == rows, f"Bookings: 'Already booked? Add the details' on every row ({marks} of {rows})")
+    page.evaluate("(() => { const it = __t.item('aft'); __t.st.surp = {aft:{n: it.n0 || it.n, note:'Wear trainers'}}; })()")
+    page.evaluate("__t.tabTo('itin')"); page.wait_for_timeout(300)
+    page.evaluate("__t.ACT.asHon()"); page.wait_for_timeout(300)
+    BAD = ['Not booked yet', 'Asked', 'Book on', 'Book with', 'Replied', 'No reply', 'Waiting for a reply', 'Booked · to pay', 'Contact ', 'Mark as booked', 'Update your plan', 'our estimate until', 'They’ve replied']
+    bad = []
+    for d in range(4):
+        page.evaluate(f"__t.st.itDay = {d}; __t.render()"); page.wait_for_timeout(150)
+        v = T(page)
+        bad += [(d, w) for w in BAD if w in v]
+        for k in page.evaluate("[...document.querySelectorAll('#view [data-sheet=\"itItem\"]')].map(x => x.dataset.arg)"):
+            page.evaluate(f"__t.sheet('itItem', '{k}')"); page.wait_for_timeout(150)
+            sh = page.inner_text('.sheet')
+            bad += [(k, w) for w in BAD if w in sh]
+            page.evaluate("__t.st.sheet = null; __t.render()")
+    ok(not bad, f"As Tom sees it: times, confirmed or not, no booking stages or links ({bad[:6]})")
+    page.evaluate("__t.ACT.seeMine(); __t.ACT.seeFriend()"); page.wait_for_timeout(200)
+    bad = []
+    for d in range(4):
+        page.evaluate(f"__t.st.itDay = {d}; __t.render()"); page.wait_for_timeout(150)
+        bad += [(d, w) for w in BAD if w in T(page)]
+    ok(not bad, f"As the friends see it: the same ({bad[:6]})")
+    page.evaluate("__t.tabTo('home')"); page.wait_for_timeout(200)
+    ok(page.evaluate("__t.st.asFriend") is False and page.evaluate("__t.st.asHon") is False, "Leaving the Plan tab goes back to your own view")
+    ok(not errs, f"No page errors: {errs}")
+    b.close()
+
+    # ---- 5, 6, 8, 13 on the plan
+    b, page, errs = new_page(p)
+    page.evaluate("__t.ACT.timeTo(1)"); page.wait_for_timeout(600)
+    page.evaluate("__t.tabTo('itin')"); page.wait_for_timeout(400)
+    page.evaluate("__t.st.secOpen = Object.assign({}, __t.st.secOpen, {costs:true}); __t.render()"); page.wait_for_timeout(200)
+    v = T(page)
+    c = page.evaluate("__t.C()")
+    ok(f"For each of the {c['pay']} paying. Tom goes free." in v, f"Plan price card: 'For each of the {c['pay']} paying. Tom goes free.'")
+    fl_in = page.evaluate("!!__t.st.flights")
+    m = re.search(r'Costs\n+([^\n]+)', v)
+    ok(m and m.group(1).startswith('Stay, activities') and ('flights' in m.group(1)) == fl_in, f"Costs label names only what's in the price ({m and m.group(1)!r}, flights added: {fl_in})")
+    rows = [money(x) for x in re.findall(r'(?:Where you’re staying|Activities and meals|Share of Tom’s costs)[\s\S]*?\n£([\d,]+)\n', v)]
+    tot = re.search(r'Each person, without flights\n+£([\d,]+)', v)
+    ok(len(rows) == 3 and tot and sum(rows) == money(tot.group(1)), f"Costs rows add up ({rows} vs {tot and tot.group(1)})")
+    names_bad = []
+    for mode in ['less', 'more']:
+        for flex in [0, 1, 2, 3]:
+            page.evaluate(f"__t.st.flex = {flex}; __t.st.sheet = null; __t.render()"); page.wait_for_timeout(120)
+            page.evaluate(f"__t.sheet('versions', '{mode}')"); page.wait_for_timeout(200)
+            nm = re.findall(r'\n([A-Z][a-z ]+?) · £\d+ (?:less|more)', page.inner_text('.sheet'))
+            if len(nm) != len(set(nm)):
+                names_bad.append((mode, flex, nm))
+            for x in nm:
+                if (mode == 'less' and 'icier' in x) or (mode == 'more' and 'heap' in x):
+                    names_bad.append((mode, flex, x))
+    ok(not names_bad, f"Versions: never two with the same name, and named by price against the plan ({names_bad})")
+    page.evaluate("__t.st.flex = 1; __t.st.sheet = null; __t.render()")
+    page.evaluate("__t.sheet('editchip', 'who|0')"); page.wait_for_timeout(250)
+    ok('Is it a stag do or a hen do?' in page.inner_text('.sheet') and 'Whose do is it?' not in page.inner_text('.sheet'), "Who picker: 'Is it a stag do or a hen do?'")
+    ok(not errs, f"No page errors: {errs}")
+    b.close()
+
+print("\nALL PASSED" if not fails else f"\nFAILED: {fails}")

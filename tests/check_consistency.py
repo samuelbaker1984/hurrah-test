@@ -103,9 +103,9 @@ with sync_playwright() as p:
         ev(page, "__t.tabTo('home')"); home = T(page)
         ev(page, "__t.go('money')"); money = T(page)
         ev(page, "__t.go('lock')"); lock = T(page)
-        g = re.search(r'(\d+) going', home); e = re.search(r'each friend pays you[\s|]*£([\d,]+)', money, re.I)
-        lk = re.search(r'(\d+) going · (\d+) paying · about £([\d,]+) each', lock)
-        org[tk] = (g and g.group(1), e and e.group(1))
+        g = re.search(r'(\d+) going', home); e = re.search(r'each friend pays you[\s|]*£([\d,]+(?:\.\d\d)?)', money, re.I); e = e and str(int(float(e.group(1).replace(',', '')) + 0.5))
+        lk = re.search(r'(\d+) going(?:, \d+ maybe)? · (\d+) paying · about £([\d,]+) each', lock)
+        org[tk] = (g and g.group(1), e)
         ok(lk is not None and lk.group(1) == org[tk][0] and lk.group(3) == org[tk][1],
            f"Organiser stage {tk + 1}: Home, Money and Lock agree ({org[tk]} vs {lk and lk.groups()})")
     snaps = walk(page, range(8), ORG, 'timeTo')

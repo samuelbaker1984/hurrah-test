@@ -69,7 +69,7 @@ with sync_playwright() as p:
         tap(page, '[data-act="bkSave"]', wait=300)
         t = page.inner_text(".sheet")
         nm = page.evaluate(f"__t.PN('{other}')")
-        ok(f"You pay {nm} back £300.00 from the group’s money. It’s in Settle up." in t and page.locator('[data-act="bkSplit"]').count() == 0, f"a friend paid: you pay them back, nothing to split ({t[-160:]!r})")
+        ok(f"You pay {nm} back £300 from the group’s money. It’s in Settle up." in t and page.locator('[data-act="bkSplit"]').count() == 0, f"a friend paid: you pay them back, nothing to split ({t[-160:]!r})")
         pays = page.evaluate(f"__t.PAYS().filter(z => z.how.some(h => h[0] === '{name2}: they paid it'))")
         ok(len(pays) == 1 and any(h[0] == f"{name2}: they paid it" and abs(abs(h[1]) - 300) < 0.01 for h in pays[0]['how']) and {pays[0]['from'], pays[0]['to']} == {'SB', other}, f"Settle up: you and {nm} square the £300 ({pays})")
     # booked, not paid yet: no split, a to-do, then mark it as paid
