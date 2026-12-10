@@ -69,6 +69,7 @@ with sync_playwright() as p:
     # reopen: names come back from place-names, once per place
     page.goto(page.url)
     page.wait_for_timeout(800)
+    page.evaluate("__t.ACT.resumeGo && __t.ACT.resumeGo()"); page.wait_for_timeout(300)  # the prototype opens on welcome (10 Dec)
     page.evaluate("__t.st.secOpen = Object.assign({}, __t.st.secOpen, {itin: true}); __t.st.open = {0: true, 1: true, 2: true, 3: true}; __t.go('plan')")
     for _ in range(20):
         if "Kama Sutra Striptease" in page.inner_text("#view"):
@@ -97,6 +98,7 @@ with sync_playwright() as p:
     mode["names"] = "capped"
     page.goto(page.url)
     page.wait_for_timeout(800)
+    page.evaluate("__t.ACT.resumeGo && __t.ACT.resumeGo()"); page.wait_for_timeout(300)  # the prototype opens on welcome (10 Dec)
     page.evaluate("__t.st.secOpen = Object.assign({}, __t.st.secOpen, {itin: true}); __t.st.open = {0: true, 1: true, 2: true, 3: true}; __t.go('plan')")
     page.wait_for_timeout(1500)
     view = page.inner_text("#view")
