@@ -69,6 +69,8 @@ def build(page, brief):
         sel.first.click(); page.wait_for_timeout(150)
     if page.locator('[data-act="honPick"]').count(): page.locator('[data-act="honPick"]').first.click(); page.wait_for_timeout(200)
     page.click('[data-act="toPlan"]'); page.wait_for_timeout(500)
+    if page.locator('[data-act="travelPick"][data-arg="train"]').count():  # UK trips ask how everyone's getting there first (v74 test 383)
+        page.locator('[data-act="travelPick"][data-arg="train"]').first.click(); page.wait_for_timeout(600)
     if page.evaluate("__t.st.screen") == 'flights':
         fl = page.locator('[data-act="useFlight"]')
         if fl.count():
@@ -103,8 +105,8 @@ with sync_playwright() as p:
         ev(page, "__t.tabTo('home')"); home = T(page)
         ev(page, "__t.go('money')"); money = T(page)
         ev(page, "__t.go('lock')"); lock = T(page)
-        g = re.search(r'(\d+) going', home); e = re.search(r'each friend pays you[\s|]*£([\d,]+(?:\.\d\d)?)', money, re.I); e = e and str(int(float(e.group(1).replace(',', '')) + 0.5))
-        lk = re.search(r'(\d+) going(?:, \d+ maybe)? · (\d+) paying · about £([\d,]+) each', lock)
+        g = re.search(r'(\d+) (?:going|went)', home); e = re.search(r'each friend pays you[\s|]*£([\d,]+(?:\.\d\d)?)', money, re.I); e = e and str(int(float(e.group(1).replace(',', '')) + 0.5))
+        lk = re.search(r'(\d+) (?:going|went)(?:, \d+ maybe)? · (\d+) paying · about £([\d,]+) each', lock)
         org[tk] = (g and g.group(1), e)
         ok(lk is not None and lk.group(1) == org[tk][0] and lk.group(3) == org[tk][1],
            f"Organiser stage {tk + 1}: Home, Money and Lock agree ({org[tk]} vs {lk and lk.groups()})")

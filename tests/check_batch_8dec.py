@@ -53,6 +53,8 @@ with sync_playwright() as p:
     tap(page, '[data-act="toPlan"]', wait=800)
     # the flights step during setup: no 'your plan comes to' line yet
     ok(page.evaluate("__t.st.screen") == 'flights' and "your plan comes to" not in page.inner_text('#view'), "Travel step during setup: no plan total under the button")
+    if page.locator('[data-act="travelPick"][data-arg="train"]').count():  # UK trips ask how everyone's getting there first (v74 test 383)
+        tap(page, '[data-act="travelPick"][data-arg="train"]', wait=600)
     if page.locator('[data-act="flLater"]').count():
         tap(page, '[data-act="flLater"]', wait=600)
     for _ in range(150):

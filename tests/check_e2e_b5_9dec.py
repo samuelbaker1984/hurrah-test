@@ -36,6 +36,8 @@ with sync_playwright() as p:
     for _ in range(40):
         if page.evaluate("__t.st.screen") == 'plan':
             break
+        if page.locator('[data-act="travelPick"][data-arg="train"]').count():  # UK trips ask how everyone's getting there first (v74 test 383)
+            tap(page, '[data-act="travelPick"][data-arg="train"]', wait=600)
         if page.locator('[data-act="flLater"]').count():
             tap(page, '[data-act="flLater"]', wait=600)
         page.wait_for_timeout(500)

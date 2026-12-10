@@ -106,6 +106,8 @@ def build(p):
     if page.locator('[data-act="honPick"]').count():
         tap(page, '[data-act="honPick"][data-arg="0"]')
     tap(page, '[data-act="toPlan"]', wait=600)
+    if page.locator('[data-act="travelPick"][data-arg="train"]').count():  # UK trips ask how everyone's getting there first (v74 test 383)
+        tap(page, '[data-act="travelPick"][data-arg="train"]', wait=600)
     if page.locator('[data-act="flLater"]').count():
         tap(page, '[data-act="flLater"]', wait=600)
     for _ in range(120):
