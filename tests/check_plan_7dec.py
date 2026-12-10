@@ -120,7 +120,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(300)
     t = view(page)
     tabs = page.locator(".tabbar .tab").all_inner_texts()
-    ok([x.strip() for x in tabs] == ["Home", "Plan", "Group"], f"three tabs before the list is locked: {tabs}")
+    ok([x.strip().split("\n")[0] for x in tabs] == ["Home", "Plan", "Group", "Money", "Photos"], f"the same five tabs from the start (Samuel, 10 Dec): {tabs}")
     ok("next" in t.lower() and "To do ·" not in t and "On step 3 of 8" in t and "Your plan" in t, "Home: one Next card, progress, your plan")
     ok("Your do" not in t, "no 'Your do' on Home")
     shot(page, "5_home", True)

@@ -64,7 +64,7 @@ with sync_playwright() as p:
     ok(page.evaluate("__t.st.flights") == 150 and page.evaluate("__t.st.flChosen.typed") is True, "Typed £150 is used")
     page.evaluate("__t.go('plan')"); page.wait_for_timeout(300)
     page.evaluate("__t.st.secOpen = Object.assign({}, __t.st.secOpen, {costs:true}); __t.render()"); page.wait_for_timeout(200)
-    ok("Price you typed" in page.inner_text("#view"), "Costs say it's the price you typed")
+    ok("The price you typed" in page.inner_text("#view"), "Costs say it's the price you typed")
     page.evaluate("__t.go('flights')"); page.wait_for_timeout(300)
     ok(page.input_value("#flPrice") == "150", "The typed price is shown when you come back")
     page.fill("#flPrice", "5"); page.click('#view [data-act="flTyped"]'); page.wait_for_timeout(300)

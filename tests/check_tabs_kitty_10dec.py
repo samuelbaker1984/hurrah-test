@@ -1,0 +1,60 @@
+"""10 Dec (Samuel, 19:22-19:27): the same five tabs (Home, Plan, Group, Money, Photos; friends without Group) on every
+screen once there's a stag or hen do; Money holds what everyone pays, Bills, the Kitty and Settle up, each saying when it
+opens; the organiser always holds the kitty, everyone's in by default, the stag or hen toggle works and the sheet stays put."""
+import sys
+from common import new_page, sync_playwright, tap
+
+fails = []
+def ok(c, m):
+    print(("PASS " if c else "FAIL ") + m)
+    if not c: fails.append(m)
+def tabs(page):
+    return page.evaluate("[...document.querySelectorAll('.tabbar .tab > span:first-of-type')].map(x => x.textContent)")
+
+with sync_playwright() as p:
+    b, page, errs = new_page(p, 390, 844)
+    five = ['Home', 'Plan', 'Group', 'Money', 'Photos']
+    for k in [2, 3, 4, 6, 7]:
+        page.evaluate(f"__t.ACT.timeTo({k})"); page.wait_for_timeout(300)
+        bad = []
+        for scr in ['home', 'group', 'money', 'lock', 'bookings', 'kittyPre', 'moneyTab', 'photos']:
+            page.evaluate(f"__t.st.screen = '{scr}'; __t.render()"); page.wait_for_timeout(50)
+            if tabs(page) != five: bad.append((scr, tabs(page)))
+        ok(not bad, f"stage {k + 1}: the same five tabs on every screen {bad[:2]}")
+    page.evaluate("__t.ACT.timeTo(4)"); page.wait_for_timeout(300)
+    page.evaluate("__t.st.screen = 'home'; __t.render()")
+    tap(page, '.tabbar [data-tab="money"]', wait=300)
+    v = page.inner_text('#view')
+    ok(page.evaluate("__t.st.screen") == 'moneyTab' and all(x in v for x in ['What everyone pays', 'Bills', 'Kitty', 'Settle up']), "Money: what everyone pays, Bills, Kitty and Settle up")
+    ok("Opens a few days before the trip" in v and "Opens after the trip" in v, "parts not open yet say when they open")
+    ok(page.locator('.tabbar [data-tab="photos"] [aria-label="Premium"]').count() == 1, "the Photos tab is marked as Premium")
+    # kitty set-up
+    page.evaluate("__t.st.kittySet = false; __t.st.kitty = {keeper:'SB', amt:40}; __t.render()")
+    tap(page, '#view [data-sheet="kittyset"]', wait=300)
+    t = page.inner_text('.sheet')
+    ok("Who holds it" not in t and page.locator('.sheet [data-act="keeper"]').count() == 0 and "You hold the kitty" in t, "no choice of who holds it: the organiser does")
+    going = page.evaluate("__t.goingIds().length")
+    ok(page.locator('.sheet [data-act="kIn"].on').count() == going - 1 and page.evaluate("__t.kitPick().includes('TS')"), "everyone's in by default, the stag or hen too")
+    ok(f"from {going} people" in t, f"Save counts everyone ({going})")
+    tap(page, '.sheet [data-act="kHon"]', wait=200)
+    ok(not page.evaluate("__t.st.kitty.pick.includes('TS')") and "Out:" in page.inner_text('.sheet'), "the toggle takes him out")
+    tap(page, '.sheet [data-act="kHon"]', wait=200)
+    ok(page.evaluate("__t.st.kitty.pick.includes('TS')") and "In:" in page.inner_text('.sheet'), "and puts him back in")
+    tap(page, '.sheet [data-act="kittySave"]', wait=300)
+    ok(page.evaluate("__t.kittyIn().includes('TS')") and page.evaluate("__t.st.kitty.keeper") == 'SB', "saved with him in, held by the organiser")
+    tap(page, '#view [data-tab="kitty"]', wait=300)
+    v = page.inner_text('#view')
+    hon = page.evaluate("__t.st.d.name")
+    ok(f"{hon} is in and tops up like everyone else" in v and "drinks are on everyone else" not in v, "the kitty page says he's in")
+    ok(tabs(page) == five and page.evaluate("document.querySelector('.tabbar .tab.on [data-tab]') === null"), "the kitty page keeps the five tabs")
+    ok(page.evaluate("document.querySelector('.tabbar .tab.on').dataset.tab") == 'money', "with Money lit")
+    b.close()
+    # friends: four tabs
+    b, page, errs2 = new_page(p, 390, 844)
+    page.evaluate("__t.ACT.pTimeTo(3)"); page.wait_for_timeout(400)
+    ok(tabs(page) == ['Home', 'Plan', 'Money', 'Photos'], f"friends get Home, Plan, Money, Photos ({tabs(page)})")
+    tap(page, '.tabbar [data-tab="money"]', wait=300)
+    ok("Your costs" in page.inner_text('#view'), "a friend's Money starts with their costs")
+    ok(not errs and not errs2, f"no page errors {(errs + errs2)[:2]}")
+    b.close()
+print("\n" + ("All passed" if not fails else f"{len(fails)} failed")); sys.exit(1 if fails else 0)

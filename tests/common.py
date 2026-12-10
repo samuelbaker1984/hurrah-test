@@ -83,7 +83,7 @@ def fake_flights(route):
 import os
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "index.html")
 HOOK = ("window.__t = { get st() { return st; }, set st(v) { st = v; }, ACT, fb, render, go, back, tabTo, "
-        "homeScreen, sCur, scrName, R, SH, parse, effD, mustDef, mustClear, mustOpt, readChat, me, kBal, kAsk, kittyIn, PN, sheet, DAYS, dayItems, allItems, share, spareNow, addSearch, moreIdeas, townLL, mustOpt, aiMust, depOf, depLines, feeWhen, balOf, PAYS, saving, kIn, kPaid, total, item, settleOpen, ND, totalFirm, kitPick, C, bkState, timeOk, itTime, realG, invitePublic, memAt, INV, answeredN, pollList, N, flPart, dayItems, asked, hasAns, ansOf, PN, FLX, FLC, flKey, flTo, flFrom, flDates, flEst, skyUrl, flRes, linkAttr, aiMustCheck, effD, honUrl, honMsg, memOf, whoGoing, remindMsg, bookOn, ucf, honTipMaybe, payTxt, payDetOf, youId, writeTo, tripDates, owedWhy, goingTxt, todos };\nwindow.__noHonTip = true;\n")
+        "homeScreen, sCur, scrName, R, SH, parse, effD, mustDef, mustClear, mustOpt, readChat, me, kBal, kAsk, kittyIn, PN, sheet, DAYS, dayItems, allItems, share, spareNow, addSearch, moreIdeas, townLL, mustOpt, aiMust, depOf, depLines, feeWhen, balOf, PAYS, saving, kIn, kPaid, total, item, settleOpen, ND, totalFirm, kitPick, C, bkState, timeOk, itTime, realG, invitePublic, memAt, INV, answeredN, pollList, N, flPart, dayItems, asked, hasAns, ansOf, PN, FLX, FLC, flKey, flTo, flFrom, flDates, flEst, skyUrl, flRes, linkAttr, aiMustCheck, effD, honUrl, honMsg, memOf, whoGoing, remindMsg, bookOn, ucf, honTipMaybe, payTxt, payDetOf, youId, writeTo, tripDates, owedWhy, goingTxt, todos, goingIds, kitPick, kittyIn };\nwindow.__noHonTip = true;\n")
 
 
 def serve_index(route):
@@ -127,5 +127,10 @@ def screen(page):
 def tap(page, selector, nth=0, wait=250):
     el = page.locator(selector).nth(nth)
     el.scroll_into_view_if_needed()
+    # the tab bar floats over the bottom of every screen (10 Dec): bring the button to the middle first, as a person would scroll
+    try:
+        el.evaluate("e => { if (!e.closest('.tabbar,.sheet,.tbox,.protobar')) e.scrollIntoView({block: 'center'}); }")
+    except Exception:
+        pass
     el.click()
     page.wait_for_timeout(wait)
