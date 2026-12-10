@@ -1,6 +1,7 @@
 """9 Dec, from STEN's itinerary (Samuel: build it): "Mark as booked" on a locked itinerary item.
 The organiser adds the time, booking reference, address, what was paid and who paid; everyone sees the time and
-reference on the itinerary; one tap splits the cost as a bill, paid back to whoever paid.
+reference on the itinerary. 10 Dec (Samuel): it is not split as a bill, because it is already in what everyone pays;
+if a friend paid, the organiser pays them back from the group's money (Settle up).
 Run from the repo root with the local server on 8765: python3 tests/check_booked_9dec.py [--shots]"""
 import re
 import sys
@@ -45,7 +46,7 @@ with sync_playwright() as p:
     tap(page, '[data-act="bkSave"]', wait=400)
     t = page.inner_text(".sheet")
     ok("Booked" in t and "SGF-VIP" in t and "Carrer de Mallorca 401" in t and "10:30" in t, "the sheet shows the booking details")
-    ok("Split" in t and "as a bill" in t, "and offers to split it as a bill")
+    ok("as a bill" not in t and page.locator('[data-act="bkSplit"]').count() == 0, "no Split as a bill: it's already in what everyone pays")
     if SHOTS:
         page.screenshot(path="/tmp/booked_sheet.png")
     page.evaluate("__t.st.sheet = null; __t.render()")
@@ -53,22 +54,6 @@ with sync_playwright() as p:
     card = page.locator(f'[data-sheet="itItem"][data-arg="{k}"]')
     ct = card.inner_text() if card.count() else ""
     ok("10:30" in ct and "Ref SGF-VIP" in ct and "Booked" in ct, f"the itinerary shows the time, reference and Booked ({ct[:120]!r})")
-    # split it
-    tap(page, f'[data-sheet="itItem"][data-arg="{k}"]', wait=300)
-    tap(page, '[data-act="bkSplit"]', wait=400)
-    v = page.inner_text("#view")
-    ok(page.evaluate("__t.st.screen") == "addbill" and name in v, "Split opens Add a bill, filled in from the booking")
-    if SHOTS:
-        page.screenshot(path="/tmp/booked_bill.png", full_page=True)
-    tap(page, '[data-act="addBill"]', wait=400)
-    xb = page.evaluate("__t.st.extraBill")
-    ok(xb and xb["t"] == name and xb["e"] == 540 and xb["by"] == "SB", f"the bill is the booking's: {xb and (xb['t'], xb['e'], xb['by'])}")
-    ok(page.evaluate(f"__t.st.bkInfo['{k}'].split") is True, "the booking remembers it was split")
-    page.evaluate("__t.tabTo('itin')")
-    page.wait_for_timeout(200)
-    tap(page, f'[data-sheet="itItem"][data-arg="{k}"]', wait=300)
-    t = page.inner_text(".sheet")
-    ok("Added to Bills" in t and page.locator('[data-act="bkSplit"]').count() == 0, "after splitting, the sheet says it's in Bills and doesn't offer it again")
     # someone else paid: the bill is theirs
     page.evaluate("__t.st.sheet = null; __t.render()")
     keys2 = [x for x in keys if x[0] != k]
@@ -82,9 +67,11 @@ with sync_playwright() as p:
         page.select_option("#bkBy", other)
         page.fill("#bkTot", "300")
         tap(page, '[data-act="bkSave"]', wait=300)
-        tap(page, '[data-act="bkSplit"]', wait=400)
-        tap(page, '[data-act="addBill"]', wait=400)
-        ok(page.evaluate("__t.st.extraBill.by") == other, f"when a friend paid, the bill is paid back to them ({other})")
+        t = page.inner_text(".sheet")
+        nm = page.evaluate(f"__t.PN('{other}')")
+        ok(f"You pay {nm} back £300.00 from the group’s money. It’s in Settle up." in t and page.locator('[data-act="bkSplit"]').count() == 0, f"a friend paid: you pay them back, nothing to split ({t[-160:]!r})")
+        pays = page.evaluate(f"__t.PAYS().filter(z => z.how.some(h => h[0] === '{name2}: they paid it'))")
+        ok(len(pays) == 1 and any(h[0] == f"{name2}: they paid it" and abs(abs(h[1]) - 300) < 0.01 for h in pays[0]['how']) and {pays[0]['from'], pays[0]['to']} == {'SB', other}, f"Settle up: you and {nm} square the £300 ({pays})")
     # booked, not paid yet: no split, a to-do, then mark it as paid
     keys3 = [x for x in keys if x[0] not in (k,) + ((k2,) if keys2 else ())]
     if keys3:
@@ -113,7 +100,7 @@ with sync_playwright() as p:
         tap(page, '[data-act="bkPay"]', wait=300)
         ok(page.locator("#bkBy").count() == 1, "'Mark it as paid' opens the form on Paid, asking who paid")
         tap(page, '[data-act="bkSave"]', wait=300)
-        ok(page.locator('[data-act="bkSplit"]').count() == 1, "once paid, it can be split as a bill")
+        ok(page.locator('[data-act="bkSplit"]').count() == 0 and 'Paid' in page.inner_text('.sheet'), "once paid: it says paid, nothing to split")
         page.evaluate("__t.st.sheet = null; __t.render()")
     # the friend's itinerary (example data) still works, with nothing to edit
     t = page.inner_text("body")
