@@ -132,6 +132,16 @@ with sync_playwright() as p:
     tap(page, '.sheet [data-act="payWay"][data-arg$="|app"]', wait=250)
     ok(paylink(page, '.sheet')[0] == href, "Back to Monzo")
 
+    # Revolut (Samuel, 11 Dec): its page can't take the amount, so the button says what to type
+    page.evaluate("__t.st.sheet = null; __t.render()")
+    set_sam(page, 'https://revolut.me/samtest')
+    sh, amt = open_sam()
+    href, txt = paylink(page, '.sheet')
+    ok(href == 'https://revolut.me/samtest' and txt == f'Pay £{amt} with Revolut', f"Revolut: one button to their Revolut.me page ({href}, '{txt}')")
+    ok(f'Type £{amt} and the reference' in sh and 'No Revolut? Pay by card' in sh and 'Other ways to pay: Bank transfer' in sh, "Revolut: says what to type, card for people without Revolut, bank transfer as the other way")
+    page.evaluate("__t.st.sheet = null; __t.render()")
+    set_sam(page, 'monzo.me/samtest')
+
     # Premium with a Monzo link: pay by bank first, then Monzo, then bank transfer
     page.evaluate("__t.st.pass = true; __t.st.payWay = {}; __t.render()"); page.wait_for_timeout(200)
     sh, amt = open_sam()
@@ -143,10 +153,10 @@ with sync_playwright() as p:
     sh, amt = open_sam()
     href, txt = paylink(page, '.sheet')
     ok(href == f'https://paypal.me/samtest/{amt}GBP' and txt == f'Pay £{amt} with PayPal' and 'You need a PayPal account' in sh and 'Other ways to pay' not in sh, f"PayPal only: amount in pounds, no other ways ({href})")
-    set_sam(page, 'revolut.me/samtest', bank=False)
+    set_sam(page, 'pay.example.com/samtest', bank=False)
     sh, amt = open_sam()
     href, txt = paylink(page, '.sheet')
-    ok(href == 'https://revolut.me/samtest' and txt == 'Open their payment link' and f'Pay £{amt} and add the reference' in sh, f"Other links open as they are ({href})")
+    ok(href == 'https://pay.example.com/samtest' and txt == 'Open their payment link' and f'Pay £{amt} and add the reference' in sh, f"Other links open as they are ({href})")
 
     # ---------------- the friend's deposit, in the app
     page.evaluate("__t.st.pass = true; __t.st.payDet = {}; delete __t.st.dep[__t.me()]; __t.st.sheet = null; __t.st.arg = 'dep'; __t.st.screen = 'ppay'; __t.render()"); page.wait_for_timeout(250)
@@ -186,10 +196,10 @@ with sync_playwright() as p:
     page.evaluate("__t.st.pass = false; __t.go('settle')"); page.wait_for_timeout(300)
     tap(page, '#view [data-sheet="payDet"]', wait=300)
     sh = sheet(page)
-    ok('Monzo.me or PayPal.Me link (optional)' in sh and 'opens Monzo or PayPal with the amount filled in' in sh and 'With Premium' not in sh, "Payment details: an optional link, and what it does")
+    ok('Monzo.me, PayPal.Me or Revolut.me link (optional)' in sh and 'opens Monzo, PayPal or Revolut, with the amount filled in' in sh and '£250 a week' in sh and 'With Premium' not in sh, "Payment details: an optional link, and what it does")
     page.fill('#pdName', ''); page.fill('#pdSort', ''); page.fill('#pdAcct', ''); page.fill('#pdLink', '')
     tap(page, '.sheet [data-act="pdSave"]', wait=250)
-    ok('Add your bank details, or a Monzo.me or PayPal.Me link' in toast(page), "Payment details: asks for one or the other")
+    ok('Add your bank details, or a Monzo.me, PayPal.Me or Revolut.me link' in toast(page), "Payment details: asks for one or the other")
     page.fill('#pdLink', 'monzo'); tap(page, '.sheet [data-act="pdSave"]', wait=250)
     ok('Paste the whole link' in toast(page), "Payment details: checks the link")
     page.fill('#pdLink', 'monzo.me/samtest'); tap(page, '.sheet [data-act="pdSave"]', wait=300)
