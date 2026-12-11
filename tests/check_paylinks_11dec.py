@@ -19,27 +19,30 @@ with sync_playwright() as p:
     page.evaluate("__t.st.arg = 'dep'; __t.st.screen = 'ppay'; __t.render()"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
     ok('banking app' not in v and page.locator('#view [data-act="pbbOpen"]').count() == 0, "Deposit: no pay by bank")
-    ok(order(page, '#view') == ['PayPal', 'Revolut', 'Monzo'], f"Deposit: PayPal, Revolut, Monzo, in that order ({order(page, '#view')})")
-    ok('Other ways to pay: Bank transfer' in v and page.locator('#view [data-act="pPaid"]').count() == 1, "Then bank transfer, and 'I've paid'")
+    ok(order(page, '#view') == ['PayPal', 'Monzo', 'Revolut'], f"Deposit: PayPal, Monzo, Revolut, in that order ({order(page, '#view')})")
+    ok('No PayPal, Monzo or Revolut? Pay by bank transfer' in v and 'Other ways to pay' not in v and 'pay by card' not in v and page.locator('#view [data-act="pPaid"]').count() == 1, "Then one bank transfer line (no card line), and 'I've paid'")
+    page.evaluate("document.querySelector('#view [data-act=bankOpen]').click()"); page.wait_for_timeout(250)
+    v = page.inner_text('#view')
+    ok(all(x in v for x in ['Sort code', 'Account', 'Reference', 'Copy']) and 'Pay by bank transfer' not in v, "The bank transfer line opens the details in place")
     ok('In Revolut, type £' in v and 'PayPal and Monzo open with £' in v, "It says what fills in and what to type")
     # the friend's kitty top-up
     page.evaluate("__t.ACT.pTimeTo(4)"); page.wait_for_timeout(300)
     page.evaluate("__t.st.kTopT = 20; __t.ACT.kTopAsk(); __t.tabTo('kitty')"); page.wait_for_timeout(300)
-    ok(order(page, '#view') == ['PayPal', 'Revolut', 'Monzo'], f"Kitty top-up: the same order ({order(page, '#view')})")
+    ok(order(page, '#view') == ['PayPal', 'Monzo', 'Revolut'], f"Kitty top-up: the same order ({order(page, '#view')})")
     # settle up, from the friend to Sam
     page.evaluate("__t.st.screen = 'pmoney'; __t.render()"); page.wait_for_timeout(200)
     page.evaluate("__t.ACT.pTimeTo(5)"); page.wait_for_timeout(300)
     pid = page.evaluate("(__t.PAYS().find(x => x.from === __t.me() && x.to === 'SB') || {}).id")
     if pid:
         page.evaluate(f"__t.sheet('payPerson', '{pid}')"); page.wait_for_timeout(300)
-        ok(order(page, '.sheet') == ['PayPal', 'Revolut', 'Monzo'] and 'banking app' not in page.inner_text('.sheet'), f"Settle up: the same order, no pay by bank ({order(page, '.sheet')})")
+        ok(order(page, '.sheet') == ['PayPal', 'Monzo', 'Revolut'] and 'banking app' not in page.inner_text('.sheet'), f"Settle up: the same order, no pay by bank ({order(page, '.sheet')})")
         page.evaluate("__t.st.sheet = null; __t.render()")
     else:
         print("SKIP settle up (no payment to Sam in this example)")
     # the organiser's form: three boxes in that order
     page.evaluate("__t.ACT.timeTo(5); __t.sheet('payDet')"); page.wait_for_timeout(300)
     ids = page.evaluate("[...document.querySelectorAll('.sheet input[id^=pd_]')].map(e => e.id)")
-    ok(ids == ['pd_paypal', 'pd_revolut', 'pd_monzo'], f"How people pay you: PayPal, Revolut, Monzo boxes ({ids})")
+    ok(ids == ['pd_paypal', 'pd_monzo', 'pd_revolut'], f"How people pay you: PayPal, Monzo, Revolut boxes ({ids})")
     page.evaluate("__t.st.sheet = null; __t.render()")
     # FAQ
     page.evaluate("__t.sheet('faq')"); page.wait_for_timeout(300)

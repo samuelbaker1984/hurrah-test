@@ -124,13 +124,11 @@ with sync_playwright() as p:
     u = urlparse(href or '')
     q = parse_qs(u.query).get('d', [''])[0]
     ok(u.netloc == 'monzo.me' and u.path == f'/samtest/{amt}' and fits(q), f"Monzo: amount and reference in the link ({href})")
-    ok(txt == f'Pay £{amt} with Monzo' and 'Pay Sam with Monzo' in sh and 'No Monzo account? You can pay by card' in sh and 'Other ways to pay: Bank transfer' in sh, f"Monzo: one button, bank transfer as a small link ('{txt}')")
+    ok(txt == f'Pay £{amt} with Monzo' and 'Pay Sam with Monzo' in sh and 'pay by card' not in sh and 'No Monzo? Pay by bank transfer' in sh, f"Monzo: one button, bank transfer as one line under it ('{txt}')")
     ok(page.locator('.sheet a[data-paylink]').get_attribute('target') == '_blank' and 'Sort code' not in sh, "Monzo: opens outside the app; no bank details until asked")
-    tap(page, '.sheet [data-act="payWay"][data-arg$="|bank"]', wait=250)
+    tap(page, '.sheet [data-act="bankOpen"]', wait=250)
     sh = sheet(page)
-    ok('Pay Sam by bank transfer' in sh and 'Sort code' in sh and 'Other ways to pay: Monzo' in sh and ref_in(sh) == q, "Bank transfer chosen: details, same reference, Monzo as the other way")
-    tap(page, '.sheet [data-act="payWay"][data-arg$="|app"]', wait=250)
-    ok(paylink(page, '.sheet')[0] == href, "Back to Monzo")
+    ok('Bank transfer' in sh and 'Sort code' in sh and ref_in(sh) == q and paylink(page, '.sheet')[0] == href, "Bank transfer opens in place: details, same reference, Monzo still there")
 
     # Revolut (Samuel, 11 Dec): its page can't take the amount, so the button says what to type
     page.evaluate("__t.st.sheet = null; __t.render()")
@@ -138,7 +136,7 @@ with sync_playwright() as p:
     sh, amt = open_sam()
     href, txt = paylink(page, '.sheet')
     ok(href == 'https://revolut.me/samtest' and txt == f'Pay £{amt} with Revolut', f"Revolut: one button to their Revolut.me page ({href}, '{txt}')")
-    ok(f'In Revolut, type £{amt} and the reference' in sh and 'No Revolut account? You can pay by card' in sh and 'Other ways to pay: Bank transfer' in sh, "Revolut: says what to type, card for people without Revolut, bank transfer as the other way")
+    ok(f'In Revolut, type £{amt} and the reference' in sh and 'pay by card' not in sh and 'Pay by bank transfer' in sh, "Revolut: says what to type, bank transfer for people without it")
     page.evaluate("__t.st.sheet = null; __t.render()")
     set_sam(page, 'monzo.me/samtest')
 
@@ -162,14 +160,14 @@ with sync_playwright() as p:
     page.evaluate("__t.st.pass = true; __t.st.payDet = {}; delete __t.st.dep[__t.me()]; __t.st.sheet = null; __t.st.arg = 'dep'; __t.st.screen = 'ppay'; __t.render()"); page.wait_for_timeout(250)
     v = view(page)
     dl, dn = dep_label(page)
-    ok(f'Pay {dl} from your banking app' in v and 'Other ways to pay: PayPal, Revolut or Monzo · Bank transfer' in v and page.locator('#view [data-act="pPaid"]').count() == 0, f"Deposit (Premium): Pay {dl} from your banking app, then Monzo or bank transfer, no 'I've paid'")
+    ok(f'Pay {dl} from your banking app' in v and 'Other ways to pay: PayPal, Monzo or Revolut · Bank transfer' in v and page.locator('#view [data-act="pPaid"]').count() == 0, f"Deposit (Premium): Pay {dl} from your banking app, then Monzo or bank transfer, no 'I've paid'")
     pay_by_bank(page, 'Lloyds')
     v = view(page)
     ok('Paid from your banking app. Sam has been told.' in v and page.evaluate("__t.st.dep[__t.me()]") == 'paid', "Deposit: paid by bank and ticked off")
     page.evaluate("__t.st.pass = false; __t.st.dep[__t.me()] = undefined; __t.st.byBank = {}; __t.render()"); page.wait_for_timeout(200)
     v = view(page)
-    ok(f'Pay {dl} with Monzo' in v and 'Other ways to pay: Bank transfer' in v and 'Sample details: the buttons' in v and page.locator('#view a[data-paylink]').count() == 0 and page.locator('#view [data-act="pPaid"]').count() == 1, "Deposit (Free): Sam's sample Monzo first (never opened), and 'I've paid'")
-    tap(page, '#view [data-act="payWay"][data-arg$="|bank"]', wait=250)
+    ok(f'Pay {dl} with Monzo' in v and 'Pay by bank transfer' in v and 'Sample details: the buttons' in v and page.locator('#view a[data-paylink]').count() == 0 and page.locator('#view [data-act="pPaid"]').count() == 1, "Deposit (Free): Sam's sample Monzo first (never opened), and 'I've paid'")
+    tap(page, '#view [data-act="bankOpen"]', wait=250)
     v = view(page)
     ok('Bank transfer' in v and 'Sort code' in v and 'Sample details: the buttons' in v and fits(ref_in(v)) and page.locator('#view [data-act="pPaid"]').count() == 1, "Deposit (Free): Sam's bank details a tap away, and 'I've paid'")
     page.evaluate("__t.st.payWay = {}"); set_sam(page, 'monzo.me/samtest')
@@ -196,10 +194,11 @@ with sync_playwright() as p:
     page.evaluate("__t.st.pass = false; __t.go('settle')"); page.wait_for_timeout(300)
     tap(page, '#view [data-sheet="payDet"]', wait=300)
     sh = sheet(page)
-    ok('Payment links (optional)' in sh and sh.find('PayPal') < sh.find('Revolut') < sh.find('Monzo') and 'Friends get a button for each, in this order' in sh and '£250 a week' in sh and 'With Premium' not in sh, "Payment details: an optional link, and what it does")
+    ok('Payment links (optional)' in sh and sh.find('PayPal') < sh.find('Monzo') < sh.find('Revolut') and 'Friends see a button for each one you add' in sh and 'Anyone without PayPal, Monzo or Revolut pays you by bank transfer' in sh and 'With Premium' not in sh, "Payment details: an optional link, and what it does")
     page.fill('#pdName', ''); page.fill('#pdSort', ''); page.fill('#pdAcct', ''); [page.fill(f'#pd_{x}', '') for x in ('paypal', 'revolut', 'monzo')]
     tap(page, '.sheet [data-act="pdSave"]', wait=250)
-    ok('Add your bank details, or a PayPal, Revolut or Monzo link' in toast(page), "Payment details: asks for one or the other")
+    ok('Add your bank details' in toast(page), "Payment details: bank details are required (11 Dec, 420)")
+    page.fill('#pdName', 'Sam Baker'); page.fill('#pdSort', '040004'); page.fill('#pdAcct', '12345678')
     page.fill('#pd_monzo', 'monzo'); tap(page, '.sheet [data-act="pdSave"]', wait=250)
     ok('Paste your whole Monzo link' in toast(page), "Payment details: checks the link")
     page.fill('#pd_monzo', 'paypal.me/samtest'); tap(page, '.sheet [data-act="pdSave"]', wait=250)
@@ -207,7 +206,7 @@ with sync_playwright() as p:
     page.fill('#pd_monzo', '')
     page.fill('#pd_monzo', 'monzo.me/samtest'); tap(page, '.sheet [data-act="pdSave"]', wait=300)
     v = view(page)
-    ok('monzo.me/samtest' in v and 'They get a button to pay you with Monzo' in v and 'Changed just now' in v and '04-00-04' not in v, "Link only: saved, and what it does for them")
+    ok('monzo.me/samtest' in v and 'They get a button to pay you with Monzo' in v and 'Changed just now' in v, "Link and bank details: saved, and what it does for them")
     tap(page, '#view [data-sheet="payDet"]', wait=300)
     page.fill('#pdName', 'Sam Baker'); page.fill('#pdSort', '040004'); page.fill('#pdAcct', '12345678')
     tap(page, '.sheet [data-act="pdSave"]', wait=300)
@@ -227,14 +226,14 @@ with sync_playwright() as p:
     if who:
         tap(page, '.sheet [data-act="remindPay"]', wait=300)
         rem = sheet(page)
-        lm = re.search(r'Pay me with Monzo at (https://monzo\.me/[^\s,]+)', rem)  # 10 Dec: the organiser's own ways to pay, in the message
+        lm = re.search(r'Monzo: (https://monzo\.me/[^\s,]+)', rem)  # 10 Dec: the organiser's own ways to pay, in the message
         lu = urlparse(lm.group(1).rstrip('.')) if lm else None
         ok(lu is not None and lu.path == f"/samtest/{who.group(2).replace(',', '')}" and fits(parse_qs(lu.query).get('d', [''])[0]), f"Reminder: the link with their amount and reference ({lm.group(1) if lm else None})")
         tap(page, '.sheet [data-close]', wait=300)
     page.evaluate("__t.st.remD = {}; __t.st.sheet = null; __t.render()"); page.wait_for_timeout(150)
     tap(page, '#view [data-act="remindAll"]', wait=300)
     rem = sheet(page)
-    ok('Pay me with Monzo at https://monzo.me/samtest' in rem and 'monzo.me/samtest/' not in rem, "Group reminder: the link without an amount")
+    ok('Monzo: https://monzo.me/samtest' in rem and 'monzo.me/samtest/' not in rem, "Group reminder: the link without an amount")
     page.evaluate("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(150)
     # Premium: what Sam's details do, and Sam pays someone by bank
     page.evaluate("__t.st.pass = true; __t.render()"); page.wait_for_timeout(200)
@@ -264,7 +263,7 @@ with sync_playwright() as p:
     page.evaluate("__t.st.payDet = {}; __t.st.payWay = {}; __t.render()"); page.wait_for_timeout(200)
     v = view(page)
     ok(re.search(r'Pay £\d+ with Monzo', v) is not None and 'Sample details: the buttons' in v and page.locator('#view a[data-paylink]').count() == 0, "Friend's web page: Sam's sample Monzo when Sam has none of his own (never opened)")
-    page.locator('#view [data-act="payWay"][data-arg$="|bank"]').first.click(); page.wait_for_timeout(250)
+    page.locator('#view [data-act="bankOpen"]').first.click(); page.wait_for_timeout(250)
     v = view(page)
     ok('Bank transfer' in v and 'Sort code' in v and 'Sample details: the buttons' in v and fits(ref_in(v)), "Friend's web page: sample bank details a tap away")
     page.screenshot(path='/tmp/ways_guest.png', full_page=False)
@@ -278,7 +277,7 @@ with sync_playwright() as p:
     ok(page.evaluate("Math.ceil(1499 / 10) / 100") == 1.5, "Split for 10: £1.50 each")
     # plain words: nobody reads "pay by bank", "two taps", "regulated" or "TBC" anywhere in the page's text
     html = open(__import__('common').REPO, encoding='utf-8').read()
-    words = [w for w in ['by bank in', 'Pay by bank', 'Paid by bank', 'two taps', 'regulated payment partner', 'TBC'] if w in html.split('<script>')[1]]
+    words = [w for w in ['by bank in', 'Pay by bank', 'Paid by bank', 'two taps', 'regulated payment partner', 'TBC'] if (w != 'Pay by bank' and w in html.split('<script>')[1]) or (w == 'Pay by bank' and re.search(r'Pay by bank(?! transfer)', html.split('<script>')[1]))]
     ok(not words, f"Plain words: none of these left in the app's text: {words}")
     ok(not errs, f"No page errors (organiser): {errs}")
     b.close()

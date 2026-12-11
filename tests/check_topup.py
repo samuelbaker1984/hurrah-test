@@ -166,7 +166,7 @@ with sync_playwright() as p:
     # Free: bank transfer, then "I've paid", which waits for the keeper
     page.evaluate("() => { __t.st.pass = false; __t.st.kTopPaid = {}; __t.st.byBank = {}; __t.st.sheet = null; __t.render(); }"); page.wait_for_timeout(300)
     ok(re.search(r'with Monzo', page.inner_text('#view')) is not None, "Friend (Free): Sam's Monzo first for the top-up (v62 test)")
-    page.locator('#view [data-act="payWay"][data-arg$="|bank"]').first.click(); page.wait_for_timeout(250)
+    page.locator('#view [data-act="bankOpen"]').first.click(); page.wait_for_timeout(250)
     ok('Sort code' in page.inner_text('#view'), "Friend (Free): Sam's bank details a tap away")
     page.locator('[data-act="pKTop"]').click(); page.wait_for_timeout(300)
     v2 = page.inner_text('#view')

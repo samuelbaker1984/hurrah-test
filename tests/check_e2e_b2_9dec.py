@@ -70,7 +70,7 @@ with sync_playwright() as p:
     v = page.inner_text('#view')
     i_pay, i_how = v.find('Pay £'), v.lower().find('how your deposit is worked out')
     ok(0 < i_pay < i_how, f"Pay your deposit: the pay button before the breakdown ({i_pay}, {i_how})")
-    ok(re.search(r'Pay £\d+ with Monzo', v) is not None and 'Other ways to pay: Bank transfer' in v, "Without Premium: Sam's Monzo first, then bank transfer")
+    ok(re.search(r'Pay £\d+ with Monzo', v) is not None and 'Pay by bank transfer' in v, "Without Premium: Sam's Monzo first, then bank transfer")
     ok(page.locator('#view a[href*="monzo.me"]').count() == 0, "Sample details never open a real Monzo page")
     tap(page, '#view button.btn.sm', wait=300)
     ok('Sample details' in page.inner_text('.toast'), "...it says it's a sample instead")
@@ -78,7 +78,7 @@ with sync_playwright() as p:
         ok('Flights aren’t in it: everyone books their own.' in v, "The deposit says flights aren't in it")
     page.evaluate("__t.st.pass = true; __t.render()"); page.wait_for_timeout(250)
     v = page.inner_text('#view')
-    ok(re.search(r'Pay £\d+ from your banking app', v) is not None and re.search(r'Other ways to pay: PayPal, Revolut or Monzo · Bank transfer', v) is not None, "With Premium: banking app, then Monzo, then bank transfer")
+    ok(re.search(r'Pay £\d+ from your banking app', v) is not None and re.search(r'Other ways to pay: PayPal, Monzo or Revolut · Bank transfer', v) is not None, "With Premium: banking app, then Monzo, then bank transfer")
     ok(not errs, f"No page errors ({errs[:3]})")
     b.close()
 
