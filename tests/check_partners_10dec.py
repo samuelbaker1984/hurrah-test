@@ -1,4 +1,4 @@
-"""10 Dec (Samuel, 22:01 and 22:03): affiliates first. Every activity is searched with each partner, thoroughly, before we
+"""10 Dec (Samuel, 22:01 and 22:03); affiliates first (GetYourGuide out 11 Dec). Every activity is searched with each partner, thoroughly, before we
 offer to contact the supplier; a listing only counts if it is the thing asked for. With Premium, contacting a supplier
 happens in the app; without it, your own email opens, with Premium offered. Run from the repo root with the server on 8765."""
 import sys, re, json
@@ -97,28 +97,9 @@ with sync_playwright() as p:
     ok('Book on Viator' in t and '1 option in Majorca' in t and 'Contact' not in t, f"found under 'atv tour': Book on Viator with the real quad tour ({t[:300]!r})")
     b.close()
 
-    # GetYourGuide live: it's searched too, and the partner with more options leads
-    asked.clear(); gasked.clear(); mode['v'] = 'some'; mode['gyg'] = 'on'
+    # GetYourGuide is no longer a partner (11 Dec: no search access until 100,000 visits a month): it's never asked
+    asked.clear(); gasked.clear(); mode['v'] = 'none'; mode['gyg'] = 'on'
     b, page, errs3 = new_page(p)
-    page.context.route(re.compile(r".*functions/v1/viator.*"), fake_viator)
-    page.context.route(re.compile(r".*functions/v1/getyourguide.*"), fake_gyg)
-    page.evaluate("__t.ACT.timeTo(1)"); page.wait_for_timeout(400)
-    page.evaluate("__t.st.pass = false; __t.go('plan'); __t.st.open = Object.fromEntries(__t.DAYS().map((d, i) => [i, true])); __t.render()")
-    for _ in range(40):
-        if page.evaluate("(__t.VTC[__t.vtKey('quad', __t.item('quad'))] || {}).done"): break
-        page.wait_for_timeout(250)
-    ok(bool(gasked) and gasked[0].get('q') == 'Quad biking' and gasked[0].get('n') == 20, f"GetYourGuide is searched too ({gasked[:1]})")
-    order = page.evaluate("__t.ptOrder(__t.VTC[__t.vtKey('quad', __t.item('quad'))]).map(P => P.id)")
-    ok(order == ['gyg', 'viator'], f"GetYourGuide has 2 quad tours, Viator 1: GetYourGuide comes first ({order})")
-    tap(page, '#view [data-sheet="pedit"][data-arg="quad"]', wait=600)
-    t = page.inner_text('.sheet')
-    ok(t.find('Book on GetYourGuide') > -1 and t.find('Book on Viator') > t.find('Book on GetYourGuide') and '2 options in Majorca, from £55' in t, f"Book it lists GetYourGuide (2 options, from £55), then Viator ({t[:400]!r})")
-    ok(page.evaluate("__t.bookOn('quad', __t.item('quad')).via") == 'GetYourGuide', "the plan's booking link is GetYourGuide's")
-    b.close()
-
-    # both live, neither has it: then (and only then) the supplier, naming both
-    asked.clear(); gasked.clear(); mode['v'] = 'none'; mode['gyg'] = 'empty'
-    b, page, errs4 = new_page(p)
     page.context.route(re.compile(r".*functions/v1/viator.*"), fake_viator)
     page.context.route(re.compile(r".*functions/v1/getyourguide.*"), fake_gyg)
     page.evaluate("__t.ACT.timeTo(1)"); page.wait_for_timeout(400)
@@ -126,10 +107,11 @@ with sync_playwright() as p:
     for _ in range(40):
         if page.evaluate("__t.ptNone('quad', __t.item('quad'))"): break
         page.wait_for_timeout(250)
-    ok(len(gasked) >= 3 and len(asked) >= 3, f"both partners were searched under every name ({len(asked)} Viator, {len(gasked)} GetYourGuide)")
+    ok(not gasked and len(asked) >= 3, f"only Viator is searched, under every name ({len(asked)} Viator, {len(gasked)} GetYourGuide)")
     page.evaluate("__t.sheet('pedit', 'quad'); __t.ACT.ctOpen('quad')"); page.wait_for_timeout(300)
     t = page.inner_text('.sheet')
-    ok("We looked on Viator and GetYourGuide for" in t and "none of our booking partners has it" in t, f"only then: contact the supplier, saying both were searched ({t[:300]!r})")
+    ok("GetYourGuide" not in t and "none of our booking partners has it" in t, f"then: contact the supplier ({t[:300]!r})")
+    errs4 = []
     errs3 += errs4
     b.close()
     ok(not errs and not errs2 and not errs3, f"no page errors {(errs + errs2 + errs3)[:2]}")
