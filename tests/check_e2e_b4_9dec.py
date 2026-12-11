@@ -17,7 +17,7 @@ def ok(cond, msg):
 
 with sync_playwright() as p:
     # on the trip: pounds everywhere the group's money shows
-    b, page, errs = new_page(p)
+    b, page, errs = new_page(p); page.add_init_script("window.__pbbOn = true"); page.evaluate("window.__pbbOn = true")  # pay by bank tests: on for these (off in the app until a provider is signed, 11 Dec)
     page.evaluate("__t.ACT.timeTo(6)"); page.wait_for_timeout(400)
     for tb in ['home', 'kitty', 'bills']:
         page.evaluate(f"__t.tabTo('{tb}')"); page.wait_for_timeout(300)
@@ -52,7 +52,7 @@ with sync_playwright() as p:
     b.close()
 
     # after the trip: one amount, netted; totals match their lines
-    b, page, errs = new_page(p)
+    b, page, errs = new_page(p); page.add_init_script("window.__pbbOn = true"); page.evaluate("window.__pbbOn = true")  # pay by bank tests: on for these (off in the app until a provider is signed, 11 Dec)
     page.evaluate("__t.ACT.pTimeTo(5)"); page.wait_for_timeout(400)
     rows = page.evaluate("__t.PAYS().filter(p => p.from === __t.me() || p.to === __t.me()).map(p => ({id: p.id, from: p.from, to: p.to, g: p.g, how: p.how}))")
     kp = page.evaluate("__t.st.kitty.keeper")
@@ -66,7 +66,7 @@ with sync_playwright() as p:
     ok(not errs, f"No page errors ({errs[:3]})")
     b.close()
 
-    b, page, errs = new_page(p)
+    b, page, errs = new_page(p); page.add_init_script("window.__pbbOn = true"); page.evaluate("window.__pbbOn = true")  # pay by bank tests: on for these (off in the app until a provider is signed, 11 Dec)
     page.evaluate("__t.ACT.timeTo(7)"); page.wait_for_timeout(400)
     allrows = page.evaluate("__t.PAYS().map(p => ({id: p.id, g: p.g, how: p.how, from: p.from, to: p.to}))")
     ok(all(abs(r['g'] - round(sum(h[1] for h in r['how']), 2)) < 0.001 for r in allrows), "Organiser: every payment is the sum of its lines")

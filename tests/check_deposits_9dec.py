@@ -25,7 +25,7 @@ def money(t):
 
 with sync_playwright() as p:
     # ---- organiser: before locking, the deposit is a live estimate, item by item
-    b, page, errs = new_page(p)
+    b, page, errs = new_page(p); page.add_init_script("window.__pbbOn = true"); page.evaluate("window.__pbbOn = true")  # pay by bank tests: on for these (off in the app until a provider is signed, 11 Dec)
     page.evaluate("__t.ACT.timeTo(3)"); page.wait_for_timeout(400)
     lines = page.evaluate("__t.depLines()")
     dep = page.evaluate("__t.depOf()")
@@ -65,7 +65,7 @@ with sync_playwright() as p:
     b.close()
 
     # ---- a friend pays their deposit
-    b, page, errs = new_page(p)
+    b, page, errs = new_page(p); page.add_init_script("window.__pbbOn = true"); page.evaluate("window.__pbbOn = true")  # pay by bank tests: on for these (off in the app until a provider is signed, 11 Dec)
     page.evaluate("__t.ACT.pTimeTo(3)"); page.wait_for_timeout(400)
     page.evaluate("delete __t.st.dep[__t.me()]; __t.st.sheet = null; __t.st.arg = 'dep'; __t.st.screen = 'ppay'; __t.render()"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
@@ -89,7 +89,7 @@ with sync_playwright() as p:
     b.close()
 
     # ---- costs under the plan: the organiser gives the difference back
-    b, page, errs = new_page(p)
+    b, page, errs = new_page(p); page.add_init_script("window.__pbbOn = true"); page.evaluate("window.__pbbOn = true")  # pay by bank tests: on for these (off in the app until a provider is signed, 11 Dec)
     page.evaluate("__t.ACT.timeTo(5)"); page.wait_for_timeout(400)
     sv = page.evaluate("__t.saving()")
     ok(sv >= 0.5, f"Bookings came in under the plan in the example: £{sv} each")
@@ -117,7 +117,7 @@ with sync_playwright() as p:
     b.close()
 
     # ---- friends: how the deposit is worked out, and where a saving went
-    b, page, errs = new_page(p)
+    b, page, errs = new_page(p); page.add_init_script("window.__pbbOn = true"); page.evaluate("window.__pbbOn = true")  # pay by bank tests: on for these (off in the app until a provider is signed, 11 Dec)
     page.evaluate("__t.ACT.pTimeTo(3)"); page.wait_for_timeout(400)
     page.evaluate("delete __t.st.dep[__t.me()]; __t.st.sheet = null; __t.st.arg = 'dep'; __t.st.screen = 'ppay'; __t.render()"); page.wait_for_timeout(300)
     v = page.inner_text('#view')

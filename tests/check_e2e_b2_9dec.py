@@ -22,7 +22,7 @@ CHK = 'Says they’ve paid – check your bank'
 
 with sync_playwright() as p:
     # the friend's invite
-    b, page, errs = new_page(p)
+    b, page, errs = new_page(p); page.add_init_script("window.__pbbOn = true"); page.evaluate("window.__pbbOn = true")  # pay by bank tests: on for these (off in the app until a provider is signed, 11 Dec)
     page.goto(common.BASE + '?invite'); page.wait_for_timeout(600)
     # 10 Dec: flights are live prices now, so the sample has none until the organiser adds one (as if they had: £120)
     page.evaluate("__t.st.flights = 120; __t.st.flLater = false; __t.st.noFl = false; __t.render()"); page.wait_for_timeout(200)
@@ -64,7 +64,7 @@ with sync_playwright() as p:
     b.close()
 
     # the friend's deposit
-    b, page, errs = new_page(p)
+    b, page, errs = new_page(p); page.add_init_script("window.__pbbOn = true"); page.evaluate("window.__pbbOn = true")  # pay by bank tests: on for these (off in the app until a provider is signed, 11 Dec)
     page.evaluate("__t.ACT.pTimeTo(2)"); page.wait_for_timeout(400)
     page.evaluate("__t.st.pass = false; __t.go('ppay')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
@@ -78,12 +78,12 @@ with sync_playwright() as p:
         ok('Flights aren’t in it: everyone books their own.' in v, "The deposit says flights aren't in it")
     page.evaluate("__t.st.pass = true; __t.render()"); page.wait_for_timeout(250)
     v = page.inner_text('#view')
-    ok(re.search(r'Pay £\d+ from your banking app', v) is not None and re.search(r'Other ways to pay: Monzo · Bank transfer', v) is not None, "With Premium: banking app, then Monzo, then bank transfer")
+    ok(re.search(r'Pay £\d+ from your banking app', v) is not None and re.search(r'Other ways to pay: PayPal, Revolut or Monzo · Bank transfer', v) is not None, "With Premium: banking app, then Monzo, then bank transfer")
     ok(not errs, f"No page errors ({errs[:3]})")
     b.close()
 
     # the organiser's side
-    b, page, errs = new_page(p)
+    b, page, errs = new_page(p); page.add_init_script("window.__pbbOn = true"); page.evaluate("window.__pbbOn = true")  # pay by bank tests: on for these (off in the app until a provider is signed, 11 Dec)
     page.evaluate("__t.ACT.timeTo(4)"); page.wait_for_timeout(400)
     who = page.evaluate("(() => { const ids = __t.st.dep ? Object.keys(__t.st.dep).filter(i => i !== 'SB' && __t.st.dep[i] !== 'paid') : []; return ids[0] || null; })()")
     if not who:

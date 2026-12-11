@@ -25,7 +25,7 @@ BRIEF = ("Jake's stag, 12 of us, Lisbon in June for 3 nights, around £450 each 
          "He'd love go-karting and a boat party. Please bring passports.")
 
 with sync_playwright() as p:
-    b, page, errs = new_page(p)
+    b, page, errs = new_page(p); page.add_init_script("window.__pbbOn = true"); page.evaluate("window.__pbbOn = true")  # pay by bank tests: on for these (off in the app until a provider is signed, 11 Dec)
     page.click('[data-go="brief"]')
     ok('Step 1 of' not in view(page), "No setup step counter on the brief")
     page.fill('#notes', BRIEF); page.wait_for_timeout(200)
@@ -85,7 +85,7 @@ with sync_playwright() as p:
     b.close()
 
     # a must-do with no place goes on Home (the test map finds nothing for 'medieval joust')
-    b, page, errs = new_page(p)
+    b, page, errs = new_page(p); page.add_init_script("window.__pbbOn = true"); page.evaluate("window.__pbbOn = true")  # pay by bank tests: on for these (off in the app until a provider is signed, 11 Dec)
     page.click('[data-go="brief"]')
     page.fill('#notes', "Sam's stag, 10 of us, Krakow in May, 2 nights, £300 each including flights from London. He wants a medieval joust.")
     page.wait_for_timeout(200); page.click('#buildBtn'); page.wait_for_timeout(900)
@@ -112,7 +112,7 @@ with sync_playwright() as p:
     b.close()
 
     # friend
-    b, page, errs = new_page(p)
+    b, page, errs = new_page(p); page.add_init_script("window.__pbbOn = true"); page.evaluate("window.__pbbOn = true")  # pay by bank tests: on for these (off in the app until a provider is signed, 11 Dec)
     page.goto(common.BASE + '?invite'); page.wait_for_timeout(600)
     page.fill('#gname', 'Alex'); page.wait_for_timeout(100)
     page.click('[data-act="gJoin"]'); page.wait_for_timeout(300)

@@ -15,7 +15,7 @@ def ok(cond, msg):
 
 
 with sync_playwright() as p:
-    b, page, errs = new_page(p)
+    b, page, errs = new_page(p); page.add_init_script("window.__pbbOn = true"); page.evaluate("window.__pbbOn = true")  # pay by bank tests: on for these (off in the app until a provider is signed, 11 Dec)
     page.evaluate("__t.ACT.timeTo(6)")          # stage 7: on the trip
     page.wait_for_timeout(300)
     page.evaluate("__t.tabTo('kitty')")
@@ -141,7 +141,7 @@ with sync_playwright() as p:
     ctx = br.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
     ctx.route(re.compile(r".*127\.0\.0\.1:8765/(index\.html)?(\?.*)?$"), serve_in_kitty)
     ctx.route(re.compile(r".*(overpass|docs\.google\.com|nominatim).*"), common.block)
-    page = ctx.new_page(); errs = []
+    page = ctx.new_page(); errs = []; page.add_init_script("window.__pbbOn = true")  # pay by bank on for this check (off in the app for now, 11 Dec)
     page.on("pageerror", lambda e: errs.append(str(e)))
     page.goto(common.BASE); page.evaluate("localStorage.clear()"); page.goto(common.BASE); page.wait_for_timeout(400)
     page.evaluate("__t.ACT.pTimeTo(4)"); page.wait_for_timeout(300)

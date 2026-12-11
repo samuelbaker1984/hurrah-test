@@ -32,8 +32,8 @@ with sync_playwright() as p:
     page.evaluate("__t.sheet('payDet')"); page.wait_for_timeout(200)
     t = page.inner_text('.sheet')
     ok('made-up details' not in t and 'Only the people who owe you' not in t and 'Saved on this phone only' in t, "Payment details sheet: says where they're kept")
-    ok('Friends get a button' not in t and 'We put the link in your reminders' in t, "Payment details sheet: no friends' pay button promised")
-    page.fill('#pdName', 'Brian Smith'); page.fill('#pdSort', '040004'); page.fill('#pdAcct', '12345678'); page.fill('#pdLink', 'monzo.me/briansmith')
+    ok('Friends get a button' not in t and 'We put the links in your reminders' in t, "Payment details sheet: no friends' pay button promised")
+    page.fill('#pdName', 'Brian Smith'); page.fill('#pdSort', '040004'); page.fill('#pdAcct', '12345678'); page.fill('#pd_monzo', 'monzo.me/briansmith')
     page.click('.sheet [data-act="pdSave"]'); page.wait_for_timeout(300)
     ok('Saved on this phone' in page.inner_text('body'), "Saving says where they're kept")
 
@@ -41,10 +41,10 @@ with sync_playwright() as p:
     m = page.evaluate("__t.remindMsg('deposit')")
     ok('How to pay me' not in m and 'Pay me with Monzo at https://monzo.me/briansmith/' in m and 'sort code' in m and '12345678' in m and 'with your name as the reference' in m, f"Group reminder: real ways to pay ({m})")
     # Revolut (11 Dec): the link can't carry the amount, so the reminder says what to type
-    page.evaluate("__t.st.payDet.SB = {...__t.st.payDet.SB, link: 'revolut.me/briansmith'}")
+    page.evaluate("__t.st.payDet.SB = {...__t.st.payDet.SB, links: {revolut: 'revolut.me/briansmith'}}")
     mr = page.evaluate("__t.remindMsg('deposit')")
     ok('Pay me with Revolut at https://revolut.me/briansmith (type £' in mr, f"Revolut in a reminder: the link and the amount to type ({mr})")
-    page.evaluate("__t.st.payDet.SB = {...__t.st.payDet.SB, link: 'monzo.me/briansmith'}")
+    page.evaluate("__t.st.payDet.SB = {...__t.st.payDet.SB, links: {monzo: 'monzo.me/briansmith'}}")
     m1 = page.evaluate(f"__t.remindMsg('p:{friend}')")
     ok('reference ' in m1 and 'DEPOSIT' in m1, f"One person's reminder: their own reference ({m1})")
     page.evaluate("__t.st.payDet = {}; __t.sheet('remindFree', 'deposit')"); page.wait_for_timeout(200)

@@ -50,7 +50,7 @@ with sync_playwright() as p:
     tap(page, '#view [data-sheet="gpay"]', wait=300)  # Samuel, 9 Dec: Add Premium asks for payment straight away
     ok('Google Play' in page.inner_text('.sheet') and 'nothing is charged' in page.inner_text('.sheet'), "Add Premium opens the store's payment step")
     tap(page, '.sheet [data-act="premYes"]', wait=400)
-    ok(page.evaluate("__t.st.pass") is True and 'Friends can now pay you from their banking app' in page.inner_text('.toast'), "Add Premium: on, with a plain message")
+    ok(page.evaluate("__t.st.pass") is True and 'Premium added' in page.inner_text('.toast') and 'banking app' not in page.inner_text('.toast'), "Add Premium: on, with a plain message (no pay by bank for now)")
     ok(page.evaluate("__t.st.split") is True, "The split is kept after adding Premium")
     # account menu: Premium row once locked
     page.evaluate("__t.st.pass = false; __t.st.screen = 'home'; __t.sheet('acct')"); page.wait_for_timeout(300)
