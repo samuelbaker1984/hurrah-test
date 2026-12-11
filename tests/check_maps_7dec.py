@@ -162,7 +162,8 @@ with sync_playwright() as p:
     ok("Help us find" not in t and "Search again" not in t and "Please check this is right" not in t, "no help card or 'Please check this is right' in the itinerary")
     page.evaluate("Object.values(__t.st.swaps).forEach(x => { if (x && x.must && x.sup && x.mm && !x.mine) x.loose = true; }); __t.render()")
     loose = page.evaluate("Object.entries(__t.st.swaps).filter(([k, x]) => x && x.must && x.loose).map(([k]) => k)")
-    ok(len(loose) >= 1, f"a must-do matched loosely ({loose})")
+    far = page.evaluate("__t.allItems().some(([, it]) => it.must && (it.nf || it.ph))")
+    ok(len(loose) >= 1 or far, f"a must-do matched loosely ({loose}), or, since item 449 (11 Dec), shows not found when its only places are over 50 km away (this fixture's karting is 1,415 km away)")
     if loose:
         k = loose[0]
         row = page.locator(f'#view [data-sheet="pedit"][data-arg="{k}"]')
