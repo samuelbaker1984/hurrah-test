@@ -39,7 +39,7 @@ with sync_playwright() as p:
     page.evaluate("__t.st.d = Object.assign({}, __t.st.d || {}, {n: null}); __t.st.screen = 'premium'; __t.render()")
     page.wait_for_timeout(200)
     v = page.inner_text('#view')
-    ok("easy to share between your group" in v and "£14.99 for the whole" in v, "Premium page, group size unknown: the total, easy to share")
+    ok("easy to share between your group" in v and "£9.99 for the whole" in v, "Premium page, group size unknown: the total, easy to share")
 
     # 3. a real brief: 10 people, Amy goes free, so 9 pay
     page.evaluate("__t.st.screen = 'start'; __t.render()")
@@ -95,10 +95,10 @@ with sync_playwright() as p:
     page.evaluate("__t.st.screen = 'premium'; __t.render()")
     page.wait_for_timeout(200)
     v = page.inner_text('#view')
-    ok("£14.99 for the whole hen do, or £1.67 each split across the 9 of you paying" in v, f"Premium page: the split for the 9 paying ({re.search(r'£14.99[^.]*', v).group(0) if '£14.99' in v else 'none'})")
+    ok("£9.99 for the whole hen do, or £1.11 each split across the 9 of you paying" in v, f"Premium page: the split for the 9 paying ({re.search(r'£9.99[^.]*', v).group(0) if '£9.99' in v else 'none'})")
     page.evaluate("__t.sheet('upgrade')")
     page.wait_for_timeout(200)
-    ok("£1.67 each split across the 9 of you paying" in page.inner_text('body'), "Upgrade sheet: the same split")
+    ok("£1.11 each split across the 9 of you paying" in page.inner_text('body'), "Upgrade sheet: the same split")
     page.evaluate("__t.st.sheet = null; __t.render()")
 
     # save, then the locked itinerary: tapping an item opens its details

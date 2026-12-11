@@ -2,7 +2,7 @@
 and small links for the others: paying straight from your banking app for Premium groups (open banking,
 simulated here: pick your bank, approve, ticked off), then the payee's Monzo.me or PayPal.Me link with the amount filled in,
 then bank transfer. "I've paid" only for the manual ways. References fit the 18 characters UK banks
-allow. Payment details take bank details plus an optional link. Premium is £14.99 and leads with
+allow. Payment details take bank details plus an optional link. Premium is £9.99 and leads with
 paying from your banking app. Plain words only: never "pay by bank" (Samuel, 9 Dec, 09:07)."""
 import re
 from urllib.parse import urlparse, parse_qs
@@ -267,14 +267,14 @@ with sync_playwright() as p:
     v = view(page)
     ok('Bank transfer' in v and 'Sort code' in v and 'Sample details: the buttons' in v and fits(ref_in(v)), "Friend's web page: sample bank details a tap away")
     page.screenshot(path='/tmp/ways_guest.png', full_page=False)
-    # Premium: £14.99, pay by bank first
+    # Premium: £9.99, pay by bank first
     page.evaluate("__t.st.locked = false; __t.go('premium')"); page.wait_for_timeout(300)
     v = view(page)
-    ok('Friends pay you from their banking app, and it’s ticked off for you' in v and '£14.99' in v and '£9.99' not in v, "Premium page: paying from the banking app leads the table; £14.99")
+    ok('Friends pay you from their banking app, and it’s ticked off for you' in v and '£9.99' in v and '£14.99' not in v, "Premium page: paying from the banking app leads the table; £14.99")
     page.evaluate("__t.sheet('upgrade')"); page.wait_for_timeout(300)
     sh = sheet(page)
-    ok(sh.find('Friends pay you straight from their banking app, and it’s ticked off for you') > -1 and sh.find('Friends pay you straight') < sh.find('We email suppliers') and '£14.99' in sh, "Upgrade sheet: pay by bank is the first benefit; £14.99")
-    ok(page.evaluate("Math.ceil(1499 / 10) / 100") == 1.5, "Split for 10: £1.50 each")
+    ok(sh.find('Friends pay you straight from their banking app, and it’s ticked off for you') > -1 and sh.find('Friends pay you straight') < sh.find('We email suppliers') and '£9.99' in sh, "Upgrade sheet: pay by bank is the first benefit; £9.99")
+    ok(page.evaluate("Math.ceil(999 / 10) / 100") == 1.0, "Split for 10: £1.00 each")
     # plain words: nobody reads "pay by bank", "two taps", "regulated" or "TBC" anywhere in the page's text
     html = open(__import__('common').REPO, encoding='utf-8').read()
     words = [w for w in ['by bank in', 'Pay by bank', 'Paid by bank', 'two taps', 'regulated payment partner', 'TBC'] if (w != 'Pay by bank' and w in html.split('<script>')[1]) or (w == 'Pay by bank' and re.search(r'Pay by bank(?! transfer)', html.split('<script>')[1]))]

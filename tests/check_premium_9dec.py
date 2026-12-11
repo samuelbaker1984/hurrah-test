@@ -1,7 +1,7 @@
 """Free vs Premium after locking the guest list (Samuel, 9 Dec): it fits on one phone screen without
 scrolling, with the split on or off; a red cross where a plan doesn't include something and a green tick
 where it does; it leads with friends paying from their banking app; when the organiser splits it, it says
-they pay £14.99 now and everyone pays them back (with their deposit unless they change it), and each friend's app fee is the
+they pay £9.99 now and everyone pays them back (with their deposit unless they change it), and each friend's app fee is the
 new price split; the account menu has Premium once the list is locked (the screen points there)."""
 import re
 
@@ -24,7 +24,7 @@ with sync_playwright() as p:
     b, page, errs = new_page(p)
     page.evaluate("__t.ACT.timeTo(3)"); page.wait_for_timeout(400)
     page.evaluate("__t.go('lock')"); page.wait_for_timeout(300)
-    ok('£14.99' not in page.inner_text('#view'), "Lock screen: no Premium price yet")
+    ok('£9.99' not in page.inner_text('#view'), "Lock screen: no Premium price yet")
     tap(page, '#view [data-act="lock"]', wait=400)
     ok(page.evaluate("__t.st.screen") == 'premium', "Locking opens Free vs Premium")
     v = page.inner_text('#view')
@@ -42,9 +42,9 @@ with sync_playwright() as p:
     s0 = page.evaluate("__t.share()")
     tap(page, '#view [data-act="split"]', wait=250)
     s1 = page.evaluate("__t.share()")
-    ok(each and abs((s1 - s0) - float(each)) < 0.005, f"Each friend's app fee is the £14.99 split (£{each}), not the old £9.99 one: {s1 - s0:.2f}")
+    ok(each and abs((s1 - s0) - float(each)) < 0.005, f"Each friend's app fee is the £9.99 split (£{each}), not the £14.99 one: {s1 - s0:.2f}")
     v = page.inner_text('#view')
-    ok(f'You pay £14.99 now. Everyone pays you back £{each} with their deposit.' in v and 'Change' in v, f"Split on: you pay £14.99 now, and everyone pays £{each} back with their deposit (or Change)")
+    ok(f'You pay £9.99 now. Everyone pays you back £{each} with their deposit.' in v and 'Change' in v, f"Split on: you pay £9.99 now, and everyone pays £{each} back with their deposit (or Change)")
     ok(fits(page), "Fits on one screen, split on")
     page.screenshot(path='/tmp/premium_9dec.png')
     tap(page, '#view [data-sheet="gpay"]', wait=300)  # Samuel, 9 Dec: Add Premium asks for payment straight away
@@ -55,7 +55,7 @@ with sync_playwright() as p:
     # account menu: Premium row once locked
     page.evaluate("__t.st.pass = false; __t.st.screen = 'home'; __t.sheet('acct')"); page.wait_for_timeout(300)
     sh = page.inner_text('.sheet')
-    ok('Premium' in sh and 'Upgrade · £14.99' in sh, "Account menu on Free: Premium · Upgrade · £14.99")
+    ok('Premium' in sh and 'Upgrade · £9.99' in sh, "Account menu on Free: Premium · Upgrade · £9.99")
     tap(page, '.sheet [data-sheet="upgrade"]', wait=300)
     ok('Premium for this' in page.inner_text('.sheet'), "...which opens the upgrade sheet")
     page.evaluate("__t.st.pass = true; __t.sheet('acct')"); page.wait_for_timeout(300)
