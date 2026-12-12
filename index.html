@@ -2463,6 +2463,11 @@ const qTally = q => { const n = Math.max(0, answeredN() - (st.guest ? 1 : 0)); c
 const qResults = () => (st.d.qs || []).length && st.shared ? `<div class="card"><p class="k">Your question${st.d.qs.length > 1 ? 's' : ''} to the group</p>${st.d.qs.map(q => { const [y, n] = qTally(q); return `<div style="margin-top:10px"><p class="t" style="font-size:15px">${esc(q)}</p><p class="small" style="margin-top:4px;font-weight:600"><span style="color:var(--green)">${y} yes</span> · <span style="color:var(--rx)">${n} no</span></p></div>`; }).join('')}<p class="pnote" style="margin-top:10px">Sample answers, plus any you gave as a participant.</p></div>` : '';
 
 /* real search for places we don't know (OpenStreetMap: free, no key) */
+/* 12 Dec (item 463, Samuel: "maximise the affiliate picks"): kinds partners sell get a small lift in the ranking, so between
+   kinds that fit about equally, the one a partner can book wins. From the 10 Dec coverage run (Viator, 8 stag cities):
+   shooting 6/8, escape rooms 5/8, paintball and axe throwing 4/8, karting 3/8; water parks, theme parks and zoos sell
+   as tickets. Never enough to beat a must-do (-50) or a clearly better fit. */
+const AFFK = {shooting:2, escape_game:1.5, paintball:1.2, axe_throwing:1.2, karting:1, water_park:1, theme_park:1, zoo:0.6};
 const ACTS = [['karting','Go-karting',45],['paintball','Paintball',35],['axe_throwing','Axe throwing',30],['laser_tag','Laser tag',18],['shooting','Clay or target shooting',55],['escape_game','Escape room',25],['climbing','Climbing',20],['bowling_alley','Bowling',12],['trampoline_park','Trampoline park',15],['golf_course','Golf',30],['golf','Golf',30],['water_park','Water park',25],['boat_rental','Boat hire',40],['beach_resort','Beach club',20],['theme_park','Theme park',45],['amusement_arcade','Arcade',10],['casino','Casino',0],['beach','Beach afternoon',0],['zoo','Zoo',20],['attraction','Sightseeing',10],['museum','Museum',10]];
 const actOf = t => { for (const [k, l, p] of ACTS) if (t.sport === k || t.leisure === k || t.amenity === k || t.tourism === k || t.natural === k) return [k, l, p]; return null; };
 const kmTo = (a, b, c, d) => { const r = x => x * Math.PI / 180, R = 6371; const x = r(c - a), y = r(d - b); const h = Math.sin(x / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(y / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
@@ -2576,7 +2581,7 @@ const els = (j.elements || []).map(e => { const t = e.tags || {}; const y = e.la
  const clubs = uniq(els.filter(e => e.t.amenity === 'nightclub'));
  const cafes = uniq(els.filter(e => e.t.amenity === 'cafe'));
  const want = (st.d.must || []).join(' ').toLowerCase();
- const acts = uniq(els.filter(e => actOf(e.t))).sort((a, b) => { const ia = ACTS.findIndex(x => x[0] === actOf(a.t)[0]), ib = ACTS.findIndex(x => x[0] === actOf(b.t)[0]); const wa = want.includes(actOf(a.t)[1].toLowerCase().split(' ')[0]) ? -50 : 0, wb = want.includes(actOf(b.t)[1].toLowerCase().split(' ')[0]) ? -50 : 0; return (ia + wa + a.km / 5) - (ib + wb + b.km / 5); });
+ const acts = uniq(els.filter(e => actOf(e.t))).sort((a, b) => { const ia = ACTS.findIndex(x => x[0] === actOf(a.t)[0]) - (AFFK[actOf(a.t)[0]] || 0), ib = ACTS.findIndex(x => x[0] === actOf(b.t)[0]) - (AFFK[actOf(b.t)[0]] || 0); const wa = want.includes(actOf(a.t)[1].toLowerCase().split(' ')[0]) ? -50 : 0, wb = want.includes(actOf(b.t)[1].toLowerCase().split(' ')[0]) ? -50 : 0; return (ia + wa + a.km / 5) - (ib + wb + b.km / 5); });
  const actsDistinct = acts.filter((e, i) => acts.findIndex(z => actOf(z.t)[0] === actOf(e.t)[0]) === i).concat(acts.filter((e, i) => acts.findIndex(z => actOf(z.t)[0] === actOf(e.t)[0]) !== i));
  const cc = (g.address || {}).country_code || ''; const town = (g.address || {}).town || (g.address || {}).city || (g.address || {}).village || place;
 
