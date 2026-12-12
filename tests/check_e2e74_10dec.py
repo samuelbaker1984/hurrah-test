@@ -143,7 +143,10 @@ with sync_playwright() as p:
     page.evaluate("__t.ACT.abType()"); page.wait_for_timeout(300)
     ok(page.locator('#abAmt').count() == 1 and page.locator('#abWhat').count() == 1 and "Bar Abaco" not in V(page), "398: Type the amount opens an amount box and a 'What was it for?' box")
     page.fill('#abAmt', '42.50'); page.fill('#abWhat', 'Taxi to the club')
-    tap(page, '[data-act="abTypeOk"]')
+    # 12 Dec (item 465): no "Add the amount" step; Add bill takes what's typed
+    ok("42.50" in page.inner_text('#abAdd'), "398: Add bill shows the typed amount straight away")
+    tap(page, '#abAdd', wait=500)
+    page.evaluate("__t.st.screen = 'bills'; __t.render()"); page.wait_for_timeout(300)
     v = V(page)
     ok("42.50" in v and "Taxi to the club" in v and "Bar Abaco" not in v, "398: the typed amount and what it was for show")
     ok(not errs, f"no page errors {errs[:2]}")
