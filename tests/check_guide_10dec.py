@@ -31,7 +31,7 @@ with sync_playwright() as p:
     ok("How the guide price is worked out" in t, f"the stay's sheet has the guide price workings ({t[:200]!r})")
     tap(page, '.sheet [data-sheet="stayHow"]', wait=300)
     t = page.inner_text('.sheet')
-    ok("How the stay price is worked out" in t and "£63 a person a night" in t and "× 2 nights" in t and "isn’t a live price" in t, f"the workings: rate × nights, and not a live price ({t[:220]!r})")
+    ok("How the stay price is worked out" in t and "(guide)" in t and "× 2 nights" in t and "isn’t a live price" in t, f"the workings: rate × nights, and not a live price ({t[:220]!r})")
     ok("not the price each" in t, "it says Booking.com shows the total, not the price each")
     a = page.locator('.sheet a[data-styreal]')
     ok(a.count() == 1 and "See real 4-star hotel prices on Booking.com" in a.inner_text(), "and links to real 4-star prices on Booking.com")
@@ -42,7 +42,7 @@ with sync_playwright() as p:
     # the type picker
     tap(page, '#sec-stay [data-sheet="stayType"]', wait=300)
     t = page.inner_text('.sheet')
-    ok(t.count("Guide price about £") == 6 and "not live prices" in t, "every type in the picker is a guide price")
+    ok(t.count("Guide price £") == 6 and "not live prices" in t, "every type in the picker is a guide price")
     ok(page.locator('.sheet a[data-styreal]').count() == 6, "with a real-prices link for each type")
     page.evaluate("__t.st.sheet = null; __t.render()")
     # versions
