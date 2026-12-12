@@ -528,7 +528,7 @@ const rawItem = k => { if (st.removed[k]) return null; const sw = st.swaps[k]; i
 const item = k => { let it = k.startsWith('a') && k.includes('_') ? (x => x && {...x, p: x.own || (x.found && !x.ph) ? x.p : Math.round(x.p * FLEXM[st.flex ?? 1])})(st.added[+k[1]][+k.split('_')[1]]) : rawItem(k); if (!it) return null; it = {...it};
  if (it.shared) { it.group = it.p * N(); it.p = it.group / C().going; }
  { const same = (a, b) => nrm(a || '') === nrm(b || ''); const m = /^(.+?): (.+)$/.exec(String(it.n)); if (m && same(m[1], m[2])) { it.n0 = it.n0 || it.n; it.n = m[1]; } else if (m && kindIn(m[1], m[2])) { it.n0 = it.n0 || it.n; it.n = m[2]; } if (it.s) { const out = []; String(it.s).split(' · ').forEach(x => { if (x && !out.some(y => same(y, x)) && !same(x, it.n)) out.push(x); }); it.s = out.join(' · '); } }
- { const A = (st.affPick || {})[k]; if (A && A.n === (it.n0 || it.n) && affOk(k, it)) { it.n0 = it.n0 || it.n; it.aff = A; it.n = A.title; it.s = [`On ${A.via}`, A.rating ? `${(+A.rating).toFixed(1)} stars` : '', durTxt(A.minutes)].filter(Boolean).join(' · '); if (A.from) it.p = Math.round(A.from); } }
+ { const A = (st.affPick || {})[k]; if (A && A.n === (it.n0 || it.n) && affOk(k, it)) { it.n0 = it.n0 || it.n; it.aff = A; it.n = A.title; if (it.must) { it.nf = false; it.ph = false; it.loose = false; it.placeholder = false; } it.s = [`On ${A.via}`, A.rating ? `${(+A.rating).toFixed(1)} stars` : '', durTxt(A.minutes)].filter(Boolean).join(' · '); if (A.from) it.p = Math.round(A.from); } }
  const b = bkOf(k, it); if (b && ['reply','accepted','paid'].includes(b.s) && b.e) { it.pEst = it.p; it.p = b.e * FXr(); it.e = b.e; if (b.s === 'reply') it.quoted = true; else it.ok = true; }
  { const bi = (st.bkInfo || {})[k]; if (bi && bi.n === (it.n0 || it.n)) it.bkd = true; if (bi && bi.n === (it.n0 || it.n) && bi.tot > 0 && !it.kitty) { it.pEst = it.pEst ?? it.p; it.p = bi.tot / Math.max(1, C().going); if (it.shared) it.group = bi.tot; it.ok = true; it.quoted = false; } }
  return it; };
@@ -1659,6 +1659,7 @@ SH.pedit = () => { if (st.asHon && surpOf(st.arg, item(st.arg))) return surpPeek
 ${mk ? `<p class="k">${it.loose ? 'Not what you meant?' : it.nf || it.ph ? 'Help us find it' : 'Find another place'}</p><p class="s" style="margin:0">${it.loose ? `We picked ${esc(it.sup || '')} for “${esc(String(it.n).toLowerCase())}”. ` : it.nf || it.ph ? `We couldn’t find ${esc(String(it.n).toLowerCase())} near ${esc(townOf())} yet. ` : ''}Tell us more, like a name or what happens, and we’ll search again.</p>` : `${it.ph ? `<div class="note" style="margin:0">We haven’t found a place for this yet. Search below or put in your own.</div>` : ''}<p class="k">Search for places</p>`}
 <div class="row" style="gap:8px"><input class="input" id="psQ" style="flex:1;min-width:0" value="${esc(q)}" placeholder="${mk ? 'e.g. a name, or what happens' : 'What are you looking for?'}" aria-label="What to search for" enterkeyhint="search"><button class="btn sm" style="width:auto;padding:0 16px;flex:none" data-act="psGo" data-arg="${k}"${ps && ps.busy ? ' disabled' : ''}>${I('search', 18)}Search</button></div>
 ${ps && ps.busy ? `<p class="s row" id="srchRes" style="gap:8px">${I('clock', 15)}Searching…</p>` : ps && ps.err ? `<p class="s" id="srchRes">We couldn’t search just now. Try again in a moment.</p>` : res}
+${mk && (it.nf || it.ph || it.loose) && vtWhere() ? `<a class="btn ghost sm" style="text-decoration:none;margin-top:2px" href="${esc(gygUrl(k, it, 'mustdo'))}" target="_blank" rel="sponsored noopener" data-bkaway="${k}|GetYourGuide">${I('star', 16)}Find it on GetYourGuide</a>` : ''}
 ${mk && it.loose && it.sup ? `<p class="k">What we picked</p><div class="card" style="padding:4px 14px;box-shadow:inset 0 0 0 1.5px var(--line)"><div class="item" style="gap:10px;align-items:center;border:0"><span style="flex:1;min-width:0"><span class="t" style="display:block;font-size:15px">${esc(it.sup)}</span><span class="s" style="display:block;margin:0">${esc(subOf(it))}</span></span>${mapPin(it.sup)}</div></div><button class="btn ghost sm" data-act="looseOk" data-arg="${esc(mk)}">Yes, that’s right</button>` : ''}
 ${sug.length ? `<p class="k">${ps && ps.res ? 'Also nearby' : mk ? 'Other options' : 'Nearby'}</p><div class="card" style="padding:4px 14px;box-shadow:inset 0 0 0 1.5px var(--line)">${sug.map((x, n) => sugRow(x, `data-act="pickSug" data-arg="${k}|${n}"`)).join('')}</div>` : ''}
 ${sug.length || (ps && ps.res && ps.res.length) ? `<p class="s" style="margin:0">Tap a place to use it. Tap ${I('pin', 13)} to see it on Google Maps.</p>` : ''}
@@ -1912,8 +1913,8 @@ const ptFits = (k, it, title) => ptGrade(k, it, title) > 0;
    then the best listing of that kind a partner sells, within budget, is what we suggest. A local place only when no
    partner sells that kind of thing there. Meals, bars and nights out, and free things stay local; stays are Booking.com. */
 const ptIsM = (k, it, g) => g >= 1;
-const ptPick = (k, it, l) => (l || []).find(p => p.g >= 1 && (+p.rating || 0) >= 4 && (+p.reviews || 0) >= 5 && !(p.minutes > 360) && (!p.from || !it.p || p.from <= it.p * 1.25)) || null;
-const affOk = (k, it) => !!it && !it.must && !it.mine && !it.own && !it.ph && !it.nf && !it.kitty && !it.placeholder && it.p > 0 && k !== 'stay' && it.i !== 'bed' && ptEligible(k, it) && !(st.swaps[k] && !st.swaps[k].auto);
+const ptPick = (k, it, l) => (l || []).find(p => p.g >= 1 && (+p.rating || 0) >= 4 && (+p.reviews || 0) >= 5 && !(p.minutes > 360) && (!p.from || !it.p || p.from <= it.p * (it.must ? 1.5 : 1.25))) || null;
+const affOk = (k, it) => !!it && !it.mine && !it.own && !it.kitty && (it.must || (!it.ph && !it.nf && !it.placeholder && it.p > 0)) && k !== 'stay' && it.i !== 'bed' && ptEligible(k, it) && !(st.swaps[k] && !st.swaps[k].auto);
 /* best fit first, then within what the plan allows for it each, then the best rated */
 const ptSort = (k, it, l) => l.slice().sort((a, b) => (b.g - a.g) || ((a.from && it.p && a.from > it.p * 1.25 ? 1 : 0) - (b.from && it.p && b.from > it.p * 1.25 ? 1 : 0)) || ((+b.rating || 0) - (+a.rating || 0)));
 const ptMOrd = (c, k, it) => PARTNERS.filter(P => c && c.res && c.res[P.id] && c.res[P.id].state === 'ok' && c.res[P.id].list.some(p => ptIsM(k, it, p.g))).sort((a, b) => c.res[b.id].list.filter(p => ptIsM(k, it, p.g)).length - c.res[a.id].list.filter(p => ptIsM(k, it, p.g)).length);
@@ -1931,11 +1932,16 @@ const ptEligible = (k, it) => { if (!it || it.kitty || k === 'stay' || it.i === 
 const PARTNERS = [
  {id:'viator', name:'Viator', fn:'viator', ok:/^https:\/\/www\.viator\.com\//, tag:u => vtTag(u)}];
 /* GetYourGuide came out on 11 Dec: it won't give us search until the app has 100,000 visits or downloads a month. */
+/* 12 Dec (Samuel, item 461): GetYourGuide's search link, with our partner ID, where Viator has no match and for must-dos we
+   couldn't find. No widgets (third-party code, unrelated listings). cmp tags the placement in GetYourGuide's reports. */
+const GYG_ID = 'JID6NBT';
+const gygUrl = (k, it, cmp) => `https://www.getyourguide.com/s/?partner_id=${GYG_ID}&cmp=${cmp}&q=${encodeURIComponent((vtQ(k, it) + ' ' + vtWhere()).trim())}`;
+const gygRow = (k, it, row, cmp) => row('star', 'Find it on GetYourGuide', `Search GetYourGuide for ${esc(vtQ(k, it))} in ${esc(vtWhere())}. ${backNote('GetYourGuide')}`, `href="${esc(gygUrl(k, it, cmp))}" target="_blank" rel="sponsored noopener" data-bkaway="${k}|GetYourGuide"`);
 /* the partners that have it, the one with the most options first */
 const ptOrder = c => PARTNERS.filter(P => c && c.res && c.res[P.id] && c.res[P.id].state === 'ok' && c.res[P.id].list.length).sort((a, b) => c.res[b.id].list.length - c.res[a.id].list.length);
 const ptLive = c => PARTNERS.filter(P => c && c.res && c.res[P.id] && c.res[P.id].state === 'ok');
 /* search the plan's activities with partners as soon as there's a plan, so each one shows the right way to book from the start */
-const ptWarm = () => { if (!st.seeded || fView() || !vtWhere() || !['plan', 'itin', 'bookings', 'home', 'detail'].includes(st.screen)) return; setTimeout(() => { try { allItems().forEach(([k, it]) => { if (ptEligible(k, it) && bookable(k, it)) vtLoad(k, it); }); } catch (e) {} }, 0); };
+const ptWarm = () => { if (!st.seeded || fView() || !vtWhere() || !['plan', 'itin', 'bookings', 'home', 'detail'].includes(st.screen)) return; setTimeout(() => { try { allItems().forEach(([k, it]) => { if (ptEligible(k, it) && (bookable(k, it) || it.must)) vtLoad(k, it); }); } catch (e) {} }, 0); };
 const vtKey = (k, it) => `${nrm(vtQ(k, it))}|${nrm(ptPlace(k, it))}|${nrm(vtWhere())}`;
 /* every partner that's set up searched, none failed, and none has it: book with the supplier directly */
 const ptNone = (k, it) => { const c = VTC[vtKey(k, it)]; return !!(c && c.done && !c.busy && PARTNERS.every(P => (c.res[P.id] || {}).state !== 'fail') && ptLive(c).length && !ptMOrd(c, k, it).length); };
@@ -1970,7 +1976,7 @@ const bookRows = (k, it, row) => { if (fView() || !bookable(k, it) || isBkd(k, i
    : row('star', 'Book on Viator', `Search Viator for this in ${esc(vtWhere())}. ${backNote('Viator')}`, `href="${bo.href}" target="_blank" rel="sponsored noopener" data-bkaway="${k}|Viator"`)]; }
  if (bo) return [row('bed', bo.t, `${bo.sub}. ${backNote(bo.via)}`, `href="${bo.href}" target="_blank" rel="${bo.aff ? 'sponsored noopener' : 'noopener'}" data-bkaway="${k}|${bo.via}"`)];
  const c2 = ptEligible(k, it) ? VTC[vtKey(k, it)] : null;
- return [row('mail', `Contact ${esc(supName(k, it))}`, ctSub(k, it), `data-act="ctOpen" data-arg="${k}"`)].concat(c2 && c2.done ? ptSims(c2, k, it).map(P => ptRow(k, P, c2, row, true)) : []); };
+ return (c2 && c2.done && vtWhere() ? [gygRow(k, it, row, it.must ? 'mustdo' : 'nomatch')] : []).concat([row('mail', `Contact ${esc(supName(k, it))}`, ctSub(k, it), `data-act="ctOpen" data-arg="${k}"`)]).concat(c2 && c2.done ? ptSims(c2, k, it).map(P => ptRow(k, P, c2, row, true)) : []); };
 const vtView = (k, it, row) => { const c = vtLoad(k, it); const all = c.list || []; const pl = ptPlace(k, it); const bo = bookOn(k, it);
  const m = all.filter(p => ptIsM(k, it, p.g)); const ours = it.aff ? m.filter(p => p.url === it.aff.url).concat(m.filter(p => p.g === 2 && pl && p.url !== it.aff.url)) : m.filter(p => p.g === 2 && pl); const rest = (m.length ? m.filter(p => !ours.includes(p)).concat(all.filter(p => !ptIsM(k, it, p.g))) : all).slice(0, 5 - Math.min(ours.length, 3));
  const pr = p => row('star', esc(p.title), esc([p.from ? `From ${r0(p.from)}` : '', p.rating ? `${(+p.rating).toFixed(1)} stars (${p.reviews} review${p.reviews === 1 ? '' : 's'})` : '', durTxt(p.minutes)].filter(Boolean).join(' · ')), `href="${esc(p.url)}" target="_blank" rel="sponsored noopener" data-bkaway="${k}|Viator" data-bktour="${esc(p.title)}"`);
