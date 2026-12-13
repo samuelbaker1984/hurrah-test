@@ -16,7 +16,7 @@ with sync_playwright() as p:
     ok(all(E(f"__t.mustDef({x!r}).label") != 'Football match' for x in m), "nothing in the brief becomes a football match")
     E("__t.ACT.timeTo(1)"); page.wait_for_timeout(400)
     E(f"__t.st.notes = {BRIEF!r}; __t.st.fromIdea = false; __t.st.d.where = 'Manchester'; __t.st.d.month = 'August'; __t.st.d.mustSoft = {{}}")
-    ok(E("__t.isSoft('Comedy night')") and not E("__t.isSoft('Paintball')"), "'would also be nice' makes comedy a nice-to-have; paintball is a must-have")
+    ok(not E("__t.isSoft('Comedy night')") and not E("__t.isSoft('Paintball')") and E("__t.isSoft('Football match')"), "what he asked for is a must-do (comedy, paintball); a football match he didn't ask for is a suggestion")
     r = E("""(() => { __t.st.d.must = ['Paintball', 'Old trafford stadium tour', 'Comedy night', 'Night out']; __t.st.d.mustSel = {}; __t.st.swaps = {}; __t.st.added = {};
       __t.st.found = {town:'Manchester', place:'Manchester', stays:[], food:[], cafes:[], night:[{n:'The Washhouse', t:{amenity:'bar'}, km:1}], pubs:[], acts:[{n:'TeamSport Go Karting', t:{}, km:1}], kind:{stadium:[{n:'AO Arena', t:{}, km:1}], paintball:[{n:'Delta Force Paintball', t:{}, km:20}]}};
       __t.placeMusts(__t.st.found); __t.keepMusts(); const its = __t.allItems().map(([k, it]) => it);
@@ -24,20 +24,21 @@ with sync_playwright() as p:
     print("   ", r)
     ok(r[0], "paintball is in the plan")
     ok(r[1] and 'AO Arena' not in r[1] and r[2] == 35, "the Old Trafford tour uses the researched entry (£35), not AO Arena")
-    ok(r[3] is True, "comedy is placed as a nice-to-have")
+    ok(not r[3], "comedy, which he asked for, is a must-do")
     E("__t.st.screen = 'plan'; __t.st.open = {0:true,1:true,2:true,3:true}; __t.render()"); page.wait_for_timeout(200)
     E("__t.st.localDone = false; __t.addLocal()")
     la = E("__t.st.localAdded"); print("   ", la)
     ok(la and not any('bar' in x.lower() for x in la), "no bar 'known for' when a night out is planned")
     ok(sum(1 for x in la if x in ('Science and Industry Museum', 'John Rylands Library', 'Castlefield canals', 'Mam Tor in the Peak District')) >= 1, "free cultural things are picked")
-    # page 2 tick box
-    E(f"__t.st.started = true; __t.st.screen = 'playback'; __t.render()"); page.wait_for_timeout(300)
-    n = page.locator('[data-act="mustSoft"]').count()
-    ok(n >= 1, f"page 2 has a must-have tick box per must-do ({n})")
-    if n:
-        arg = page.get_attribute('[data-act="mustSoft"]', 'data-arg'); before = E(f"__t.isSoft({arg!r})")
-        page.locator('[data-act="mustSoft"]').first.click(); page.wait_for_timeout(200)
-        ok(E(f"__t.isSoft({arg!r})") != before, "tapping it switches must-have and nice to have")
+    # page 2: suggestions are labelled, no tick boxes; an idea we made is all suggestions; duplicates merged
+    E("__t.st.d.must = ['Paintball', 'Football match']; __t.st.d.mustSel = {Paintball:'paint', 'Football match':'football'}; __t.st.started = true; __t.st.screen = 'playback'; __t.render()"); page.wait_for_timeout(300)
+    v = page.inner_text('#view')
+    ok(page.locator('[data-act="mustSoft"]').count() == 0 and "Our suggestion" in v and "What you asked for is a must-do" in v, "page 2 labels suggestions, with no tick boxes")
+    ok(E("__t.dedupeMusts(['Pub crawl', 'Spa day', 'Bar crawl', 'Széchenyi thermal baths', 'Night out'])") == ['Pub crawl', 'Széchenyi thermal baths', 'Night out'], "one crawl and one spa: duplicates merged")
+    E("__t.st.fromIdea = true; __t.st.notes = 'Stag do in Budapest: a bar crawl'; __t.st.ideaText = __t.st.notes")
+    ok(E("__t.isSoft('Bar crawl')"), "an idea we made is all suggestions")
+    E("__t.st.notes = 'Stag do in Budapest: a bar crawl, and we want go-karting'")
+    ok(not E("__t.isSoft('Bar crawl')"), "once they edit the idea, what they wrote counts as asked for")
     ok(not errs, f"no page errors {errs[:2]}")
     b.close()
 print("\nALL PASSED" if not fails else f"\n{len(fails)} FAILED"); sys.exit(1 if fails else 0)
