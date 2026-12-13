@@ -2982,14 +2982,14 @@ let joinTimer = null;
  const kTopSim = () => { kTopTimers.forEach(clearTimeout); kTopTimers = []; const round = st.kTop; if (!round || isP()) return; const who = kittyIn().filter(i => i !== st.kitty.keeper && round.asks[i] > 0).slice(0, 2); who.forEach((i, n) => kTopTimers.push(setTimeout(() => { if (st.kTop !== round || isP() || kTopState(i) !== 'due') return; st.kTopSaid = {...(st.kTopSaid || {}), [i]: true}; if (!st.sheet && (st.screen === 'kitty' || st.screen === 'todo' || st.screen === homeScreen())) render(); if (st.kitty.keeper === 'SB') toast(`${PN(i)} marked ${E0(round.asks[i])} as paid. Check it’s arrived, then confirm.`); }, 4000 + n * 5000))); };
 
 const ACT = {
- ideaSet: a => { const [k, v] = a.split('|'); const q = st.ideaQ || (st.ideaQ = {}); q[k] = k === 'abroad' ? v === '1' : v; },
+ ideaSet: a => { const [k, v] = a.split('|'); const q = st.ideaQ || (st.ideaQ = {}); q[k] = k === 'abroad' ? v === '1' : v; render(); },
  ideaMake: () => { const q = st.ideaQ || {}; if (q.abroad == null) return toast('Pick UK or abroad first.'); if (!q.vibe) return toast('Pick a vibe first.'); st.notes = ideaFrom(q.abroad, q.mon, q.vibe); st.sheet = null; render(); toast('Here’s an idea. Change anything you like, then carry on.'); },
- realSave: k => { const v = parseFloat((document.getElementById('rcAmt') || {}).value); if (!(v > 0)) return toast('Type the total first.'); st.realCost = Object.assign({}, st.realCost, {[k]: {e: p2(v)}}); st.sheet = null; toast('Real cost saved for everyone'); },
- realSkip: k => { st.realSkip = Object.assign({}, st.realSkip, {[k]: true}); st.sheet = null; },
- busyKeep: a => { st.busyOk = Object.assign({}, st.busyOk, {[+a]: true}); },
- busyPick: a => { const [k, t] = a.split('|'); if (st.busyPick) st.busyPick.v[k] = +t; },
- busySave: () => { const P = st.busyPick; if (!P) return (st.sheet = null); Object.entries(P.v).filter(([k, t]) => dayOfKey(k) !== t).sort((a, b) => (b[0] > a[0]) - (a[0] > b[0])).forEach(([k, t]) => moveTo(k, t)); st.busyPick = null; (st.sheet = null); toast('Days saved'); },
- unSpread: a => { const t = (st.autoMoved || {})[a]; if (t == null) return; const nk = moveTo(a, t); const m = Object.assign({}, st.autoMoved); delete m[nk]; delete m[a]; st.autoMoved = m; (st.sheet = null); toast(`Back on ${DAYS()[t][0]}`); },
+ realSave: k => { const v = parseFloat((document.getElementById('rcAmt') || {}).value); if (!(v > 0)) return toast('Type the total first.'); st.realCost = Object.assign({}, st.realCost, {[k]: {e: p2(v)}}); st.sheet = null; render(); toast('Real cost saved for everyone'); },
+ realSkip: k => { st.realSkip = Object.assign({}, st.realSkip, {[k]: true}); st.sheet = null; render(); },
+ busyKeep: a => { st.busyOk = Object.assign({}, st.busyOk, {[+a]: true}); render(); },
+ busyPick: a => { const [k, t] = a.split('|'); if (st.busyPick) st.busyPick.v[k] = +t; render(); },
+ busySave: () => { const P = st.busyPick; if (!P) { st.sheet = null; return render(); } Object.entries(P.v).filter(([k, t]) => dayOfKey(k) !== t).sort((a, b) => (b[0] > a[0]) - (a[0] > b[0])).forEach(([k, t]) => moveTo(k, t)); st.busyPick = null; (st.sheet = null); render(); toast('Days saved'); },
+ unSpread: a => { const t = (st.autoMoved || {})[a]; if (t == null) return; const nk = moveTo(a, t); const m = Object.assign({}, st.autoMoved); delete m[nk]; delete m[a]; st.autoMoved = m; (st.sheet = null); render(); toast(`Back on ${DAYS()[t][0]}`); },
  skipIntro: () => { st.screen = st.started ? homeScreen() : 'start'; st.stack = []; render(); },
  introAgain: () => { st.sheet = null; go('how'); },
  signInStart: () => { st.signinBack = true; st.emailMode = false; st.codeSent = false; sheet('signin'); },
