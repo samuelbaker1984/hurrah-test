@@ -1,0 +1,23 @@
+"""Samuel, 13 Dec 11:30: a busy Saturday is spread again when the plan first shows (after late additions); plans made with
+'Not sure what to do yet?' say 'Change for something else?' instead of 'Not what you meant?'."""
+import sys
+from common import new_page, sync_playwright
+fails = []
+def ok(c, m):
+    print(("PASS " if c else "FAIL ") + m)
+    if not c: fails.append(m)
+with sync_playwright() as p:
+    b, page, errs = new_page(p)
+    E = page.evaluate
+    E("__t.ACT.timeTo(1)"); page.wait_for_timeout(400)
+    r = E("""(() => { const it = (n, i) => ({n, s:'about 15 min by taxi from your stay', i, p:30, found:true});
+      __t.st.added[1] = (__t.st.added[1] || []).concat([it('Sightseeing: Port cellar tour', 'bolt'), it('Beach club afternoon', 'sun'), it('Flower-crown class', 'bolt')]);
+      __t.st.autoMoved = {}; __t.st.spreadOnce = false; const before = __t.dayLoad(1); __t.st.screen = 'plan'; __t.render(); return [before, __t.dayLoad(1), Object.keys(__t.st.autoMoved || {}).length]; })()""")
+    print("   ", r)
+    ok(r[2] >= 1 and r[1] < r[0], "late additions are spread when the plan first shows")
+    E("__t.st.added[0] = (__t.st.added[0] || []).concat([{n:'Golf', s:'Some Club', i:'bolt', p:20, loose:true, found:true}]); __t.st.fromIdea = true; __t.st.open = {0:true,1:true,2:true}; __t.render()"); page.wait_for_timeout(200)
+    v = page.inner_text('#view')
+    ok("Change for something else?" in v and "Not what you meant?" not in v, "from the idea questions: 'Change for something else?'")
+    ok(not errs, f"no page errors {errs[:2]}")
+    b.close()
+print("\nALL PASSED" if not fails else f"\n{len(fails)} FAILED"); sys.exit(1 if fails else 0)
