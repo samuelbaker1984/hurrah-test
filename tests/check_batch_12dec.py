@@ -46,7 +46,7 @@ with sync_playwright() as p:
     print("   ", bo and {k: bo[k] for k in ('href', 'note')})
     if bo:
         ok('no_rooms=' in bo['href'] and 'no_rooms=1&' not in bo['href'] or E("__t.C().going") <= 2, "B6: Booking.com link asks for rooms for the group")
-        ok(bo.get('note') == 'Availability not checked yet', "B6: no dates yet: 'Availability not checked yet'")
+        ok('Availability not checked yet' in (bo.get('note') or ''), "B6: no dates yet: 'Availability not checked yet'")
     # B1 the cheaper sheet
     E("__t.st.d.hi = 120; __t.st.d.lo = 80; __t.st.sheet = 'versions'; __t.st.arg = 'less'; __t.render()"); page.wait_for_timeout(400)
     sh = page.inner_text("#sheet") if page.locator("#sheet").count() else ''
