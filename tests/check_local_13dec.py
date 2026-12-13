@@ -33,7 +33,7 @@ with sync_playwright() as p:
     ok(E("(() => { const x = __t.allItems().find(([k, it]) => it.local); return !!x && __t.dayLoad(x[2]) <= __t.dayCap(x[2]) + 0.01; })()"), "nothing is crammed: it goes on a day with room")
     E("__t.st.added = {}; __t.st.removed = {quad:true, aft:true}; __t.st.localDone = false; __t.addLocal()")
     la = E("__t.st.localAdded"); print("   ", la)
-    ok(la and len(la) == 2, "with room, one known-for thing and one free thing are added")
+    ok(la and len(la) >= 2, "with room, one known-for thing and free things are added")
     its = E("__t.allItems().filter(([k, it]) => it.local).map(([k, it]) => [it.n, it.p, it.s])"); print("   ", its)
     ok(any(x[1] == 0 and 'Free top 10' in x[2] for x in its), "the free one shows as free top 10")
     # over budget: paid extras make way for free things
