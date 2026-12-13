@@ -22,7 +22,16 @@ with sync_playwright() as p:
       __t.st.added[1] = (__t.st.added[1] || []).concat([{n:'Rugby match', s:'', p:60, i:'bolt', must:true, mm:'Rugby match', evWait:true, found:true}]);
       const k = __t.allItems().find(([k, it]) => it.mm === 'Rugby match')[0]; __t.st.screen = 'plan'; __t.sheet('pedit', k); })()"""); page.wait_for_timeout(300)
     t = page.inner_text('.sheet')
-    ok("can’t show rugby match dates here yet" in t.lower() and page.locator('.sheet a[href="https://www.ticketmaster.co.uk/search?q=rugby%20Cardiff"]').count() == 1, f"rugby: a Search Ticketmaster link for rugby in Cardiff ({t[:200]!r})")
+    ok("search for a rugby match on your dates" in t.lower() and page.locator('.sheet a[href="https://www.ticketmaster.co.uk/search?q=rugby%20Cardiff"]').count() == 1, f"rugby: a Search Ticketmaster link for rugby in Cardiff ({t[:200]!r})")
+    # Viator tickets show above the links; Add to plan books it on Viator
+    E("""(() => { const k = Object.keys(__t.EVVT).find(x => x.startsWith('rugby|')); __t.EVVT[k] = {key:k, busy:false, list:[{title:'Cardiff Rugby Match Tickets', url:'https://www.viator.com/tours/x?pid=P1', from:45},]};
+      const it = __t.allItems().find(([k, it]) => it.mm === 'Rugby match')[0]; __t.sheet('pedit', it); })()"""); page.wait_for_timeout(300)
+    t = page.inner_text('.sheet')
+    ok("Cardiff Rugby Match Tickets" in t and "pick the date when you book" in t and page.locator('.sheet a:has-text("Search GetYourGuide")').count() == 1 and page.locator('.sheet a:has-text("Search Ticketmaster")').count() == 1, "Viator tickets listed, with Ticketmaster and GetYourGuide searches underneath")
+    page.click('[data-act="evVtPick"]'); page.wait_for_timeout(300)
+    it = E("__t.allItems().find(([k, it]) => it.mm === 'Rugby match')[1]")
+    ok(it['n'] == 'Cardiff Rugby Match Tickets' and it['p'] == 45 and it['aff']['url'].startswith('https://www.viator.com'), f"Add to plan puts the Viator tickets in, at £45 ({it.get('n')}, {it.get('p')})")
+    E("""(() => { const k = __t.allItems().find(([k, it]) => it.mm === 'Rugby match')[0]; __t.setIt ? null : null; const it = __t.item(k); Object.assign(it, {n:'Rugby match', aff:null, evWait:true}); })()""")
     # a picked event keeps its booking link and label (e.g. once Ticketmaster listings come)
     E("""(() => { const td = __t.tripDates(); const kk = ['rugby', td.out, td.back, __t.st.d.where].join('|'); __t.EVC[kk] = {key:kk, busy:false, err:null, list:[{n:'Wales v France', url:'https://www.ticketmaster.co.uk/y', d:td.out, t:'14:15', v:'Principality Stadium', min:70, cur:'GBP', src:'tm'}]};
       const k = __t.allItems().find(([k, it]) => it.mm === 'Rugby match')[0]; __t.sheet('pedit', k); })()"""); page.wait_for_timeout(300)
