@@ -27,7 +27,7 @@ with sync_playwright() as p:
     run = E("__t.st.alt.run")
     ok(run and run.get('q') == 'basketball', f"typing basketball and Search runs a Ticketmaster search for it ({run})")
     key = E("Object.keys(__t.EVC).find(k => k.endsWith('|basketball'))")
-    E(f"""__t.EVC[{key!r}] = {{key:{key!r}, busy:false, err:null, list:[], tmOnly:true, search:'https://www.ticketmaster.co.uk/search?q=basketball%20Prague'}}; __t.render()"""); page.wait_for_timeout(200)
+    E(f"""__t.render()"""); page.wait_for_timeout(200)
     t = page.inner_text('.sheet').lower()
     ok("can’t list basketball here yet" in t and page.locator('.sheet a[href*="search?q=basketball"]').count() == 1, "typed words: a Search Ticketmaster link for them")
     page.fill('#altQ', ''); page.click('[data-act="altSub"][data-arg="football"]'); page.wait_for_timeout(250)

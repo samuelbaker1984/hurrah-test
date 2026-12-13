@@ -990,14 +990,30 @@ const EVK = [[/formula 1|formula one|\bf1\b|grand prix/, 'f1', 'Grand Prix', '�
 const evOf = t => { const L = String(t || '').toLowerCase(); return EVK.find(([r]) => r.test(L)) || null; };
 const evNeed = () => { for (const m of st.d.must || []) { const e = evOf(m + ' ' + ((aiMust(m) || {}).name || '')); if (e) return e; } return null; };
 const evLL = () => placeLL(st.d.where) || (LIB[townOf()] && LIB[townOf()][2]) || (st.found && st.found.ll) || null;
-/* Samuel 13 Dec 18:39: fixtures from API-Sports (football, rugby, ice hockey, Formula 1); other kinds get a Ticketmaster search
-   link until Ticketmaster approves us. Results are kept per search so the dates page can check games and Grand Prix weekends */
+/* Samuel 13 Dec 19:05: free only. API-Sports' free plan doesn't cover this season, so Formula 1 comes from the published
+   calendar (from formula1.com, 16 Sep 2026; check each September) and everything else is a Ticketmaster search link
+   until Ticketmaster approves us. Results are kept per search so the dates page can check Grand Prix weekends */
+const F1CAL = [['Bahrain Grand Prix', '2027-03-12', '2027-03-14', 'Sakhir', 26.03, 50.51], ['Saudi Arabian Grand Prix', '2027-03-19', '2027-03-21', 'Jeddah', 21.63, 39.10],
+ ['Australian Grand Prix', '2027-04-02', '2027-04-04', 'Melbourne', -37.85, 144.97], ['Japanese Grand Prix', '2027-04-09', '2027-04-11', 'Suzuka', 34.84, 136.54],
+ ['Chinese Grand Prix', '2027-04-16', '2027-04-18', 'Shanghai', 31.34, 121.22], ['Miami Grand Prix', '2027-04-30', '2027-05-02', 'Miami', 25.96, -80.24],
+ ['Canadian Grand Prix', '2027-05-21', '2027-05-23', 'Montréal', 45.50, -73.52], ['Monaco Grand Prix', '2027-06-04', '2027-06-06', 'Monte Carlo', 43.73, 7.42],
+ ['Portuguese Grand Prix', '2027-06-18', '2027-06-20', 'Portimão', 37.23, -8.63], ['British Grand Prix', '2027-07-02', '2027-07-04', 'Silverstone', 52.07, -1.02],
+ ['Austrian Grand Prix', '2027-07-09', '2027-07-11', 'Spielberg', 47.22, 14.76], ['Belgian Grand Prix', '2027-07-23', '2027-07-25', 'Spa-Francorchamps', 50.44, 5.97],
+ ['Hungarian Grand Prix', '2027-07-30', '2027-08-01', 'Budapest', 47.58, 19.25], ['Italian Grand Prix', '2027-09-03', '2027-09-05', 'Monza', 45.62, 9.28],
+ ['Spanish Grand Prix', '2027-09-10', '2027-09-12', 'Madrid', 40.46, -3.62], ['Azerbaijan Grand Prix', '2027-09-24', '2027-09-26', 'Baku', 40.37, 49.85],
+ ['Turkish Grand Prix', '2027-10-01', '2027-10-03', 'Istanbul', 40.95, 29.41], ['Singapore Grand Prix', '2027-10-08', '2027-10-10', 'Singapore', 1.29, 103.86],
+ ['United States Grand Prix', '2027-10-22', '2027-10-24', 'Austin', 30.13, -97.64], ['Mexico City Grand Prix', '2027-10-29', '2027-10-31', 'Mexico City', 19.40, -99.09],
+ ['São Paulo Grand Prix', '2027-11-05', '2027-11-07', 'São Paulo', -23.70, -46.70], ['Las Vegas Grand Prix', '2027-11-18', '2027-11-20', 'Las Vegas', 36.11, -115.17],
+ ['Qatar Grand Prix', '2027-12-03', '2027-12-05', 'Lusail', 25.49, 51.45], ['Abu Dhabi Grand Prix', '2027-12-10', '2027-12-12', 'Abu Dhabi', 24.47, 54.60]];
+const EVQ = {any: '', hockey: 'ice hockey', racing: 'horse racing', gigs: 'concerts', f1: 'formula 1'};
+const tmSearch = q => 'https://www.ticketmaster.co.uk/search?q=' + encodeURIComponent(q);
 const EVC = {};
-const evCountry = () => st.d.country || (ukPl(st.d.where) || st.d.uk ? 'United Kingdom' : '');
-const evLoad = (kind, from, to, q) => { const key = [kind, from, to, st.d.where].concat(q ? [q] : []).join('|'); if (st.evs && st.evs.key === key) return st.evs; if (EVC[key]) return EVC[key]; const ll = evLL();
- const S = EVC[key] = {key, busy:true, list:[], err:null};
- fetchT(FN + 'events', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({kind, from, to, q: q || undefined, town: townOf() || st.d.where || '', country: evCountry(), lat: ll ? ll[0] : undefined, lon: ll ? ll[1] : undefined})}, 20000).then(r => r.json().catch(() => ({}))).catch(() => ({error:'offline'})).then(j => { EVC[key] = {key, busy:false, list: (j && j.list) || [], err: j && j.error && !(j.list || []).length ? j.error : null, tmOnly: !!(j && j.tmOnly), search: j && j.search}; render(); });
- return S; };
+const evLoad = (kind, from, to, q) => { const key = [kind, from, to, st.d.where].concat(q ? [q] : []).join('|'); if (st.evs && st.evs.key === key) return st.evs; if (EVC[key]) return EVC[key];
+ if (kind === 'f1' && !q) { const ll = evLL();
+  const list = ll ? F1CAL.filter(r => r[2] >= from && r[1] <= to && kmBetween(ll, [r[4], r[5]]) <= 150).map(r => ({n: r[0], from: r[1], d: r[2], t: null, v: r[3], src: 'f1', url: 'https://tickets.formula1.com/en'})) : [];
+  return EVC[key] = {key, busy:false, err:null, list}; }
+ const w = q || (kind in EVQ ? EVQ[kind] : kind);
+ return EVC[key] = {key, busy:false, err:null, list:[], tmOnly:true, search: tmSearch([w || 'events', townOf()].filter(Boolean).join(' '))}; };
 const evSpan = l => { const a = dateOf(l); if (!a) return null; const b = new Date(a); b.setDate(b.getDate() + ND() - 1); return [isoD(a), isoD(b)]; };
 const evDay = d => { const x = new Date(d + 'T12:00:00'); return `${DAYN[x.getDay()]} ${x.getDate()} ${MONTHS[x.getMonth()].slice(0, 3)}`; };
 const evPx = e => e.min ? `from ${e.cur && e.cur !== 'GBP' ? e.cur + ' ' : '£'}${Math.round(e.min)}` : e.src === 'f1' ? 'tickets on the official F1 site' : 'prices on Ticketmaster';
@@ -1013,7 +1029,7 @@ const f1Tag = (l, all) => { if (!all.length) return ''; const sp = all.map(evSpa
 const evSec = (k, it) => { const E = evOf([it.n0 || it.n, it.mm || '', it.phm || ''].join(' ')); if (!E || isP()) return '';
  const td = tripDates(); if (!td) return shSec(`${E[3]} Games and events`, [`<p class="s" style="margin:0">You’ll choose a ${E[2]} once your dates are agreed. When you pick dates, we’ll show what’s on each weekend.</p>`]);
  const S = evLoad(E[1], td.out, td.back); st.evPickList = S.list; if (S.busy) return shSec(`${E[3]} On while you’re there`, ['<p class="s" style="margin:0">Checking what’s on…</p>']);
- if (S.tmOnly) return shSec(`${E[3]} On while you’re there`, [`<p class="s" style="margin:0">We can’t list ${E[2]}s yet. Search Ticketmaster for your dates, then add the one you book with “Mark as booked”.</p>`, tmLink(S, 'Search Ticketmaster')]);
+ if (S.tmOnly) return shSec(`${E[3]} On while you’re there`, [`<p class="s" style="margin:0">We can’t show ${E[2]} dates here yet. Search Ticketmaster for your dates, then add the one you book with “Mark as booked”.</p>`, tmLink(S, 'Search Ticketmaster')]);
  if (S.err || !S.list.length) return shSec(`${E[3]} On while you’re there`, [`<p class="s" style="margin:0">${S.err ? 'We couldn’t check what’s on just now.' : `Nothing listed near ${esc(townOf())} for your dates yet.`} Fixtures and TV dates can change, so check the club or venue too.</p>`]);
  return shSec(`${E[3]} On while you’re there`, S.list.slice(0, 6).map((e, i) => `<div class="row" style="gap:10px;align-items:center;padding:8px 0;border-top:1px solid #F4F2F8"><span style="flex:1;min-width:0"><span class="t" style="display:block;font-size:15px">${esc(e.n)}</span><span class="s" style="display:block">${evDay(e.d)}${e.t ? ' · ' + e.t : ''} · ${esc(e.v)} · ${evPx(e)}</span></span><button class="link" style="min-height:36px;font-size:14px;flex:none" data-act="evPick" data-arg="${i}">${it.ev && it.ev.url === e.url ? 'Picked' : 'Pick this'}</button></div>`).concat([`<p class="s" style="margin:6px 0 0">${E[1] === 'f1' ? 'Tickets are sold on the official F1 site. Hotels near the circuit book up early.' : 'Big clubs often sell to members first, and TV can move kick-off times, so check before you book.'}</p>`])); };
 const setIt = (k, patch) => { const m = /^a(\d+)_(\d+)$/.exec(k); if (m) { const a = st.added[+m[1]]; if (a && a[+m[2]]) a[+m[2]] = {...a[+m[2]], ...patch}; return; } st.swaps[k] = {...(st.swaps[k] || rawItem(k) || {}), ...patch}; };
