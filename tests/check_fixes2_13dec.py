@@ -18,7 +18,7 @@ with sync_playwright() as p:
     # UK alternatives
     E("""(() => { const d = __t.st.d; d.where = 'Belfast'; d.uk = true; d.whereOk = false; d.aiWhere = {note:'Belfast has no beach club scene', sug:[{place:'Marbella', why:'x', country:'Spain'}, {place:'Ibiza Town', why:'x', country:'Spain'}]}; __t.st.screen = 'playback'; __t.render(); })()"""); page.wait_for_timeout(300)
     sg = E("__t.st.d.aiWhere.sug.map(x => x.place)"); print("   ", sg)
-    ok(sg and all(E(f"__t.ukPl({x!r})") for x in sg) and 'Brighton' in sg, "a UK trip's alternatives are UK seaside towns")
+    ok(sg and all(E(f"__t.ukPl({x!r})") for x in sg) and sg[0] == 'Portrush', "a UK trip's alternatives are the nearest UK seaside towns (Portrush for Belfast)")
     # abroad pick: flying, no travel question
     E("""(() => { const d = __t.st.d; d.aiWhere = {sug:[{place:'Marbella', why:'sun', country:'Spain'}], ukOnly:true}; d.whereOk = false; __t.ACT.aiWherePick('Marbella'); })()""")
     ok(E("__t.st.d.uk") is False and E("__t.st.travel") is None, "picking Marbella means flying (not UK, no travel mode)")
