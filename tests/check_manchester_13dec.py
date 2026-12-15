@@ -33,10 +33,10 @@ with sync_playwright() as p:
     # page 2: suggestions are labelled, no tick boxes; an idea we made is all suggestions; duplicates merged
     E("__t.st.d.must = ['Paintball', 'Football match']; __t.st.d.mustSel = {Paintball:'paint', 'Football match':'football'}; __t.st.started = true; __t.st.fromIdea = true; __t.st.ideaText = __t.st.notes; __t.st.screen = 'playback'; __t.render()"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
-    ok(page.locator('[data-act="mustSoft"]').count() == 0 and "Our suggestion" in v and "What you asked for is a must-do" in v, "page 2 labels suggestions, with no tick boxes")
+    ok(page.locator('[data-act="mustSoft"]').count() == 0 and "Our suggestion" not in v, "page 2 has no tick boxes, and an idea they took has no 'Our suggestion' labels (B78)")
     ok(E("__t.dedupeMusts(['Pub crawl', 'Spa day', 'Bar crawl', 'Széchenyi thermal baths', 'Night out'])") == ['Pub crawl', 'Széchenyi thermal baths', 'Night out'], "one crawl and one spa: duplicates merged")
     E("__t.st.fromIdea = true; __t.st.notes = 'Stag do in Budapest: a bar crawl'; __t.st.ideaText = __t.st.notes")
-    ok(E("__t.isSoft('Bar crawl')"), "an idea we made is all suggestions")
+    ok(not E("__t.isSoft('Bar crawl')"), "B78 (15 Dec): an idea they took is their must-dos")
     E("__t.st.notes = 'Stag do in Budapest: a bar crawl, and we want go-karting'")
     ok(not E("__t.isSoft('Bar crawl')"), "once they edit the idea, what they wrote counts as asked for")
     ok(not errs, f"no page errors {errs[:2]}")

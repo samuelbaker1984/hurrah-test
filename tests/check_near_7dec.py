@@ -72,6 +72,13 @@ with sync_playwright() as p:
             if False: ok(stay.get("sup") == want, f"stay picked by distance to the activities ({stay.get('sup')}; expected {want}, version {idx})")
         else:
             ok(False, "test needs in-town activities with positions")
+    # B75 (15 Dec): another stay picked after the plan was built: the rows' travel times follow the new stay
+    before = dict((k, x) for k, n, x in said)
+    moved = page.evaluate("""(() => { const F = __t.st.found, s0 = __t.st.swaps.stay; const o = F.stays.find(e => e.ll && e.n !== s0.sup && Math.hypot(e.ll[0] - s0.ll[0], e.ll[1] - s0.ll[1]) > 0.02); if (!o) return null; __t.st.swaps.stay = Object.assign({}, s0, {sup: o.n, ll: o.ll}); __t.render(); return o.n; })()""")
+    after = dict((k, x) for k, n, x in page.evaluate("__t.allItems().filter(([k, it]) => it && k !== 'stay').map(([k, it]) => [k, it.n, it.s || ''])") if "from your stay" in x)
+    changed = [k for k in before if k in after and before[k] != after[k]]
+    ok(moved and len(after) >= 3 and changed, f"after changing the stay to {moved}, travel times follow it ({len(changed)} of {len(before)} rows changed)")
+    ok(not any(re.search(r"(^| · )in [A-Z]", x) for x in after.values()), "no row falls back to 'in <area>' once the stay has a position")
     text = page.inner_text("#view")
     ok(not re.search(r"\d{3,} min", text), "no absurd travel times on the page")
     ok(not errs, f"no page errors {errs[:3]}")

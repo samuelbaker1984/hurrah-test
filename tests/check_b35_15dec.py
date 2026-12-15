@@ -48,9 +48,10 @@ with sync_playwright() as p:
     o = E("(() => { const o = __t.mustOpt('Raunchy show'); return [o.name, o.desc]; })()")
     ok('adult cabaret or strip show' in o[1], f"B41: an adult show they asked for gets a plain description ({o})")
     ok(E("__t.mustClear('Good dinner')") and E("__t.mustOpt('Good dinner').name") == 'Dinner out', "B42: 'Good dinner' is Dinner out, without asking")
-    ok(not E("__t.mustClear('Dinner')"), "B42: a plain 'Dinner' still asks which kind")
+    ok(not E("__t.mustClear('Dinner')"), "B42: a plain 'Dinner' isn't a clear match (shown as our best guess, B64)")
     E("__t.st.d.must = ['Dinner']; __t.st.d.mustSel = {}; __t.st.screen = 'playback'; __t.render()"); page.wait_for_timeout(300)
-    ok(E("(() => { const r = document.querySelector('[data-act=\"mustSel\"]'); return !!r && /checked|true|on/.test(r.outerHTML); })()") or E("document.querySelectorAll('[data-act=\"mustSel\"] [aria-checked=\"true\"], [data-act=\"mustSel\"][aria-checked=\"true\"]').length") >= 1, "B42: when we do ask, the best guess shows as selected")
+    v = page.inner_text('#view')
+    ok('Dinner out' in v and page.locator('#view [role="radio"]').count() == 0 and 'Which do you mean' not in v, "B42/B64: a plain 'Dinner' shows our best guess, Dinner out, without asking")
     # B43: things to bring are never must-dos
     for br in ["Stag do in Amsterdam in May, bike tour and a canal cruise. Remember to bring ID and a phone charger.",
                "Stag do in Prague, go karting. Please bring your passport and a fancy-dress outfit.",

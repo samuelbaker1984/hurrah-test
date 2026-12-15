@@ -41,6 +41,9 @@ with sync_playwright() as p:
     page.wait_for_timeout(300)
     tap(page, '#buildBtn', wait=900)
     ok(screen(page) == 'playback', "brief -> What we heard")
+    # B64 (15 Dec): page 2 doesn't ask which they meant: shooting shows our best guess, and Change lists the options
+    ok(page.locator('[data-act="mustSel"]').count() == 0 and 'Which do you mean' not in page.inner_text('#view'), "B64: no 'Which do you mean?' on page 2")
+    page.locator('[data-act="mustOpen"][data-arg*="hooting"]').first.click(); page.wait_for_timeout(250)
     names = page.eval_on_selector_all('[data-act="mustSel"] .t', "els => els.map(e => e.innerText.trim())")
     ok(len(names) == 2 and names[0].startswith('Clay shooting') and names[1].startswith('Gun range'),
        f"Shooting shows 2 options, got {names}")
@@ -60,7 +63,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(250)
     ok(page.locator('[data-act="mustSel"]').count() == 0, "Choosing an option collapses the must-do")
     if page.locator('[data-act="honPick"]').count(): page.locator('[data-act="honPick"]').first.click(); page.wait_for_timeout(200)
-    ok(page.locator('[data-act="toPlan"]').count() == 1, "Build the plan enabled after confirming")
+    ok(page.locator('[data-act="toPlan"]').count() == 1, "Build the plan enabled")
     # Change reopens with the chosen option ticked; Something else still there
     page.locator('[data-act="mustOpen"]').nth(1).click()
     page.wait_for_timeout(250)
@@ -79,8 +82,8 @@ with sync_playwright() as p:
     if page.locator('[data-act="honPick"]').count(): page.locator('[data-act="honPick"]').first.click(); page.wait_for_timeout(200)
     ok(page.locator('[data-act="toPlan"]').count() == 1, "Own words confirmed; Build enabled")
 
-    # 3. A vague activity shows 4 options plus 'more options'
-    page.evaluate("""() => { const st = __t.st; st.d.must = ['something adrenaline-fuelled']; st.d.mustSel = {}; st.mustOpen = {}; __t.render(); }""")
+    # 3. A vague activity's Change shows 4 options plus 'more options'
+    page.evaluate("""() => { const st = __t.st; st.d.must = ['something adrenaline-fuelled']; st.d.mustSel = {}; st.mustOpen = {'something adrenaline-fuelled': true}; __t.render(); }""")  # B64: the options show after Change
     page.wait_for_timeout(200)
     n = page.locator('[data-act="mustSel"]').count()
     ok(n == 4 and page.locator('[data-act="mustShowAll"]').count() == 1, f"Vague activity: 4 options + more ({n})")

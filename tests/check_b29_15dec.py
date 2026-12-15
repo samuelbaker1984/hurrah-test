@@ -39,7 +39,7 @@ with sync_playwright() as p:
     E("__t.st.fromIdea = false; __t.st.notes = 'Hen do in Budapest, 2 nights, an escape game and a big night'")
     ok(not E("__t.isSoft('Escape room')") and not E("__t.isSoft('Night out')"), "whatever words they used, what the brief reader took from it is a must-do")
     E("__t.st.fromIdea = true; __t.st.ideaText = __t.st.notes")
-    ok(E("__t.isSoft('Escape room')"), "an unedited idea is still our suggestion")
+    ok(not E("__t.isSoft('Escape room')"), "B78 (15 Dec): an idea they took is a must-do too")
     E("__t.st.fromIdea = false")
     E("__t.st.d.where = 'Newcastle'; __t.st.d.must = ['Spa']; __t.st.d.mustSel = {}; __t.st.swaps = {}; __t.st.added = {}; __t.placeMusts(null); __t.keepMusts()")
     L = [{"title": "Newcastle Gin Tasting Tour", "rating": 4.8, "reviews": 50, "from": 35, "minutes": 120, "url": "https://www.viator.com/tours/n1"},
