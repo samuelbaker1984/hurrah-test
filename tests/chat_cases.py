@@ -82,7 +82,8 @@ OPTION: Krakow (7 votes)
         "title": "Stag, Benidorm, Android: banter, links, deleted messages, 'all in' budget",
         "key": {"type": "stag", "name": "Dan", "n": 16, "where": ["Benidorm"], "month": "August", "nights": 4,
                 "hi": 500, "total": False, "incl": True, "from": "Bristol",
-                "must": [["boat"], ["beach club"]], "notes": ["fancy dress"]},
+                # B95 (testing chat, 15 Dec): "fancy dress on the Saturday" is a must-do (a themed night out) as well as a note
+                "must": [["boat"], ["beach club"], ["fancy dress"]], "notes": ["fancy dress"]},
         "chat": """20/10/2026, 22:14 - Messages and calls are end-to-end encrypted. Only people in this chat can read, listen to, or share them. Learn more.
 20/10/2026, 22:14 - Big Kev created group "DAN'S STAG 🔥"
 20/10/2026, 22:15 - Big Kev: Lads!!! Dan's stag. Benidorm. August. No arguments 😂

@@ -85,7 +85,7 @@ def main():
             for form in ("chat", "typed", "spoken"):
                 text = sc[form]
                 if form == "chat" and has_chat_reader:
-                    d = page.evaluate("t => __t.parse(__t.readChat(t).text)", text)
+                    d = page.evaluate("t => { const r = __t.readChat(t); return __t.chatFix ? __t.chatFix(__t.parse(r.text), r.msgs) : __t.parse(r.text); }", text)  # B93: as the app reads a chat
                 else:
                     d = page.evaluate("t => __t.parse(t)", text)
                 results[(sc["id"], form)] = (score(sc["key"], d), d)
