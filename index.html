@@ -3664,6 +3664,46 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 window.addEventListener('focus', () => setTimeout(bkBackChk, 300));
 window.addEventListener('hurrah:resume', () => setTimeout(bkBackChk, 300));
 setTimeout(bkBackChk, 2500);
+/*P1PREVIEW-START*/
+/* P1 Travel preview (Samuel, 15 Dec 07:49): only on the hidden link ?preview=p1, for the screenshots P1 Travel asked for.
+   Never in the app: tools/import_prototype.py strips everything between these markers, and the app's tests check it's gone.
+   Products copied from p1travel.com on 15 Dec 2026; no affiliate parameters, nothing identifying anyone. */
+if (/[?&]preview=p1\b/.test(location.search)) { try {
+ const P1 = {
+  f1: {name:'Spanish GP 2027 - Fri/Sat/Sun', when:'Madring, Madrid · from Fri 10 Sep 2027', inc:['3 day ticket', 'Grandstand options'], from:'€939', per:'', url:'https://www.p1travel.com/en/motorsports/formula-1/spanish-gp-2027-fri-sat-sun', icon:'🏎'},
+  football: {name:'Arsenal vs Newcastle United', when:'Emirates Stadium, London · Sat 23 Jan 2027, 17:30', inc:['Cannon Club Premium Package', 'Lounge access', 'Food & drink vouchers', 'Stadium Tour', 'Premium seat'], from:'£623', per:' per person', url:'https://www.p1travel.com/en-GB/football/premier-league/arsenal-vs-newcastle-united', icon:'⚽'}
+ };
+ /* the home screen and stored plans are left alone: nothing in preview mode is saved */
+ { const ls = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (/^hurrah/.test(String(k))) return; return ls.call(this, k, v); }; }
+ const css = document.createElement('style'); css.textContent = '#pbar,.viewas,.tside,.tright,.pinbar,.tnudge,.toast{display:none!important}.p1card{background:#fff;border:1.5px solid #E4E0EE;border-radius:16px;padding:14px 16px;margin:10px 0}.p1card .p1tag{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#6B6680;background:#F1EEF8;border-radius:6px;padding:2px 6px}.p1card .p1inc{margin:6px 0 0;padding:0;list-style:none;font-size:14px;color:#3D3950}.p1card .p1inc li{margin:2px 0}.p1card .p1inc li:before{content:"✓ ";color:#08603F;font-weight:700}.p1card .p1px{font-size:17px;font-weight:800;margin:10px 0 10px}.p1card a.btn{text-decoration:none}.p1card .p1com{font-size:12px;color:#8A8698;margin:6px 0 0;text-align:center}';
+ document.head.appendChild(css);
+ const p1Card = P => `<div class="p1card" data-p1preview><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><span class="k" style="margin:0">${P.icon} Official tickets · P1 Travel</span><span class="p1tag">Preview</span></div>
+<p class="t" style="font-size:17px;margin:8px 0 2px">${esc(P.name)}</p><p class="s" style="margin:0">${esc(P.when)}</p>
+<ul class="p1inc">${P.inc.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+<p class="p1px">From ${esc(P.from)}${esc(P.per)}</p>
+<a class="btn" href="${esc(P.url)}" target="_blank" rel="noopener">Book with P1 Travel</a>
+<p class="p1com">We may earn a commission. Your price is the same.</p></div>`;
+ const scr = (/[?&]screen=(\w+)/.exec(location.search) || [])[1] || 'f1';
+ const inject = () => { if (app.querySelector('[data-p1preview]')) return;
+  if (scr === 'dates') { const row = Array.from(app.querySelectorAll('button.item')).find(b => /Spanish Grand Prix weekend/.test(b.textContent)); if (row) row.insertAdjacentHTML('afterend', `<div data-p1preview style="padding:4px 0 10px"><p class="s" style="margin:0 0 2px;color:#9A3412;font-weight:700">Official tickets and packages: P1 Travel</p>${p1Card(P1.f1).replace('data-p1preview', '')}</div>`); return; }
+  const sh = app.querySelector('.sheet'); if (!sh) return; const P = P1[scr === 'football' ? 'football' : 'f1'];
+  const ks = Array.from(sh.querySelectorAll('p.k')); const k = ks.find(x => /On while you|Games and events/.test(x.textContent));
+  const after = k && k.nextElementSibling && k.nextElementSibling.classList.contains('card') ? k.nextElementSibling : null;
+  if (after) after.insertAdjacentHTML('afterend', p1Card(P)); else { const h = sh.querySelector('h2,h1'); if (h) h.insertAdjacentHTML('afterend', p1Card(P)); else sh.insertAdjacentHTML('beforeend', p1Card(P)); } };
+ new MutationObserver(inject).observe(app, {childList:true});
+ const wkWith = d => (WK() || []).find(w => { const s = evSpan(w); return s && s[0] <= d && s[1] >= d; });
+ setTimeout(() => { try {
+  ACT.timeTo(1);
+  if (scr === 'football') { st.d.where = 'London'; st.d.country = 'United Kingdom'; st.d.month = 'January'; st.d.must = ['Football match']; }
+  else { st.d.where = 'Madrid'; st.d.country = 'Spain'; st.d.month = 'September'; st.d.must = ['Formula 1']; }
+  if (scr === 'dates') { st.date = null; st.poll = null; st.sheet = null; st.screen = 'poll'; render(); return; }
+  const w = wkWith(scr === 'football' ? '2027-01-23' : '2027-09-11'); if (w) st.date = w;
+  const it = scr === 'football' ? {n:'Football match', s:'', p:0, i:'bolt', must:true, mm:'Football match', evWait:true, found:true} : {n:'Formula 1: Spanish Grand Prix', s:'', p:0, i:'bolt', must:true, mm:'Formula 1', evWait:true, found:true};
+  st.added[1] = (st.added[1] || []).concat([it]);
+  const kk = (allItems().find(([k, x]) => x.mm === it.mm) || [])[0]; st.screen = 'plan'; if (kk) sheet('pedit', kk); else render();
+ } catch (e) { console.warn('P1 preview', e); } }, 50);
+} catch (e) { console.warn('P1 preview', e); } }
+/*P1PREVIEW-END*/
 { const s = loadSaved(); if (PROTO && !/[?&]invite\b/.test(location.search)) RESUME = loadOwn(); else if (s) { st = Object.assign(fresh(), s, {stack:[], sheet:null, example:false}); st.screen = homeScreen(); } else DRAFT = loadDraft(); }
 if (/[?&]invite\b/.test(location.search)) { try { ACT.viewAs('friend'); } catch (e) {} }
 render(); fit();
