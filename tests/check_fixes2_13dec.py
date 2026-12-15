@@ -33,7 +33,7 @@ with sync_playwright() as p:
     ok(alts and all('Club X' not in a and 'Pub Y' not in a for a in alts) and any('Workshop' in a for a in alts), "a class's alternatives are classes, not nights out")
     # over budget: cheaper choices picked
     E("__t.ACT.timeTo(1)"); page.wait_for_timeout(400)
-    r = E("""(() => { __t.st.found = {town:'Majorca', place:'Majorca', stays:[], food:[], cafes:[], night:[], pubs:[], acts:[], kind:{}}; const s0 = __t.share(); __t.st.d.total = false; __t.st.d.hi = Math.round(s0 * 0.85); __t.autoFit(); return [Math.round(s0), __t.st.d.hi, __t.st.autoFit && __t.st.autoFit.now, __t.st.autoFit && __t.st.autoFit.rows.length]; })()""")
+    r = E("""(() => { __t.st.found = {town:'Majorca', place:'Majorca', stays:[], food:[], cafes:[], night:[], pubs:[], acts:[], kind:{}}; const s0 = __t.share(); __t.st.d.total = false; __t.st.d.incl = false; __t.st.d.hi = Math.round(s0 * 0.85); __t.autoFit(); return [Math.round(s0), __t.st.d.hi, __t.st.autoFit && __t.st.autoFit.now, __t.st.autoFit && __t.st.autoFit.rows.length]; })()""")
     print("   ", r)
     ok(r[2] is not None and r[2] < r[0] and r[3] >= 1, "over budget, cheaper options are picked automatically")
     E("__t.st.screen = 'plan'; __t.st.open = {1:true}; __t.render()"); page.wait_for_timeout(300)

@@ -42,6 +42,17 @@ with sync_playwright() as p:
             except Exception: continue
             c = E(SMALL)
             if c: rest[f"friend {n} {tab}"] = c
+    # B88 (v129 re-check): also the screens the tabs don't reach: itinerary, kitty, and the start screen
+    for n in range(0, 9):
+        E(f"__t.ACT.timeTo({n})"); page.wait_for_timeout(200)
+        for scr in ['itin', 'kitty', 'bookings']:
+            try: E(f"__t.go('{scr}')"); page.wait_for_timeout(150)
+            except Exception: continue
+            c = E(SMALL)
+            if c: rest[f"stage {n} {scr}"] = c
+    E("__t.st.screen = 'start'; __t.render()"); page.wait_for_timeout(200)
+    c = E(SMALL)
+    if c: rest["start"] = c
     ok(not rest, f"B74: every organiser and friend screen at 360 wide has every tap target at least 44 px ({dict(list(rest.items())[:4])})")
     E("__t.st.screen = 'brief'; __t.st.notes = 'Stag in Leeds in May'; __t.render()"); page.wait_for_timeout(300)
     sm = E(SMALL)

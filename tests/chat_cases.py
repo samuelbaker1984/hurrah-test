@@ -249,6 +249,40 @@ OPTION: Krakow (7 votes)
         "typed": "Stag in York in May, me, Dan and Tom, 2 nights. Brewery tour and darts.",
         "spoken": "stag in York in May me Dan and Tom 2 nights. Brewery tour and darts",
     },
+    {
+        "id": "S13",
+        "title": "Hen, Ibiza (v129 re-check, B86): a superclub night and a pool party, never a villa",
+        "key": {"type": "hen", "name": None, "n": 12, "where": ["Ibiza"], "month": "July", "nights": 3,
+                "hi": None, "total": False,
+                "must": [["boat"], ["superclub"], ["pool party"]]},
+        "chat": """15/12/2026, 21:40 - Messages and calls are end-to-end encrypted. Only people in this chat can read, listen to, or share them. Learn more.
+15/12/2026, 21:41 - Sam Baker: Hen do in Ibiza in July, 3 nights, 12 of us
+15/12/2026, 21:42 - Sam Baker: Boat party, a superclub night and a pool party""",
+        "typed": "Hen do in Ibiza in July, 3 nights, 12 of us. Boat party, a superclub night and a pool party.",
+        "spoken": "hen do in Ibiza in July 3 nights 12 of us. Boat party a superclub night and a pool party",
+    },
+    {
+        "id": "S14",
+        "title": "Hen, Playa d'en Bossa (B87, B89): the whole place name, and the name after it",
+        "key": {"type": "hen", "name": "Gemma", "n": 10, "where": ["Playa d'en Bossa"], "month": "August", "nights": 3,
+                "hi": None, "total": False, "must": [["night out"]]},
+        "chat": """15/12/2026, 21:43 - Messages and calls are end-to-end encrypted. Only people in this chat can read, listen to, or share them. Learn more.
+15/12/2026, 21:44 - Sam Baker: Hen do in Playa d'en Bossa for Gemma, August, 3 nights, 10 of us
+15/12/2026, 21:45 - Sam Baker: A big night out""",
+        "typed": "Hen do in Playa d'en Bossa for Gemma, August, 3 nights, 10 of us. A big night out.",
+        "spoken": "hen do in Playa d'en Bossa for Gemma August 3 nights 10 of us. A big night out",
+    },
+    {
+        "id": "S15",
+        "title": "Stag, Prague (B89): 'for Will' is the name",
+        "key": {"type": "stag", "name": "Will", "n": 8, "where": ["Prague"], "month": "May", "nights": 2,
+                "hi": None, "total": False, "must": [["kart"]]},
+        "chat": """15/12/2026, 21:46 - Messages and calls are end-to-end encrypted. Only people in this chat can read, listen to, or share them. Learn more.
+15/12/2026, 21:47 - Sam Baker: Stag do in Prague for Will, May, 2 nights, 8 of us
+15/12/2026, 21:48 - Sam Baker: Go karting""",
+        "typed": "Stag do in Prague for Will, May, 2 nights, 8 of us. Go karting.",
+        "spoken": "stag do in Prague for Will May 2 nights 8 of us. Go karting",
+    },
 ]
 
 # Written after the reader was fixed, and not used to tune it: a fair check of how it copes with new wording.

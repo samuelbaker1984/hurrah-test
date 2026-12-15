@@ -27,7 +27,7 @@ with sync_playwright() as p:
     btn = page.locator('.howbtn')
     ok(btn.count() == 1 and btn.first.is_visible(), "Welcome: 'How it works' is a visible button")
     cs = page.evaluate("(() => { const c = getComputedStyle(document.querySelector('.howbtn')); return [c.minHeight, c.borderTopStyle, c.borderRadius, c.paddingLeft]; })()")
-    ok(cs[0] == '40px' and cs[1] == 'solid' and cs[3] == '14px', f"Welcome: it's a pill with an outline and a 40px tap height ({cs}; the test phone frame is shown scaled down)")
+    ok(cs[0] == '44px' and cs[1] == 'solid' and cs[3] == '14px', f"Welcome: it's a pill with an outline and a 44px tap height (B88) ({cs}; the test phone frame is shown scaled down)")
     if SHOTS:
         page.screenshot(path="/tmp/batch_welcome.png")
     tap(page, '.howbtn', wait=400)

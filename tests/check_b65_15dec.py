@@ -44,7 +44,8 @@ with sync_playwright() as p:
     ok('£400 budget' in fl and f'about £{allin} each with flights' in fl, f"B65: the first line compares the all-in cost with the £400 budget ({re.sub('<[^>]+>', '', fl)[:120]})")
     E("__t.st.flights = null; __t.render()"); page.wait_for_timeout(300)
     fl2 = re.sub('<[^>]+>', '', E("__t.fitLine()"))
-    ok('plus about £' in fl2 and 'for flights' in fl2, f"B65: with flights still to add, it compares against the budget without flights and says so ({fl2[:140]})")
+    ok('before flights' in fl2 and 'fit your' not in fl2,  # B85: no comparison until flights are added
+       f"B65/B85: with flights still to add, it says the cost before flights and doesn't compare it with the budget ({fl2[:140]})")
     fd = E("__t.flDates()"); ex = E("__t.exWeekend()")
     first = E("(() => { const soon = new Date(); soon.setDate(soon.getDate() + 2); return __t.WK().find(l => { const a = __t.dateOf(l); return a && a >= soon; }); })()")
     ok(fd and ex and fd['out'] == ex['out'], f"B68: flights and the stay use the same example weekend ({fd and fd['out']}, {ex and ex['out']})")
