@@ -49,6 +49,14 @@ with sync_playwright() as p:
     pa = E("__t.st.partnerAdded"); la = E("__t.st.localAdded"); print("   ", pa, la)
     ok(len(pa) >= 1 and "Low rated thing" not in pa, f"partner activities go in first where there's room, under 4 stars left out ({pa})")
     ok(E("__t.allItems().filter(([k, it, d]) => it && (it.partner || it.local)).every(([k, it, d]) => !__t.busyDays().includes(d))"), "no partner or free extra goes on a packed day")
+    # B33 (Samuel, 15 Dec 13:15): a list with no "we want" is still read part by part
+    ms = E("__t.parse('Stag do in Prague. Pedalos, a good night out and a strip club. 10 lads, £500 budget in August.').must")
+    ok(all(x in ms for x in ['Night out', 'Pedalos', 'Strip club']) and len(ms) == 3, f"Pedalos, a night out and a strip club are all must-dos ({ms})")
+    ms = E("__t.parse(\"Tom’s stag! About 14 of us, Majorca in June, ideally Friday to Monday, flying from London. Budget about £350 each, including flights. He’d love quad biking. A few of the lads are worried about cost, so nothing silly.\").must")
+    ok(ms == ['Quad biking'], f"no junk must-dos from the other parts of a brief ({ms})")
+    # B34 (Samuel, 15 Dec 13:23): a big budget is used
+    r = E("""(() => { __t.ACT.timeTo(1); __t.st.found = {town:'Majorca', place:'Majorca', stays:[], food:[], cafes:[], night:[], pubs:[], acts:[], kind:{}}; const s0 = __t.share(); __t.st.d.total = false; __t.st.d.hi = 2000; __t.st.autoFit = null; __t.autoUp(); return [Math.round(s0), Math.round(__t.share()), (__t.item('stay') || {}).stype]; })()""")
+    ok(r[1] > r[0] * 1.3 and r[1] <= 1800, f"with £2,000 each the plan uses more of it: a nicer stay ({r})")
     ok(not errs, f"no page errors {errs[:2]}")
     b.close()
 print("\nALL PASSED" if not fails else f"\n{len(fails)} FAILED"); sys.exit(1 if fails else 0)
