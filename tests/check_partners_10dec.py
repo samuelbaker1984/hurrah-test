@@ -94,7 +94,8 @@ with sync_playwright() as p:
     page.wait_for_timeout(500)
     tap(page, '#view [data-sheet="pedit"][data-arg="quad"]', wait=800)
     t = page.inner_text('.sheet')
-    ok('Book on Viator' in t and '1 option in Majorca' in t and 'Contact' not in t, f"found under 'atv tour': Book on Viator with the real quad tour ({t[:300]!r})")
+    # (15 Dec) B28.1: one Viator option is shown by name under Book on Viator and opens straight away
+    ok('Book on Viator' in t and 'FUN Quad Mallorca' in t and 'Contact' not in t, f"found under 'atv tour': Book on Viator with the real quad tour ({t[:300]!r})")
     b.close()
 
     # GetYourGuide is no longer a partner (11 Dec: no search access until 100,000 visits a month): it's never asked

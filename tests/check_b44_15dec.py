@@ -33,7 +33,7 @@ with sync_playwright() as p:
         d = datetime.datetime.strptime(s + ' ' + str(today.year), '%a %d %b %Y').date()
         return d if d >= today - datetime.timedelta(days=1) else d.replace(year=today.year + 1)
     ds = [to_date(x) for x in opts]
-    ok(len(ds) == 3 and all(d.weekday() == 4 for d in ds), f"three Fridays offered ({opts})")
+    ok(len(ds) == 3 and all(d.weekday() < 5 for d in ds), f"three weekdays offered: Fridays, or the weekday before Christmas and New Year (B60) ({opts})")
     ok(ds and ds[0] >= today + datetime.timedelta(days=7), f"the first is at least a week from today ({opts}, today {today})")
     ok(all(d > today for d in ds), "none has passed")
     ok(page.locator('[data-act="by"].on').count() == 1, "one is picked by default")

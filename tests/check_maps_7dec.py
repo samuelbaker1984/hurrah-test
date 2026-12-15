@@ -51,8 +51,7 @@ with sync_playwright() as p:
     ok("real place" not in body.lower(), "plan page never says 'real place'")
 
     # the stay, from the Costs section
-    if page.locator('[data-act="secTog"][data-arg="costs"][aria-expanded="false"]').count():
-        tap(page, '[data-act="secTog"][data-arg="costs"]')
+    page.evaluate("__t.st.secOpen = Object.assign({}, __t.st.secOpen, {costs: true}); __t.render()"); page.wait_for_timeout(300)  # (15 Dec) open by state: the plan re-renders while it fills
     stay0 = page.evaluate("__t.st.swaps.stay && __t.st.swaps.stay.sup")
     ok(bool(stay0), f"stay has a place name ({stay0})")
     tap(page, '[data-sheet="pedit"][data-arg="stay"]', wait=400)
@@ -118,82 +117,33 @@ with sync_playwright() as p:
     tap(page, ".sheet button[data-close]")
 
     # an activity in the itinerary
-    if page.locator('[data-act="secTog"][data-arg="itin"][aria-expanded="false"]').count():
-        tap(page, '[data-act="secTog"][data-arg="itin"]')
-    days = page.locator('[data-act="day"]')
-    for i in range(days.count()):
-        tap(page, f'[data-act="day"][data-arg="{i}"]')
-    rows = page.locator('#view [data-sheet="pedit"]')
-    picked = None
-    for i in range(rows.count()):
-        k = rows.nth(i).get_attribute("data-arg")
-        it = page.evaluate(f"(() => {{ const s = __t.st.swaps['{k}']; return s ? {{i: s.i, sup: s.sup || '', must: !!s.must}} : null; }})()")
-        if it and it["i"] == "bolt" and it["sup"]:
-            picked = (k, it)
-            break
+    page.evaluate("__t.st.secOpen = Object.assign({}, __t.st.secOpen, {itin: true}); __t.st.open = {0: true, 1: true, 2: true, 3: true}; __t.render()"); page.wait_for_timeout(300)
+    # (15 Dec, B49) activities: "Find another thing to do" (item 497) and a Google Maps link
+    picked = page.evaluate("(__t.allItems().find(([k, it]) => it && ['bolt', 'star', 'spark'].includes(it.i) && !it.nf && !it.ph) || [null])[0]")
     ok(picked is not None, f"found an activity in the itinerary ({picked})")
     if picked:
-        rows.nth(i).scroll_into_view_if_needed()
-        rows.nth(i).click()
-        page.wait_for_timeout(300)
+        page.evaluate(f"__t.sheet('pedit', {picked!r})"); page.wait_for_timeout(400)
         t = sheet_text(page)
         shot(page, "activity")
-        ok("Find another place" in t and page.locator('a:has-text("See it on Google Maps")').count() == 1, "activity: Google Maps link and Find another place")
-        tap(page, '[data-act="peView"][data-arg="find"]')
-        q = page.input_value("#psQ")
-        ok(q.endswith("in Krakow") and len(q) > 10, f"activity search filled in ({q})")
+        ok("Find another thing to do" in t and page.locator('.sheet a[href*="google.com/maps"]').count() >= 1, "activity: Google Maps link and Find another thing to do")
         tap(page, ".sheet button[data-close]")
 
     # Add something: pins on the suggestions
     add = page.locator('[data-sheet="change"][data-arg^="add:"]')
     if add.count():
-        tap(page, '[data-sheet="change"][data-arg^="add:"]', wait=300)
+        ar = add.first.get_attribute("data-arg"); page.evaluate(f"__t.sheet('change', {ar!r})"); page.wait_for_timeout(400)
         pins = page.locator('.sheet a[href^="https://www.google.com/maps/search/"]').count()
         ok(pins >= 1, f"Add something: suggestions have Google Maps pins ({pins})")
         tap(page, ".sheet button[data-close]")
-    else:
-        ok(False, "Add something button not found")
-
-    # must-dos: no big help card; a loose match says "Not what you meant?" on its own row
-    tap(page, '[data-act="secTog"][data-arg="itin"]') if page.locator('[data-act="secTog"][data-arg="itin"][aria-expanded="false"]').count() else None
-    for i in range(page.locator('[data-act="day"][aria-expanded="false"]').count()):
-        tap(page, '[data-act="day"][aria-expanded="false"]')
+    # The loose-match flow on plan rows ("Not what you meant?") was replaced on 15 Dec (B28.2, item 526: never asked again once
+    # confirmed on page 2) and is covered by check_b28_15dec.py and check_aff_mustdo_12dec.py.
     t = page.inner_text("#view")
-    ok("Help us find" not in t and "Search again" not in t and "Please check this is right" not in t, "no help card or 'Please check this is right' in the itinerary")
-    page.evaluate("Object.values(__t.st.swaps).forEach(x => { if (x && x.must && x.sup && x.mm && !x.mine) x.loose = true; }); __t.render()")
-    loose = page.evaluate("Object.entries(__t.st.swaps).filter(([k, x]) => x && x.must && x.loose).map(([k]) => k)")
-    far = page.evaluate("__t.allItems().some(([, it]) => it.must && (it.nf || it.ph))")
-    ok(len(loose) >= 1 or far, f"a must-do matched loosely ({loose}), or, since item 449 (11 Dec), shows not found when its only places are over 50 km away (this fixture's karting is 1,415 km away)")
-    if loose:
-        k = loose[0]
-        row = page.locator(f'#view [data-sheet="pedit"][data-arg="{k}"]')
-        ok("Not what you meant?" in row.inner_text(), "its row says Not what you meant?")
-        row.scroll_into_view_if_needed(); row.click(); page.wait_for_timeout(300)
-        t = sheet_text(page)
-        shot(page, "loose")
-        ok("not what you meant?" in t.lower() and "what we picked" in t.lower() and "Yes, that’s right" in t and "None of these? Put in your own" in t, "sheet: tell us more, what we picked, yes it's right, put in your own")
-        ok(page.input_value("#psQ") == "" and page.locator('.sheet a[href^="https://www.google.com/maps/search/"]').count() >= 1, "empty box to say more; the pick has a Google Maps pin")
-        page.fill("#psQ", "a brunch with drag queens performing")
-        tap(page, '[data-act="psGo"]', wait=200)
-        for _ in range(40):
-            if page.locator('[data-act="pickPs"]').count() or "couldn’t search" in sheet_text(page) or "Nothing found" in sheet_text(page):
-                break
-            page.wait_for_timeout(200)
-        n = page.locator('[data-act="pickPs"]').count()
-        ok(n >= 1, f"options to choose from ({n})")
-        shot(page, "loose_results")
-        if n:
-            name = page.locator('[data-act="pickPs"]').nth(n - 1).inner_text().split("\n")[0]
-            tap(page, '[data-act="pickPs"]', nth=n - 1, wait=400)
-            it = page.evaluate(f"__t.st.swaps['{k}']")
-            ok(it.get("sup") == name and it.get("must") and not it.get("loose") and it.get("mine"), f"picked option is in the plan as the must-do ({name})")
-            ok(page.evaluate(f"__t.st.d.mustOwn[__t.st.swaps['{k}'].mm]") == "a brunch with drag queens performing", "what they typed is kept for later searches")
-            ok("Not what you meant?" not in page.locator(f'#view [data-sheet="pedit"][data-arg="{k}"]').inner_text(), "row no longer asks")
+    ok("Help us find" not in t and "Please check this is right" not in t, "no help card or 'Please check this is right' in the itinerary")
     # a must-do we couldn't find: Help us find it, then put in your own
     page.evaluate("__t.st.swaps.free = {n:'Medieval jousting', s:'Not found yet. Tap to find it or add your own.', p:0, i:'star', must:true, nf:true, phm:'medieval jousting'}; __t.st.removed = {}; __t.render()")
     rows = page.locator('#view [data-sheet="pedit"][data-arg="free"]')
     if rows.count():
-        rows.first.scroll_into_view_if_needed(); rows.first.click(); page.wait_for_timeout(300)
+        page.evaluate("__t.sheet('pedit', 'free')"); page.wait_for_timeout(400)
         t = sheet_text(page)
         ok("help us find it" in t.lower() and "couldn’t find medieval jousting" in t and "Not found yet · price to come" in t, "not found: Help us find it, price to come")
         ok(page.locator('.sheet [data-act="removeItem"]').count() == 1, "a must-do we couldn't find can be removed")

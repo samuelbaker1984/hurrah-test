@@ -43,7 +43,8 @@ with sync_playwright() as p:
         page.wait_for_timeout(500)
     musts = page.evaluate("__t.DAYS().map((d, di) => __t.dayItems(di).filter(([k, it]) => it.must).length)")
     print('   must-dos per day:', musts)
-    ok(len(musts) < 4 or (musts[0] == 0 and musts[-1] == 0), f"Must-dos go on the full days, not arrival or departure ({musts})")
+    # (15 Dec) B13.1 and B30: four daytime must-dos on two full days would make them packed, so the arrival afternoon can take one
+    ok(len(musts) < 4 or (musts[0] <= 1 and musts[-1] == 0 and sum(musts[1:-1]) >= len(musts) - 2), f"Must-dos go on the full days, at most one on the arrival afternoon, none on the way home ({musts})")
     ok(len(musts) < 4 or max(musts[1:-1]) - min(musts[1:-1]) <= 2, f"...and spread between them ({musts})")
     v = page.inner_text('#view')
     ok('move it to another day' in v, "The plan says you can move things to another day")

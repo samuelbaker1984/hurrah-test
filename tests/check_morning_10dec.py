@@ -57,6 +57,9 @@ with sync_playwright() as p:
     # 2. a must-do added on the next screen gets the AI check
     page.route(re.compile(r".*functions/v1/understand.*"), understand)
     page.click('#buildBtn'); page.wait_for_timeout(900)
+    for _ in range(50):  # (15 Dec) B2: "Reading your brief" shows until the AI answers (10 seconds at most)
+        if page.locator('[data-act="toPlan"]').count() or page.locator('[data-act="honPick"]').count(): break
+        page.wait_for_timeout(300)
     if page.locator('[data-act="honPick"]').count():
         page.locator('[data-act="honPick"]').first.click(); page.wait_for_timeout(200)
     page.evaluate("__t.sheet('editchip', 'must|new')"); page.wait_for_timeout(300)

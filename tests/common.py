@@ -83,7 +83,7 @@ def fake_flights(route):
 import os
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "index.html")
 HOOK = ("window.__t = { get st() { return st; }, set st(v) { st = v; }, ACT, fb, render, go, back, tabTo, vtPicks, vtRows, partnerFill, isGuess, effD, ovFromD, budgetState, mustOpt, autoUp, share, planBudget, isSoft, dayLoad, dayCap, DIDX, mustConf, askedKnown, vtCountry, vtGeo, "
-        "homeScreen, sCur, scrName, R, SH, parse, effD, mustDef, mustClear, mustOpt, ptGrade, ptPlace, ptIsM, hon, Hon, DAYS0, newsList, premPay, ptPick, affOk, ptSims, ptMOrd, bkChoices, mustAmb, aiApply, readChat, me, kBal, kAsk, kittyIn, PN, sheet, DAYS, dayItems, allItems, share, spareNow, addSearch, moreIdeas, townLL, mustOpt, aiMust, depOf, depLines, feeWhen, balOf, PAYS, saving, kIn, kPaid, total, item, settleOpen, ND, totalFirm, kitPick, C, bkState, timeOk, itTime, realG, invitePublic, memAt, INV, answeredN, pollList, N, flPart, dayItems, asked, hasAns, ansOf, PN, FLX, FLC, flKey, flTo, flFrom, flDates, flEst, skyUrl, flRes, linkAttr, aiMustCheck, effD, honUrl, honMsg, memOf, whoGoing, remindMsg, bookOn, ucf, honTipMaybe, payTxt, payDetOf, youId, writeTo, tripDates, owedWhy, goingTxt, todos, goingIds, kitPick, kittyIn, styUrl, styGuide, pkind, ptEligible, ptQs, ptFits, ptNone, ptOrder, PARTNERS, VTC, vtKey, whoLbl, orgN, refMk, depPaid, phPrev, payN, goingFor, pollList, depRemInfo, cleanNm, stayPP, stayRate, pxCity, peakNow, stayRange, stayGuideTxt, spreadPlan, parse, isSoft, dedupeMusts, keepMusts, item, tripDates, WK, roomDay, ABSEA, placeMusts, evNeed, evTag, EVC, f1Tag, evLoad, evSpan, EVVT, evVt, evSec, evOf, addLocal, localPicks, KNOWN, nearSea, isSeaside, freeSwap, ideaFrom, autoFit, fitLine, ukPl, ukAlts, sugFor, mustOpt, CLASSRE, busyDays, dayLoad, dayCap, actDur, moveTo, aiParts, stayObs, priceTag, STY, todos, realKind, bookOn, exWeekend, gygUrl, back, premMail, GN, upG, gPairs, KADDR, addrOf, whereRows, comLines, localItem, localPicks, localKey, COMTXT, dayCap, rankOf, matchDay, boozy, dryLastDay, fitLine, firstShow, isMatch, inviteMsg, honMsg, honSeesTxt, kittyMsg, pEach, byOpts, styNamed, styWant, NEWS, prow, PAYS };\nwindow.__noHonTip = true;\n")
+        "homeScreen, sCur, scrName, R, SH, parse, effD, mustDef, mustClear, mustOpt, ptGrade, ptPlace, ptIsM, hon, Hon, DAYS0, newsList, premPay, ptPick, affOk, ptSims, ptMOrd, bkChoices, mustAmb, aiApply, readChat, me, kBal, kAsk, kittyIn, PN, sheet, DAYS, dayItems, allItems, share, spareNow, addSearch, moreIdeas, townLL, mustOpt, aiMust, depOf, depLines, feeWhen, balOf, PAYS, saving, kIn, kPaid, total, item, settleOpen, ND, totalFirm, kitPick, C, bkState, timeOk, itTime, realG, invitePublic, memAt, INV, answeredN, pollList, N, flPart, dayItems, asked, hasAns, ansOf, PN, FLX, FLC, flKey, flTo, flFrom, flDates, flEst, skyUrl, flRes, linkAttr, aiMustCheck, effD, honUrl, honMsg, memOf, whoGoing, remindMsg, bookOn, ucf, honTipMaybe, payTxt, payDetOf, youId, writeTo, tripDates, owedWhy, goingTxt, todos, goingIds, kitPick, kittyIn, styUrl, styGuide, pkind, ptEligible, ptQs, ptFits, ptNone, ptOrder, PARTNERS, VTC, vtKey, whoLbl, orgN, refMk, depPaid, phPrev, payN, goingFor, pollList, depRemInfo, cleanNm, stayPP, stayRate, pxCity, peakNow, stayRange, stayGuideTxt, spreadPlan, parse, isSoft, dedupeMusts, keepMusts, item, tripDates, WK, roomDay, ABSEA, placeMusts, evNeed, evTag, EVC, f1Tag, evLoad, evSpan, EVVT, evVt, evSec, evOf, addLocal, localPicks, KNOWN, nearSea, isSeaside, freeSwap, ideaFrom, autoFit, fitLine, ukPl, ukAlts, sugFor, mustOpt, CLASSRE, busyDays, dayLoad, dayCap, actDur, moveTo, aiParts, stayObs, priceTag, STY, todos, realKind, bookOn, exWeekend, gygUrl, back, premMail, GN, upG, gPairs, KADDR, addrOf, whereRows, comLines, localItem, localPicks, localKey, COMTXT, dayCap, rankOf, matchDay, boozy, dryLastDay, fitLine, firstShow, isMatch, inviteMsg, honMsg, honSeesTxt, kittyMsg, pEach, byOpts, styNamed, styWant, NEWS, prow, PAYS, LATERE };\nwindow.__noHonTip = true;\n")
 
 
 def serve_index(route):
@@ -125,12 +125,21 @@ def screen(page):
 
 
 def tap(page, selector, nth=0, wait=250):
-    el = page.locator(selector).nth(nth)
-    el.scroll_into_view_if_needed()
-    # the tab bar floats over the bottom of every screen (10 Dec): bring the button to the middle first, as a person would scroll
-    try:
-        el.evaluate("e => { if (!e.closest('.tabbar,.sheet,.tbox,.protobar')) e.scrollIntoView({block: 'center'}); }")
-    except Exception:
-        pass
-    el.click()
+    # (15 Dec, B49) the plan re-renders while partner activities arrive, so a found element can be replaced before the click:
+    # find it again and retry, up to 4 times
+    for attempt in range(4):
+        el = page.locator(selector).nth(nth)
+        try:
+            el.scroll_into_view_if_needed(timeout=10000)
+            # the tab bar floats over the bottom of every screen (10 Dec): bring the button to the middle first, as a person would scroll
+            try:
+                el.evaluate("e => { if (!e.closest('.tabbar,.sheet,.tbox,.protobar')) e.scrollIntoView({block: 'center'}); }")
+            except Exception:
+                pass
+            el.click(timeout=10000)
+            break
+        except Exception as e:
+            if attempt == 3 or 'not attached' not in str(e) and 'detached' not in str(e):
+                raise
+            page.wait_for_timeout(400)
     page.wait_for_timeout(wait)

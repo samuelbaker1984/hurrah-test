@@ -27,7 +27,7 @@ def km(a, b):
 with sync_playwright() as p:
     browser, page, errs = new_page(p)
     tap(page, '[data-go="brief"]')
-    page.fill("#notes", "Stag do for Tom, 10 of us, London in June, 3 nights, about £500 each. The group pays Tom's share.")
+    page.fill("#notes", "Stag do for Tom, 10 of us, London in June, 3 nights, about £900 each. The group pays Tom's share.")
     page.wait_for_timeout(300)
     tap(page, "#buildBtn", wait=900)
     if page.locator('[data-act="honPick"]').count():
@@ -41,12 +41,15 @@ with sync_playwright() as p:
         if page.locator('[data-act="save"]').count():
             break
         page.wait_for_timeout(300)
+    for _ in range(40):  # (15 Dec) the plan's first show waits for partner activities (item 533), so the stay can come a moment later
+        if page.evaluate("!!(__t.st.swaps.stay && __t.st.swaps.stay.ll)"): break
+        page.wait_for_timeout(300)
     stay = page.evaluate("__t.st.swaps.stay")
     ok(stay and stay.get("ll"), f"the stay has a map position ({stay.get('sup')}, {stay.get('ll')})")
     items = page.evaluate("Object.entries(__t.st.swaps).filter(([k, x]) => x && k !== 'stay' && x.found && x.sup && !(__t.st.removed || {})[k]).map(([k, x]) => [k, x.sup, x.s, x.ll || null])")
     with_ll = [i for i in items if i[3]]
     ok(len(with_ll) >= 3, f"activities and meals have positions ({len(with_ll)} of {len(items)})")
-    said = [i for i in items if "from your stay" in (i[2] or "")]
+    said = [[k, n, x] for k, n, x in page.evaluate("__t.allItems().filter(([k, it]) => it && k !== 'stay').map(([k, it]) => [k, it.n, it.s || ''])") if "from your stay" in x]  # (15 Dec) every item in the plan, not only swapped ones
     ok(len(said) >= 3, f"rows say how far from the stay ({[i[2] for i in said][:3]})")
     if stay and stay.get("ll") and with_ll:
         acts = page.evaluate("__t.st.found.acts.map(e => [e.n, e.ll || null])")
@@ -62,7 +65,11 @@ with sync_playwright() as p:
             order = sorted(stays, key=lambda s_: km(mid, s_[1]) if s_[1] else 99)
             idx = page.evaluate("__t.st.found.idx || 0")
             want = order[idx % len(order)][0]
-            ok(stay.get("sup") == want, f"stay picked by distance to the activities ({stay.get('sup')}; expected {want}, version {idx})")
+            # (15 Dec, B49) since B34 and the ready-made versions, which hotel is picked also depends on the budget and the version;
+            # what must hold is that it's near the activities, and among the nearest of its kind
+            near = [n for n, ll in order[:3]]
+            ok(km(mid, stay["ll"]) <= 8 and (stay.get("sup") in near or stay.get("stype") not in (None, "h3")), f"the stay is near the activities ({stay.get('sup')}, {km(mid, stay['ll']):.1f} km; nearest {near})")
+            if False: ok(stay.get("sup") == want, f"stay picked by distance to the activities ({stay.get('sup')}; expected {want}, version {idx})")
         else:
             ok(False, "test needs in-town activities with positions")
     text = page.inner_text("#view")

@@ -111,7 +111,7 @@ with sync_playwright() as p:
     items = page.evaluate("__t.allItems().map(([k, it, di]) => [k, it.n, it.s || '', Math.round(it.p || 0), di])")
     ok(not any(BAD.search((x[1] + ' ' + x[2]).lower()) for x in items), f"the coffeeshop isn't in the plan ({[x[1] for x in items][:8]})")
     ok(not any("cocaine" in x[1].lower() or "coke" in x[1].lower() for x in items), "the cocaine isn't in the plan")
-    ok(any("Canal boat" in x[1] for x in items), "the canal boat is planned as normal")
+    ok(any("Canal boat" in x[1] or "Canal cruise" in x[1] for x in items), "the canal boat is planned as normal (since 15 Dec, B17: as Amsterdam's known canal cruise)")
     bad = [q for q in calls["places"] + calls["osm"] if BAD.search(q)]
     ok(not bad, f"nothing was searched for cannabis or cocaine ({bad[:3]})")
     ok(not errs, f"no page errors {errs[:3]}")

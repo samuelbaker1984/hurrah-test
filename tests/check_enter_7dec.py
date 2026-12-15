@@ -71,8 +71,10 @@ with sync_playwright() as p:
     page.evaluate("__t.sheet('pedit', 'quad')")
     page.wait_for_timeout(500)
     if not page.locator("#psQ").count():
-        page.locator(".sheet button", has_text="Find another place").first.click()
+        page.locator(".sheet button", has_text=re.compile("Find another (place|thing to do|event)")).first.click()  # item 497 (13 Dec): activities say "Find another thing to do"
         page.wait_for_timeout(400)
+        if not page.locator("#psQ").count() and page.locator(".sheet button", has_text="Search places by name").count():
+            page.locator(".sheet button", has_text="Search places by name").first.click(); page.wait_for_timeout(300)
     n0 = len(calls)
     page.fill("#psQ", "indoor karting")
     page.press("#psQ", "Enter")
@@ -100,8 +102,10 @@ with sync_playwright() as p:
     page.evaluate("__t.sheet('pedit', 'aft')")
     page.wait_for_timeout(500)
     if not page.locator("#psQ").count():
-        page.locator(".sheet button", has_text="Find another place").first.click()
+        page.locator(".sheet button", has_text=re.compile("Find another (place|thing to do|event)")).first.click()  # item 497 (13 Dec): activities say "Find another thing to do"
         page.wait_for_timeout(400)
+        if not page.locator("#psQ").count() and page.locator(".sheet button", has_text="Search places by name").count():
+            page.locator(".sheet button", has_text="Search places by name").first.click(); page.wait_for_timeout(300)
     n2 = len(calls)
     page.fill("#psQ", "escape room")
     page.locator('.sheet [data-act="psGo"]').click()

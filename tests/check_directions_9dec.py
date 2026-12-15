@@ -26,7 +26,8 @@ with sync_playwright() as p:
     k, name, di = keys[0]
     page.evaluate(f"__t.st.os = 'android'; __t.st.itDay = {di}; __t.render()")
     tap(page, f'[data-sheet="itItem"][data-arg="{k}"]', wait=300)
-    ok(page.locator('.sheet a[href*="maps/dir/"]').count() == 0, "the example plan's made-up places get no directions")
+    # B23 rule 3 (14 Dec): every plan item says where it is, with directions to its address or its named place
+    ok(page.locator('.sheet a[href*="maps/dir/"]').count() > 0, f"a named place in the plan has directions ({name})")
     # a booked address gives directions
     tap(page, '[data-act="bkOpen"]', wait=300)
     page.fill("#bkAddr", "Carrer de Mallorca 401")

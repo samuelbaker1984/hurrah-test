@@ -36,36 +36,35 @@ def build(page, notes):
 with sync_playwright() as p:
     browser, page, errs = new_page(p)
     build(page, "Stag do for Tom, 10 of us, London in June, 2 nights, about £700 each. The group pays Tom's share.")
-    t = page.inner_text("#view")
-    ok("under your £700 budget" in t, "price card says how far under budget it is")
-    ok("Want to spend some of it on something better?" in t, "asks if they'd like to spend some of it")
-    ok("See cheaper versions" not in t or "pricier" in t.lower() or "See ideas" in t, "doesn't only offer cheaper versions")
-    link = page.locator('#view .card [data-sheet="versions"]').first
-    link.scroll_into_view_if_needed(); link.click(); page.wait_for_timeout(400)
+    for _ in range(30):  # (15 Dec) the plan's first show waits for partner activities, then fits the budget
+        t = page.inner_text("#view")
+        if "built this plan" in t: break
+        page.wait_for_timeout(300)
+    # current position (B34, item 535, 15 Dec): a big budget is used on first show, and one line says how the plan was built
+    ok("built this plan to fit your £700 budget" in t.replace("’", "'"), "the plan says it was built to fit the £700 budget")
+    sh = page.evaluate("__t.share()")
+    ok(sh >= 700 * 0.5, f"spare budget goes on a nicer plan (about £{sh:.0f} each of £700)")
+    ok("Want to spend some of it on something better?" not in t, "no question about spending the rest: it's already used")
+    page.evaluate("__t.sheet('versions', 'more')"); page.wait_for_timeout(400)
     st_ = page.inner_text(".sheet")
     if SHOTS:
         page.screenshot(path="/tmp/b7_under.png")
-    ok("Spend some of your budget" in st_ or "pricier" in st_.lower(), "sheet is about spending the spare money")
-    adds = page.locator('.sheet [data-act="addExtra"]').count()
-    if adds:
-        before = page.evaluate("Object.values(__t.st.added || {}).flat().length")
-        tap(page, '.sheet [data-act="addExtra"]', wait=400)
-        after = page.evaluate("Object.values(__t.st.added || {}).flat().length")
-        ok(after == before + 1, "Add it puts the activity in the plan")
-    else:
-        print("  (no extra activities to add for this plan)")
+    ok("Or keep my plan" in st_, "Spend a bit more still opens, with Or keep my plan")
+    page.evaluate("__t.st.sheet = null; __t.render()")
     page.evaluate("__t.ACT.restart()")
     page.goto(page.url)
     page.wait_for_timeout(400)
     build(page, "Stag do for Tom, 10 of us, London in June, 3 nights, about £150 each. The group pays Tom's share.")
     t = page.inner_text("#view")
-    ok("over your £150 budget" in t, "over-budget plan says so")
+    ok("keep close to your £150 budget" in t and "See what else you could take out" in t, "over-budget plan says so in one line, with what else could come out (B14.1)")
     link = page.locator('#view [data-sheet="versions"]').first
-    link.scroll_into_view_if_needed(); link.click(); page.wait_for_timeout(400)
+    page.evaluate("__t.sheet('versions', 'less')"); page.wait_for_timeout(400)  # (15 Dec) open by state: the plan re-renders while partner activities arrive
     if SHOTS:
         page.screenshot(path="/tmp/b7_over.png")
-    first_version = page.evaluate("(() => { const c = [...document.querySelectorAll('.sheet .card')].find(x => /Your plan now|Cheaper ·|Pricier ·|cheaper|more|About the same/.test(x.innerText)); return c ? c.getBoundingClientRect().top - document.querySelector('.sheet').getBoundingClientRect().top : 9999; })()")
-    ok(first_version < 420, f"the first version shows without scrolling ({first_version:.0f}px from the top of the sheet)")
+    st_ = page.inner_text(".sheet")
+    # current position (B1, 12 Dec): your own changes first, then the ready-made versions, "Or keep my plan" set apart at the bottom
+    a, b2, c = st_.find("You could take out"), st_.find("ready-made"), st_.rfind("Or keep my plan")
+    ok(st_.strip() != "" and c > max(a, b2), f"Make it cheaper: changes first, then versions, Or keep my plan last ({a}, {b2}, {c})")
     ok(not errs, f"no page errors {errs[:3]}")
     browser.close()
 

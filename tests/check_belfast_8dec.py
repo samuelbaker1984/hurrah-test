@@ -140,7 +140,8 @@ with sync_playwright() as p:
         tap(page, '[data-act="day"][aria-expanded="false"]')
     pk = [x["k"] for x in its if "potato" in x["n"].lower()]
     row = page.locator(f'#view [data-sheet="pedit"][data-arg="{pk[0]}"]') if pk else None
-    ok(row is not None and row.count() and "Not what you meant?" in row.inner_text(), "the potato museum's row asks 'Not what you meant?'")
+    # current position (B9.3, item 526, 15 Dec): a must-do the brief asked for and page 2 confirmed is never asked about again on the plan
+    ok(row is not None and row.count() and "Not what you meant?" not in row.inner_text(), f"the potato museum's row doesn't ask again ({row.inner_text()[:90] if row is not None and row.count() else None!r})")
     bk = [x["k"] for x in its if "bottomless" in x["n"].lower()]
     row = page.locator(f'#view [data-sheet="pedit"][data-arg="{bk[0]}"]') if bk else None
     ok(row is not None and row.count() and "Not what you meant?" not in row.inner_text(), "the bottomless brunch row doesn't")
