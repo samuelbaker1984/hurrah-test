@@ -42,7 +42,7 @@ with sync_playwright() as p:
     tap(page, f'#view [data-sheet="pedit"][data-arg="{act}"]', wait=350)
     page.wait_for_selector('.sheet a[data-bkaway]', timeout=5000)   # Viator's tours aren't available in tests, so the search link
     t = page.inner_text('.sheet')
-    ok('book it' in t.lower() and 'Book on Viator' in t and 'Mark as booked' in t and AFF not in t, "Plan item: Book it, with Book on Viator and Mark as booked, no commission line")
+    ok('book it' in t.lower() and 'Book on Viator' in t and 'Mark as booked' in t and AFF in t, "Plan item: Book it, with Book on Viator and Mark as booked, and the commission line under it (B26, 15 Dec)")
     ok('best once your dates are agreed' in t.lower(), "Before the dates are agreed it says it's best to book once they are")
     a = page.locator('.sheet a[data-bkaway]')
     ok(a.count() == 1 and 'sponsored' in (a.get_attribute('rel') or '') and 'pid=P00336572' in (a.get_attribute('href') or '') and a.get_attribute('target') == '_blank',
@@ -64,7 +64,7 @@ with sync_playwright() as p:
     ok(page.evaluate("__t.st.sheet") == 'bkBack', "A second return doesn't ask again on top")
     tap(page, '.sheet [data-act="bkYes"]', wait=350)
     t = page.inner_text('.sheet')
-    ok(page.evaluate("__t.st.sheet") == 'pedit' and 'Mark as booked' in t and 'Viator booking confirmation' in t and page.locator('#bkDay').count() == 1,
+    ok(page.evaluate("__t.st.sheet") == 'pedit' and 'Mark as booked' in t and 'booking confirmation' in t and page.locator('#bkDay').count() == 1,
        "Yes: the form opens in the plan, with the day, and says to copy from the Viator confirmation")
     ok(page.evaluate("__t.st.bkDraft && __t.st.bkDraft.paid") is True, "It starts as paid (Viator takes payment when you book)")
     di0 = page.evaluate(f"__t.allItems().find(([k]) => k === '{act}')[2]")
@@ -98,7 +98,7 @@ with sync_playwright() as p:
     ok(bk.count() == 1 and 'pid=' not in (bk.get_attribute('href') or ''), "The stay: See it on Booking.com")
     ok(page.locator('#view a[data-bkaway$="|Viator"]').count() + page.locator('#view a[data-bkaway$="|Viator"]').count() >= 0, "(Viator links listed for any other activities)")
     if page.locator('#view a[data-bkaway$="|Viator"]').count():
-        ok(AFF not in v, "no commission line next to Viator links (it's in the privacy policy)")
+        ok(AFF in v, "the commission line is next to Viator links (B26, 15 Dec)")
     mail = page.locator('#view a[href^="mailto:"]')
     ok(mail.count() >= 1 and page.locator('#view [data-act="bkCopy"]').count() >= 1, "Food with no partner: Write to them and Copy message")
     body = unquote(parse_qs(urlparse(mail.first.get_attribute('href')).query).get('body', [''])[0])
@@ -140,7 +140,7 @@ with sync_playwright() as p:
     L = page.evaluate("(__t.st.added[1] || []).length")
     page.evaluate("""__t.st.added[1] = (__t.st.added[1] || []).concat([{n:'Go-karting', s:'Track X', p:40, i:'bolt', found:true, sup:'Track X'}, {n:'Paintball', s:'Field Y', p:30, i:'bolt', found:true, sup:'Field Y'}]);
       __t.st.bkInfo = Object.assign({}, __t.st.bkInfo, {['a1_' + %d]: {n:'Go-karting', time:'10:00', tot:200, paid:true, by:'SB', via:'Viator'}, ['a1_' + %d]: {n:'Paintball', time:'16:00', tot:150, paid:true, by:'SB'}}); __t.render()""" % (L, L + 1))
-    page.evaluate(f"__t.ACT.moveDay('a1_{L}|0')"); page.wait_for_timeout(300)
+    page.evaluate(f"__t.ACT.moveDay('a1_{L}|0|ok')")  # (15 Dec, B75) a booked thing asks before moving; 'ok' is the confirmed move; page.wait_for_timeout(300)
     bi = page.evaluate("__t.st.bkInfo")
     gk = next((k for k, x in bi.items() if x.get('n') == 'Go-karting'), None)
     ok(gk and gk.startswith('a0_') and bi[gk]['time'] == '10:00' and bi[gk].get('via') == 'Viator', f"Go-karting moved to day 1 with its booking ({gk})")

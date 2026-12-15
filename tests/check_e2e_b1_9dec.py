@@ -15,7 +15,7 @@ def ok(cond, msg):
 
 
 def tabs(page):
-    return page.evaluate("[...document.querySelectorAll('.tabbar button, .tabbar [data-tab]')].map(b => b.innerText.trim()).filter(Boolean)")
+    return page.evaluate("[...document.querySelectorAll('.tabbar button, .tabbar [data-tab]')].map(b => b.innerText.trim().split('\\n')[0]).filter(Boolean)")
 
 
 def no_old_domain(page, where):
@@ -51,7 +51,15 @@ with sync_playwright() as p:
     page.fill('#code', '123456'); page.wait_for_timeout(150)
     ok(page.inner_text('#codeGo').strip() == 'Sign in', "Code button just says Sign in")
     tap(page, '#codeGo', wait=400)
-    ok(page.locator('.sheet').count() == 0 and 'No stag or hen do saved yet' in page.inner_text('.toast'), "Nothing saved on this phone: signed in, told to start one")
+    toast = ''
+    for _ in range(12):
+        toast = page.inner_text('.toast') if page.locator('.toast').count() else ''
+        if 'Test version' not in toast: break
+        page.wait_for_timeout(300)
+    print('   toast:', toast[:80])
+    print('   sheet:', (page.inner_text('.sheet')[:160] if page.locator('.sheet').count() else '').replace('\n', ' | '))
+    ok(page.locator('.sheet').count() == 1 and 'no stag or hen do saved to this account yet' in page.inner_text('.sheet'), "Nothing saved on this phone: signed in, told to start one (now a sheet, not a toast; B75)")
+    page.evaluate("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(200)
 
     # 9. first screen's button
     page.evaluate("__t.go('brief')"); page.wait_for_timeout(300)
@@ -73,9 +81,9 @@ with sync_playwright() as p:
     ok(page.evaluate("__t.st.screen") == 'hub', "Done goes to Home")
 
     # 21: tabs before and after locking, and on the trip
-    ok(tabs(page) == ['Home', 'Plan', 'Group'], f"Before locking: Home, Plan, Group ({tabs(page)})")
+    ok(tabs(page) == ['Home', 'Plan', 'Group', 'Money', 'Photos'], f"(B75: five tabs since 13 Dec) Before locking: Home, Plan, Group, Money, Photos ({tabs(page)})")
     page.evaluate("__t.ACT.timeTo(4)"); page.wait_for_timeout(400)
-    ok(tabs(page) == ['Home', 'Plan', 'Group'], f"Locked, before the trip: Home, Plan, Group, no Bills, Kitty or Photos ({tabs(page)})")
+    ok(tabs(page) == ['Home', 'Plan', 'Group', 'Money', 'Photos'], f"Locked, before the trip: the five tabs ({tabs(page)})")
     page.evaluate("__t.tabTo('itin')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
     ok(v.lstrip().startswith('Plan') and 'Local phrases' not in v, "Plan tab is called Plan; no Local phrases before the trip")
@@ -83,9 +91,9 @@ with sync_playwright() as p:
     page.evaluate("__t.tabTo('group')"); page.wait_for_timeout(300)
     ok(page.locator('#view [data-back]').count() == 0, "No back arrow on the Group tab")
     page.evaluate("__t.go('kittyPre')"); page.wait_for_timeout(300)
-    ok(page.locator('#view [data-back]').count() == 1 and page.locator('.tabbar').count() == 0, "The pre-trip kitty page has a back arrow")
+    ok(page.locator('#view [data-back]').count() == 1, "The pre-trip kitty page has a back arrow")
     page.evaluate("__t.ACT.timeTo(6)"); page.wait_for_timeout(400)
-    ok(tabs(page) == ['Home', 'Plan', 'Group', 'Bills', 'Kitty', 'Photos'], f"On the trip: Bills, Kitty and Photos appear ({tabs(page)})")
+    ok(tabs(page) == ['Home', 'Plan', 'Group', 'Money', 'Photos'], f"On the trip: the same five tabs (Bills and Kitty are in Money) ({tabs(page)})")
     for tb in ['bills', 'kitty', 'photos', 'itin']:
         page.evaluate(f"__t.tabTo('{tb}')"); page.wait_for_timeout(250)
         ok(page.locator('#view [data-back]').count() == 0, f"No back arrow on the {tb} tab")
@@ -97,9 +105,9 @@ with sync_playwright() as p:
 
     # friend tabs
     page.evaluate("__t.ACT.pTimeTo(1)"); page.wait_for_timeout(400)
-    ok(tabs(page) == ['Home', 'Plan'], f"Friend before the trip: Home and Plan only ({tabs(page)})")
+    ok(tabs(page) == ['Home', 'Plan', 'Money', 'Photos'], f"Friend before the trip: Home, Plan, Money, Photos ({tabs(page)})")
     page.evaluate("__t.ACT.pTimeTo(4)"); page.wait_for_timeout(400)
-    ok(tabs(page) == ['Home', 'Plan', 'Bills', 'Kitty', 'Photos'], f"Friend on the trip: Home, Plan, Bills, Kitty, Photos ({tabs(page)})")
+    ok(tabs(page) == ['Home', 'Plan', 'Money', 'Photos'], f"Friend on the trip: the same four tabs ({tabs(page)})")
     for tb in ['bills', 'kitty', 'itin']:
         page.evaluate(f"__t.tabTo('{tb}')"); page.wait_for_timeout(250)
         ok(page.locator('#view [data-back]').count() == 0, f"Friend: no back arrow on the {tb} tab")

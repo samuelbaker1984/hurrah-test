@@ -79,7 +79,7 @@ with sync_playwright() as p:
     ok(not page.evaluate("__t.kittyIn().includes('TS')"), "Out of the kitty means never asked for a top-up")
     tap(page, '.sheet [data-act="kittySave"]', wait=300)
     page.evaluate("__t.tabTo('home')"); page.wait_for_timeout(300)
-    ok(page.locator('[data-tab="kitty"]').count() > 0 and page.locator('[data-tab="bills"]').count() == 0, "The Kitty tab shows once it's set up; Bills only near the trip")
+    ok(page.locator('[data-tab="money"]').count() > 0 and page.locator('[data-tab="kitty"]').count() == 0, "(B75: since 13 Dec the kitty and bills live in the Money tab) the Money tab is there, no separate Kitty tab")
 
     # supplier messages: edit, read back, confirm
     page.evaluate("__t.st.pass = true; __t.render(); __t.sheet('askAll')"); page.wait_for_timeout(300)

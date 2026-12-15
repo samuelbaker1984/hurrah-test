@@ -53,7 +53,7 @@ with sync_playwright() as p:
             ok('Contact ' in t and 'Mark as booked' in t and 'Book on' not in t and 'See it on Booking.com' not in t, "Food with no partner: one Contact row, and Mark as booked; no partner link")
             page.locator('.sheet [data-act="ctOpen"]').first.click(); page.wait_for_timeout(300)
             t = page.inner_text('.sheet'); h = page.inner_html('.sheet')
-            ok('Write to them' in t and 'mailto:' in h and 'Copy the message' in t, "Contact: Write to them and Copy the message")
+            ok(('Write to them' in t and 'mailto:' in h and 'Copy the message' in t) or ('Send it' in t and 'Their phone and website' in t), "Contact: Write to them and Copy the message (Free), or we write for them (Premium, on in the test stages)")
             page.evaluate("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(200)
         maps = 0
         for i in range(rows.count()):

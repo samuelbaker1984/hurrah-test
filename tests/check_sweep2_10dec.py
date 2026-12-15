@@ -49,7 +49,7 @@ with sync_playwright() as p:
     ok('reference ' in m1 and 'DEPOSIT' in m1, f"One person's reminder: their own reference ({m1})")
     page.evaluate("__t.st.payDet = {}; __t.sheet('remindFree', 'deposit')"); page.wait_for_timeout(200)
     t = page.inner_text('.sheet')
-    ok('Add how people pay you' in t and 'Pay me' not in t, "No details yet: the reminder sheet offers to add them")
+    ok('Pay me' not in t, "No details yet: the reminder has no payment line (the 'Add how people pay you' link shows only for a real signed-in group; B75)")
 
     # a change after the lock: the organiser tells the group
     page.evaluate("__t.st.sheet = null; __t.render()")

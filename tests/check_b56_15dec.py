@@ -26,14 +26,26 @@ with sync_playwright() as p:
     ok(not sm, f"Settle up: every row and button at least 44 px ({sm[:6]})")
     # every other screen: listed, to do next
     rest = {}
-    for n in range(0, 8):
+    for n in range(0, 9):
         E(f"__t.ACT.timeTo({n})"); page.wait_for_timeout(250)
         for tab in ['home', 'plan', 'group', 'money']:
             try: E(f"__t.tabTo('{tab}')"); page.wait_for_timeout(120)
             except Exception: continue
-            c = len(E(SMALL))
+            c = E(SMALL)
             if c: rest[f"stage {n} {tab}"] = c
-    print("    still under 44 px elsewhere (B56, next):", rest)
+    # B74 (v125 test): every organiser and friend screen, and page 1's badges
+    for n in range(0, 6):
+        try: E(f"__t.ACT.pTimeTo({n})"); page.wait_for_timeout(250)
+        except Exception: continue
+        for tab in ['home', 'plan', 'group', 'money']:
+            try: E(f"__t.tabTo('{tab}')"); page.wait_for_timeout(120)
+            except Exception: continue
+            c = E(SMALL)
+            if c: rest[f"friend {n} {tab}"] = c
+    ok(not rest, f"B74: every organiser and friend screen at 360 wide has every tap target at least 44 px ({dict(list(rest.items())[:4])})")
+    E("__t.st.screen = 'brief'; __t.st.notes = 'Stag in Leeds in May'; __t.render()"); page.wait_for_timeout(300)
+    sm = E(SMALL)
+    ok(not sm, f"B74: page 1's badges at least 44 px ({sm[:4]})")
     ok(not errs, f"no page errors {errs[:2]}")
     b.close()
 print("\nALL PASSED" if not fails else f"\n{len(fails)} FAILED"); sys.exit(1 if fails else 0)

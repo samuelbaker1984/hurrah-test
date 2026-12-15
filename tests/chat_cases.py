@@ -225,6 +225,30 @@ OPTION: Krakow (7 votes)
         "typed": "Hen do in Edinburgh in March, 2 nights. Cocktail class, a ghost tour and a nice dinner.",
         "spoken": "hen do in Edinburgh in March 2 nights. Cocktail class, a ghost tour and a nice dinner",
     },
+    {
+        "id": "S11",
+        "title": "Stag, Bristol (v125 end-to-end test, B66): 'just me and him' is two people, never a must-do",
+        "key": {"type": "stag", "name": "Lewis", "n": 2, "where": ["Bristol"], "month": "June", "nights": 1,
+                "hi": 150, "total": False,
+                "must": [["kart"], ["curry"]]},
+        "chat": """15/12/2026, 19:20 - Messages and calls are end-to-end encrypted. Only people in this chat can read, listen to, or share them. Learn more.
+15/12/2026, 19:21 - Sam Baker: Stag do for Lewis in Bristol, just me and him, June, 1 night, £150 each
+15/12/2026, 19:22 - Sam Baker: Go karting and a curry""",
+        "typed": "Stag do for Lewis in Bristol, just me and him, June, 1 night, £150 each. Go karting and a curry.",
+        "spoken": "stag do for Lewis in Bristol just me and him June 1 night £150 each. Go karting and a curry",
+    },
+    {
+        "id": "S12",
+        "title": "Stag, York (B66): 'me, Dan and Tom' is three people, and no names become must-dos",
+        "key": {"type": "stag", "name": None, "n": 3, "where": ["York"], "month": "May", "nights": 2,
+                "hi": None, "total": False,
+                "must": [["brewery", "beer"], ["darts"]]},
+        "chat": """15/12/2026, 19:25 - Messages and calls are end-to-end encrypted. Only people in this chat can read, listen to, or share them. Learn more.
+15/12/2026, 19:26 - Sam Baker: Stag in York in May, me, Dan and Tom, 2 nights
+15/12/2026, 19:27 - Sam Baker: Brewery tour and darts""",
+        "typed": "Stag in York in May, me, Dan and Tom, 2 nights. Brewery tour and darts.",
+        "spoken": "stag in York in May me Dan and Tom 2 nights. Brewery tour and darts",
+    },
 ]
 
 # Written after the reader was fixed, and not used to tune it: a fair check of how it copes with new wording.

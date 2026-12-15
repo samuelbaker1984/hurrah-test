@@ -94,7 +94,7 @@ with sync_playwright() as p:
     E(f"__t.st.added[{L - 1}] = (__t.st.added[{L - 1}] || []).concat([{{n:'Whisky tasting', s:'', p:35, i:'star', must:true, mm:'Whisky tasting', found:true}}]); __t.dryLastDay()")
     last = E(f"__t.dayItems({L - 1}).map(([k, it]) => it.n)")
     ok('Whisky tasting' not in last and not any(E(f"__t.boozy({{n:{x!r}}})") for x in last), f"B15.3: nothing alcoholic on the last day ({last})")
-    E("__t.st.autoFit = {was:420, now:380, b:200, rows:[['Took out','Bowling']]}; __t.st.swaps.x1 = {n:'Bowling', auto:true, was:'Bath Bowling Club'}; __t.st.autoMoved = {a1_0: 2}")
+    E("__t.st.d.hi = 200; __t.st.d.total = false; __t.st.autoFit = {was:420, now:380, b:200, rows:[['Took out','Bowling']]}; __t.st.swaps.x1 = {n:'Bowling', auto:true, was:'Bath Bowling Club'}; __t.st.autoMoved = {a1_0: 2}")
     fl = E("__t.fitLine()")
     ok('built this plan to keep close to your £200 budget' in fl and 'Put my plan back' not in fl and 'Took out' not in fl and 'See what else you could take out' in fl, f"B14.1: one plain line, no list, no Put my plan back")
     E("__t.firstShow()")
