@@ -131,7 +131,7 @@ with sync_playwright() as p:
        f"Sunday's brunch is a café found through Google, not 'Not found yet' and not a restaurant ({brunch[:1]})")
     ok(any(q.startswith("brunch") for q in calls["places"]), f"Google was asked for brunch near the stay ({[q for q in calls['places'] if 'brunch' in q][:3]})")
     potato = [x for x in its if "potato" in x["n"].lower()]
-    ok(potato and potato[0]["loose"], f"the potato museum matched to a food tour is flagged, not shown as found ({potato[:1]})")
+    ok(potato and not potato[0]["loose"], f"B80 (15 Dec): no 'Not what you meant?' flag; our pick is assumed and changed with Find another thing to do ({potato[:1]})")
     bb = [x for x in its if "bottomless" in x["n"].lower()]
     ok(bb and bb[0]["sup"] == "The River Rooms" and not bb[0]["loose"], f"bottomless brunch at The River Rooms (a restaurant) is a real match, not flagged ({bb[:1]})")
     page.evaluate("__t.st.secOpen = Object.assign({}, __t.st.secOpen, {itin: true}); __t.render()")

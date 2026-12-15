@@ -105,8 +105,8 @@ with sync_playwright() as p:
     nw = E("[__t.NEWS.id, __t.NEWS.items, __t.NEWS.friend]")
     ok(nw[0] not in ('v86', '') and 3 <= len(nw[1]) <= 5, f"a new What's new card with a new id and 3–5 lines ({nw[0]}, {len(nw[1])})")
     ok(not any('come back here' in x for x in nw[1] + nw[2]), "the replaced 'come back here once you've booked' line is gone")
-    E("__t.st.newsSeen = 'v86'; __t.ACT.timeTo(1); __t.tabTo('home')"); page.wait_for_timeout(300)
-    ok(nw[1][0][:30] in E("document.body.innerText"), "someone who tapped Got it on v86 sees the new card")
+    E("localStorage.setItem('hurrah-news', JSON.stringify({first:'old', seen:null})); __t.st.newsSeen = 'v86'; __t.ACT.timeTo(1); __t.tabTo('home')"); page.wait_for_timeout(300)
+    ok(nw[1][0][:30] in E("document.body.innerText"), "someone who used an earlier version sees the new card (B67)")
     b.close()
     # B57: Free vs Premium fits 360x800 and 390x844 without scrolling, Stay on Free above the tab bar
     for w, h in [(360, 800), (390, 844)]:

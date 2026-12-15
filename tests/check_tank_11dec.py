@@ -142,10 +142,10 @@ with sync_playwright() as p:
     its = items(page)
     for x in its: print("  ", x["k"], x["n"], "|", x["sup"], "| loose" if x["loose"] else "")
     f = lambda w: [x for x in its if w in x["n"].lower()]
-    t = f("tank"); ok(t and t[0]["loose"], f"tank driving matched to a driving school is flagged 'Not what you meant?' ({t[:1]})")
+    t = f("tank"); ok(t and not t[0]["loose"], f"B80 (15 Dec): no 'Not what you meant?' flag ({t[:1]})")
     k = f("kart"); ok(k and not k[0]["loose"], f"go karting at a karting track counts as found ({k[:1]})")
     b = f("bottomless"); ok(b and not b[0]["loose"], f"bottomless brunch at a restaurant still counts as found ({b[:1]})")
-    p_ = f("potato"); ok(p_ and p_[0]["loose"], "the potato museum food tour is still flagged")
+    p_ = f("potato"); ok(p_ and not p_[0]["loose"], "B80: nor on the potato museum")
     ok(not errs, f"no page errors {errs[:3]}")
     browser.close()
 

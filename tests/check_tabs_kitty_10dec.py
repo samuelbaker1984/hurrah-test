@@ -21,7 +21,7 @@ with sync_playwright() as p:
             page.evaluate(f"__t.st.screen = '{scr}'; __t.render()"); page.wait_for_timeout(50)
             if tabs(page) != five: bad.append((scr, tabs(page)))
         ok(not bad, f"stage {k + 1}: the same five tabs on every screen {bad[:2]}")
-    page.evaluate("__t.ACT.timeTo(4)"); page.wait_for_timeout(300)
+    page.evaluate("localStorage.setItem('hurrah-news', JSON.stringify({first:'old', seen:null})); __t.ACT.timeTo(4)"); page.wait_for_timeout(300)  # B67: a returning user
     page.evaluate("__t.st.screen = 'home'; __t.render()")
     tap(page, '.tabbar [data-tab="money"]', wait=300)
     v = page.inner_text('#view')
@@ -62,13 +62,13 @@ with sync_playwright() as p:
 fails_n = []
 with sync_playwright() as p:
     b, page, errs = new_page(p, 390, 844)
-    page.evaluate("__t.ACT.timeTo(4)"); page.wait_for_timeout(300)
+    page.evaluate("localStorage.setItem('hurrah-news', JSON.stringify({first:'old', seen:null})); __t.ACT.timeTo(4)"); page.wait_for_timeout(300)  # B67: a returning user
     page.evaluate("__t.st.screen = 'home'; __t.render()")
     ok("New in this test version" in page.inner_text('#view'), "Home shows what's new")
     tap(page, '#view [data-act="newsSeen"]', wait=200)
     ok("New in this test version" not in page.inner_text('#view'), "Got it hides it")
     page.evaluate("__t.ACT.pTimeTo(3)"); page.wait_for_timeout(300)
-    page.evaluate("__t.st.newsSeen = null; __t.render()")
+    page.evaluate("localStorage.setItem('hurrah-news', JSON.stringify({first:'old', seen:null})); __t.st.newsSeen = null; __t.render()")  # B67: Got it is remembered, so reset it for the friend
     ok("New in this test version" in page.inner_text('#view'), "a friend's Home shows it too")
     ok(not errs, f"no page errors {errs[:2]}")
     b.close()

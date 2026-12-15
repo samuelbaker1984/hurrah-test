@@ -140,13 +140,12 @@ with sync_playwright() as p:
     ok(row.count() == 1, "the flagged must-do's row is a button that opens its sheet")
     row.scroll_into_view_if_needed(); row.click(); page.wait_for_timeout(600)
     txt = page.locator('.sheet').first.inner_text() if page.locator('.sheet').count() else ''
-    ok(page.evaluate("__t.st.sheet") == "pedit" and "not what you meant?" in txt.lower(), "tapping it opens the sheet with 'Not what you meant?'")
-    ok("Yes, that" in txt and "Search" in txt and "Put in your own" in txt, "the sheet offers: yes, that's right; search again; put in your own")
+    ok(page.evaluate("__t.st.sheet") == "pedit" and "not what you meant?" not in txt.lower() and "Yes, that" not in txt, "B80 (15 Dec): tapping it opens the item page with no confirm step")
+    ok("Find another thing to do" in txt or "Find another place" in txt, "changing it is through Find another")
     ok("Europcar" not in txt, "the non-activity place isn't offered as an activity")
-    tap(page, '[data-act="looseOk"]', wait=600)
     its2 = items(page)
     pot = [x for x in its2 if x["k"] == pk]
-    ok(pot and not pot[0]["loose"], "'Yes, that's right' confirms it: no longer flagged")
+    ok(pot and not pot[0]["loose"], "not flagged")
     for k in ("quad", "aft", "free"):
         html = page.evaluate(f"(() => {{ try {{ __t.st.arg = '{k}'; return __t.SH.pedit() || 'empty'; }} catch (e) {{ return 'ERR ' + e.message; }} }})()")
         ok(not html.startswith("ERR"), f"the {k} sheet builds without an error ({html[:60] if html.startswith('ERR') else 'ok'})")
