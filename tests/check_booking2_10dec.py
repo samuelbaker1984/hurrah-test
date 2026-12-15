@@ -56,19 +56,18 @@ with sync_playwright() as p:
     low = t.lower()
     ok(all(x in low for x in ['book it', 'update your plan', 'surprise']), "Plan item: Book it, Update your plan and Surprise (See it only for a real place)")
     ok(low.index('book it') < low.index('update your plan') < low.index('surprise'), "...in that order")
-    ok('Book on Viator' in t and '2 options in Majorca, from £50' in t, f"Book on Viator: 2 options in Majorca, from £50 ({t[:400]!r})")
+    # B28 (15 Dec): the item page lists Viator's tours itself; there's no second sheet
+    ok('Andratx sightseeing quad tour' in t and 'FUN Quad Mallorca' in t and page.locator('.sheet [data-act="vtOpen"]').count() == 0, f"Book it lists the 2 Viator tours on the item page, no second sheet ({t[:400]!r})")
     ok(bool(asked) and asked[-1].get('q') == 'Quad biking' and asked[-1].get('where') == 'Majorca', f"Asked our server for quad biking in Majorca ({asked[-1:] })")
     ok('Contact' not in t and 'Write to them' not in t, "A Viator activity has no supplier contact")
     ok('Mark as booked' in t and 'Find another place' in t and 'Keep it a surprise' in t, "Update your plan: Mark as booked and the plan changes; Surprise")
-    tap(page, '.sheet [data-act="vtOpen"]', wait=300)
-    t = page.inner_text('.sheet')
     links = page.locator('.sheet a[data-bktour]')
-    ok('Book on Viator' in t and 'Andratx sightseeing quad tour' in t and 'FUN Quad Mallorca' in t and 'Not on Viator' not in t, "The tours, only Viator's own links")
+    ok('Andratx sightseeing quad tour' in t and 'FUN Quad Mallorca' in t and 'Not on Viator' not in t, "The tours, only Viator's own links")
     ok('From £50' in t and '5.0 stars (15 reviews)' in t and '1 hour' in t and '3 hours' in t, "Each tour: price, rating and length")
     h0 = links.first.get_attribute('href') or ''
     q = parse_qs(urlparse(h0).query)
     ok(q.get('pid') == ['P00336572'] and q.get('mcid') == ['42383'] and q.get('campaign') == ['hurrah-app'] and 'sponsored' in (links.first.get_attribute('rel') or ''), f"Each tour links straight to it with our code ({h0[:140]})")
-    ok(AFF not in t and 'close Viator and come back here' in t and 'See more on Viator' in t, "No commission line; says to close Viator and come back; See more on Viator")
+    ok('See more on Viator' in t, "See more on Viator")
     with page.context.expect_page() as pg:
         links.nth(1).click()
     pg.value.close(); page.wait_for_timeout(200)
@@ -118,7 +117,7 @@ with sync_playwright() as p:
     # the itinerary sheet: the same sections
     page.evaluate("__t.sheet('itItem', 'quad')"); page.wait_for_timeout(500)
     t = page.inner_text('.sheet'); low = t.lower()
-    ok('book it' in low and 'see it' in low and 'update your plan' in low and 'Book on Viator' in t and 'Contact' not in t and 'reply' not in low, "Itinerary sheet: sections, Book on Viator, nothing about replies")
+    ok('book it' in low and 'see it' in low and 'update your plan' in low and 'FUN Quad Mallorca' in t and 'Contact' not in t and 'reply' not in low, "Itinerary sheet: sections, Viator's tours, nothing about replies")
     page.evaluate("__t.sheet('itItem', 'dinner')"); page.wait_for_timeout(300)
     t = page.inner_text('.sheet')
     ok('Contact Casa Paloma' in t and 'No reply yet. Try someone else?' in t and 'Book on' not in t, "Dinner: Contact Casa Paloma says there's no reply yet")
@@ -134,7 +133,7 @@ with sync_playwright() as p:
     vb = page.locator('#view [data-act="vtOpen"][data-arg="quad"]')
     ok(vb.count() == 1, "Bookings: Book on Viator for quad biking")
     vb.first.click(); page.wait_for_timeout(400)
-    ok(page.evaluate("__t.st.sheet") == 'itItem' and page.evaluate("__t.st.itView") == 'viator' and 'FUN Quad Mallorca' in page.inner_text('.sheet'), "...which opens the tours")
+    ok(page.evaluate("__t.st.sheet") == 'itItem' and not page.evaluate("__t.st.itView") and 'FUN Quad Mallorca' in page.inner_text('.sheet'), "...which opens the item page, listing the tours (B28)")
     page.evaluate("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(200)
 
     # E. A bill split by amounts, percentages or shares asks for each person's part
