@@ -72,7 +72,7 @@ with sync_playwright() as p:
     page.context.route(__import__('re').compile(r".*functions/v1/understand.*"), lambda r: r.fulfill(status=429, content_type="application/json", body='{"error":"your daily limit is reached","capped":true,"mine":true}', headers={"Access-Control-Allow-Origin": "*"}))
     page.locator('[data-go="brief"]').first.click(); page.wait_for_timeout(300)
     page.fill("#notes", "Dan's stag, 8 of us, Newcastle in May, go-karting and a big night out"); page.locator("#buildBtn").first.click(); page.wait_for_timeout(2500)
-    ok("simpler reader until tomorrow" in page.inner_text('#view'), "at the limit: 'we're reading changes with our simpler reader until tomorrow'")
+    ok("simpler reader" not in page.inner_text('#view') and "changed your brief" not in page.inner_text('#view'), "at the limit nothing is said about it (Samuel, 15 Dec 12:54)")
     b.close()
     # ---- B5, B13, B14, B15
     b, page, errs = new_page(p)
