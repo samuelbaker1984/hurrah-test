@@ -213,6 +213,17 @@ OPTION: Krakow (7 votes)
 15/12/2026, 15:33 - Sam Baker: Don't forget euros and a phone charger""",
         "typed": "Stag do in Prague in May, 2 nights, go karting. Please bring your passport and a fancy-dress outfit. Don't forget euros and a phone charger.",
         "spoken": "stag do in Prague in May 2 nights go karting. Please bring your passport and a fancy dress outfit. Don't forget euros and a phone charger",
+    },    {
+        "id": "S10",
+        "title": "Hen, Edinburgh (v122 end-to-end test, B53): 'a nice dinner' at the end of a list keeps its word, so Dinner out is picked without asking",
+        "key": {"type": "hen", "name": None, "n": None, "where": ["Edinburgh"], "month": "March", "nights": 2,
+                "hi": None, "total": False,
+                "must": [["cocktail"], ["ghost"], ["nice dinner"]]},
+        "chat": """15/12/2026, 17:30 - Messages and calls are end-to-end encrypted. Only people in this chat can read, listen to, or share them. Learn more.
+15/12/2026, 17:31 - Sam Baker: Hen do in Edinburgh in March, 2 nights
+15/12/2026, 17:32 - Sam Baker: Cocktail class, a ghost tour and a nice dinner""",
+        "typed": "Hen do in Edinburgh in March, 2 nights. Cocktail class, a ghost tour and a nice dinner.",
+        "spoken": "hen do in Edinburgh in March 2 nights. Cocktail class, a ghost tour and a nice dinner",
     },
 ]
 

@@ -95,7 +95,8 @@ with sync_playwright() as p:
     page.evaluate("__t.st.screen = 'premium'; __t.render()")
     page.wait_for_timeout(200)
     v = page.inner_text('#view')
-    ok("£9.99 for the whole hen do, or £1.11 each split across the 9 of you paying" in v, f"Premium page: the split for the 9 paying ({re.search(r'£9.99[^.]*', v).group(0) if '£9.99' in v else 'none'})")
+    ok("£9.99 for the whole hen do (£1.11 each across 9)" in v,  # B57 (15 Dec): shorter line so the screen fits 360x800
+       f"Premium page: the split for the 9 paying ({re.search(r'£9.99[^.]*', v).group(0) if '£9.99' in v else 'none'})")
     page.evaluate("__t.sheet('upgrade')")
     page.wait_for_timeout(200)
     ok("£1.11 each split across the 9 of you paying" in page.inner_text('body'), "Upgrade sheet: the same split")
