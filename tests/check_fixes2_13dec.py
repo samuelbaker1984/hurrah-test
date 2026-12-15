@@ -38,9 +38,7 @@ with sync_playwright() as p:
     ok(r[2] is not None and r[2] < r[0] and r[3] >= 1, "over budget, cheaper options are picked automatically")
     E("__t.st.screen = 'plan'; __t.st.open = {1:true}; __t.render()"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
-    ok("Over budget, so we picked cheaper options" in v and "Put my plan back" in v, "the plan says what changed, with a way back")
-    page.click('[data-act="fitUndo"]'); page.wait_for_timeout(200)
-    ok(E("__t.st.autoFit") is None and round(E("__t.share()")) == r[0], "Put my plan back restores it")
+    ok("built this plan to" in v and "Put my plan back" not in v, "the plan says in one line how it was built (B14.1, 15 Dec: no Put my plan back)")
     # Change something
     ok(page.locator('[data-sheet="dayChange"]').count() >= 1, "an open day has Change something at the top")
     page.locator('[data-sheet="dayChange"]').first.click(); page.wait_for_timeout(250)
