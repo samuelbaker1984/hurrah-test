@@ -67,4 +67,36 @@ with sync_playwright() as p:
     ok(page.locator('.comline').count() == len(res), "and only there (no banner or card)")
     ok(not errs, f"no page errors {errs[:2]}")
     b.close()
+    # ---- B18: every Booking.com link carries the place, the agreed dates, adults and rooms
+    b, page, errs = new_page(p)
+    E = page.evaluate
+    E("__t.ACT.timeTo(3)"); page.wait_for_timeout(450)
+    E("__t.st.swaps.stay = {...(__t.item('stay') || {}), sup:'Wombat’s City Hostel', n:'Wombat’s City Hostel'}")
+    from urllib.parse import urlparse, parse_qs
+    dd = E("__t.tripDates()"); bo = E("__t.bookOn('stay', __t.item('stay'))"); g = E("__t.C().going")
+    for u in [bo['href'], E("__t.styUrl('h3')")]:
+        q = parse_qs(urlparse(u).query)
+        ok(urlparse(u).path == '/searchresults.html' and q.get('ss') and q.get('checkin') == [dd['out']] and q.get('checkout') == [dd['back']] and q.get('group_adults') == [str(g)] and q.get('no_rooms') and "'" not in u, f"Booking.com link with place, agreed dates, adults and rooms ({u[:140]})")
+    ok('may ask for these again' in bo['sub'] and str(g) + ' people' in bo['sub'], f"the button says what to re-enter ({bo['sub']})")
+    b.close()
+    # ---- B17: what they asked for is never marked a suggestion or taken out to fit the budget
+    def tap(pg, sel, wait=300):
+        pg.locator(sel).first.click(); pg.wait_for_timeout(wait)
+    def build(pg, brief):
+        tap(pg, '[data-go="brief"]'); pg.fill("#notes", brief); tap(pg, "#buildBtn", wait=1500)
+        if pg.locator('[data-act="honPick"]').count(): tap(pg, '[data-act="honPick"][data-arg="0"]')
+        tap(pg, '[data-act="toPlan"]', wait=600)
+        if pg.locator('[data-act="flLater"]').count(): tap(pg, '[data-act="flLater"]', wait=1500)
+        for _ in range(40):
+            if pg.evaluate("__t.st.screen") == 'plan' and pg.locator('#sec-stay').count(): break
+            pg.wait_for_timeout(300)
+    for words in ['Thermal baths', 'We want the baths', 'Széchenyi', 'A thermal spa']:
+        b, page, errs = new_page(p)
+        build(page, f"Jo's hen, 12 of us, Budapest in April, 2 nights, £200 each after flights. {words}, an escape room and a bottomless brunch.")
+        its = page.evaluate("__t.allItems().map(([k, it]) => [it.n, !!it.must, !!it.soft, it.sup || ''])")
+        rows = page.evaluate("(__t.st.autoFit && __t.st.autoFit.rows || []).map(r => r.join(': '))")
+        baths = [x for x in its if x[1] and not x[2] and ('bath' in (x[0] + x[3]).lower() or 'spa' in x[0].lower())]
+        ok(len(baths) == 1, f"Budapest, '{words}': the baths are one must-do ({baths})")
+        ok(not any('chenyi' in r for r in rows), f"and never taken out or swapped to fit the budget ({rows})")
+        b.close()
 print("\nALL PASSED" if not fails else f"\n{len(fails)} FAILED"); sys.exit(1 if fails else 0)
