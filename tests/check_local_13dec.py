@@ -35,7 +35,7 @@ with sync_playwright() as p:
     la = E("__t.st.localAdded"); print("   ", la)
     ok(la and len(la) >= 2, "with room, one known-for thing and free things are added")
     its = E("__t.allItems().filter(([k, it]) => it.local).map(([k, it]) => [it.n, it.p, it.s])"); print("   ", its)
-    ok(any(x[1] == 0 and 'Free top 10' in x[2] for x in its), "the free one shows as free top 10")
+    ok(any(x[1] == 0 and 'Free · our pick' in x[2] for x in its), "the free one shows as 'Free · our pick' (B23, 15 Dec)")
     # over budget: paid extras make way for free things
     E("__t.st.found = {town:'Prague', place:'Prague', stays:[], food:[], cafes:[], night:[], pubs:[], acts:[], kind:{}}; __t.st.autoFit = null")
     s0 = E("__t.share()"); E(f"__t.st.d.total = false; __t.st.d.hi = {round(s0) - 40}; __t.autoFit()")
