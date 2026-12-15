@@ -16,7 +16,7 @@ with sync_playwright() as p:
     ok(all(E(f"__t.mustDef({x!r}).label") != 'Football match' for x in m), "nothing in the brief becomes a football match")
     E("__t.ACT.timeTo(1)"); page.wait_for_timeout(400)
     E(f"__t.st.notes = {BRIEF!r}; __t.st.fromIdea = false; __t.st.d.where = 'Manchester'; __t.st.d.month = 'August'; __t.st.d.mustSoft = {{}}")
-    ok(not E("__t.isSoft('Comedy night')") and not E("__t.isSoft('Paintball')") and E("__t.isSoft('Football match')"), "what he asked for is a must-do (comedy, paintball); a football match he didn't ask for is a suggestion")
+    ok(not E("__t.isSoft('Comedy night')") and not E("__t.isSoft('Paintball')"), "what he asked for is a must-do (comedy, paintball); B32: everything the brief reader took from the brief counts")
     r = E("""(() => { __t.st.d.must = ['Paintball', 'Old trafford stadium tour', 'Comedy night', 'Night out']; __t.st.d.mustSel = {}; __t.st.swaps = {}; __t.st.added = {};
       __t.st.found = {town:'Manchester', place:'Manchester', stays:[], food:[], cafes:[], night:[{n:'The Washhouse', t:{amenity:'bar'}, km:1}], pubs:[], acts:[{n:'TeamSport Go Karting', t:{}, km:1}], kind:{stadium:[{n:'AO Arena', t:{}, km:1}], paintball:[{n:'Delta Force Paintball', t:{}, km:20}]}};
       __t.placeMusts(__t.st.found); __t.keepMusts(); const its = __t.allItems().map(([k, it]) => it);
@@ -31,7 +31,7 @@ with sync_playwright() as p:
     ok(la and not any('bar' in x.lower() for x in la), "no bar 'known for' when a night out is planned")
     ok(sum(1 for x in la if x in ('Science and Industry Museum', 'John Rylands Library', 'Castlefield canals', 'Mam Tor in the Peak District')) >= 1, "free cultural things are picked")
     # page 2: suggestions are labelled, no tick boxes; an idea we made is all suggestions; duplicates merged
-    E("__t.st.d.must = ['Paintball', 'Football match']; __t.st.d.mustSel = {Paintball:'paint', 'Football match':'football'}; __t.st.started = true; __t.st.screen = 'playback'; __t.render()"); page.wait_for_timeout(300)
+    E("__t.st.d.must = ['Paintball', 'Football match']; __t.st.d.mustSel = {Paintball:'paint', 'Football match':'football'}; __t.st.started = true; __t.st.fromIdea = true; __t.st.ideaText = __t.st.notes; __t.st.screen = 'playback'; __t.render()"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
     ok(page.locator('[data-act="mustSoft"]').count() == 0 and "Our suggestion" in v and "What you asked for is a must-do" in v, "page 2 labels suggestions, with no tick boxes")
     ok(E("__t.dedupeMusts(['Pub crawl', 'Spa day', 'Bar crawl', 'Széchenyi thermal baths', 'Night out'])") == ['Pub crawl', 'Széchenyi thermal baths', 'Night out'], "one crawl and one spa: duplicates merged")

@@ -35,6 +35,20 @@ with sync_playwright() as p:
     la = E("__t.st.localAdded"); print("   ", la)
     ok(len(la) >= 2, f"known-for and free things are added wherever there's room, not just one ({la})")
     ok(E("__t.allItems().filter(([k, it, d]) => it && it.local).every(([k, it, d]) => !__t.busyDays().includes(d))"), "no extra goes on a packed day")
+    # B32 (Samuel, 15 Dec 13:00): everything in the typed brief is a must-do; partners fill spare days before free things
+    E("__t.st.fromIdea = false; __t.st.notes = 'Hen do in Budapest, 2 nights, an escape game and a big night'")
+    ok(not E("__t.isSoft('Escape room')") and not E("__t.isSoft('Night out')"), "whatever words they used, what the brief reader took from it is a must-do")
+    E("__t.st.fromIdea = true; __t.st.ideaText = __t.st.notes")
+    ok(E("__t.isSoft('Escape room')"), "an unedited idea is still our suggestion")
+    E("__t.st.fromIdea = false")
+    E("__t.st.d.where = 'Newcastle'; __t.st.d.must = ['Spa']; __t.st.d.mustSel = {}; __t.st.swaps = {}; __t.st.added = {}; __t.placeMusts(null); __t.keepMusts()")
+    L = [{"title": "Newcastle Gin Tasting Tour", "rating": 4.8, "reviews": 50, "from": 35, "minutes": 120, "url": "https://www.viator.com/tours/n1"},
+         {"title": "Low rated thing", "rating": 3.2, "reviews": 9, "from": 20, "minutes": 60, "url": "https://www.viator.com/tours/n2"},
+         {"title": "Hadrian's Wall day trip", "rating": 4.6, "reviews": 300, "from": 60, "minutes": 300, "url": "https://www.viator.com/tours/n3"}]
+    E(f"__t.partnerFill({L!r}); __t.st.localDone = false; __t.addLocal()")
+    pa = E("__t.st.partnerAdded"); la = E("__t.st.localAdded"); print("   ", pa, la)
+    ok(len(pa) >= 1 and "Low rated thing" not in pa, f"partner activities go in first where there's room, under 4 stars left out ({pa})")
+    ok(E("__t.allItems().filter(([k, it, d]) => it && (it.partner || it.local)).every(([k, it, d]) => !__t.busyDays().includes(d))"), "no partner or free extra goes on a packed day")
     ok(not errs, f"no page errors {errs[:2]}")
     b.close()
 print("\nALL PASSED" if not fails else f"\n{len(fails)} FAILED"); sys.exit(1 if fails else 0)
