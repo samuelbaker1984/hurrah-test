@@ -55,7 +55,10 @@ with sync_playwright() as p:
     page.goto(page.url)
     page.wait_for_timeout(400)
     build(page, "Stag do for Tom, 10 of us, London in June, 3 nights, about £150 each. The group pays Tom's share.")
-    t = page.inner_text("#view")
+    for _ in range(30):  # (15 Dec) wait for the plan's budget line
+        t = page.inner_text("#view")
+        if "built this plan" in t: break
+        page.wait_for_timeout(300)
     ok("keep close to your £150 budget" in t and "See what else you could take out" in t, "over-budget plan says so in one line, with what else could come out (B14.1)")
     link = page.locator('#view [data-sheet="versions"]').first
     page.evaluate("__t.sheet('versions', 'less')"); page.wait_for_timeout(400)  # (15 Dec) open by state: the plan re-renders while partner activities arrive
