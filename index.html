@@ -668,6 +668,10 @@ const PAYS = () => { const r = ROLES(); if (!r) return []; const b = B();
  if (st.stage === 'after' && st.kittySet) { const kp = st.kitty.keeper; kittyIn().filter(i => i !== kp).forEach(i => { const back = p2(kBal(i)); if (Math.abs(back) < 0.01) return; const lbl = back > 0 ? `Kitty: ⟪${i}⟫ money left over` : `Kitty: ⟪${i}:had⟫ more than ⟪${i}:put⟫ in`;
    const pre = st.preSet || [], owe = rows.find(z => z.from === i && z.to === kp && !pre.includes(z.id)), get = rows.find(z => z.from === kp && z.to === i && !pre.includes(z.id));
    if (owe) owe.how.push([lbl, -back]); else if (get) get.how.push([lbl, back]); else rows.push({id:'k' + i, from:kp, to:i, how:[[lbl, back]]}); }); }
+ /* B47 (agreed 8 Dec; v122 test A34): one payment per pair, for the difference. Two payments still open between the same two people
+    become one, with every line in "How it's worked out"; a payment someone says they've made, or that's confirmed, stays as it is */
+ for (let i = 0; i < rows.length; i++) for (let j = rows.length - 1; j > i; j--) { const a = rows[i], b = rows[j]; const same = a.from === b.from && a.to === b.to, opp = a.from === b.to && a.to === b.from;
+  if (!(same || opp) || setl(a.id) !== 'open' || setl(b.id) !== 'open') continue; a.how = a.how.concat(b.how.map(h => [h[0], same ? h[1] : -h[1]])); rows.splice(j, 1); }
  rows.forEach(z => { z.how = z.how.map(h => [h[0], p2(h[1])]); z.e = p2(z.how.reduce((a, h) => a + h[1], 0)); if (z.e < 0) { const f = z.from; z.from = z.to; z.to = f; z.how = z.how.map(h => [h[0], -h[1]]); z.e = -z.e; } z.g = z.e; }); return rows.filter(z => z.e >= 0.01); };
 const whoLbl = t => String(t).replace(/⟪(\w+)(?::(had|put|pos))?⟫/g, (m, i, w) => i === youId() ? (w === 'had' ? 'you had' : w === 'put' ? 'you put' : 'your') : (w === 'had' ? `${nmX(i)} had` : w === 'put' ? 'they put' : w === 'pos' ? `${nmX(i)}’s` : `${nmX(i)}’s kitty`)); const setl = id => st.settle[id] || (id === 'p1' || id === 'p2' ? 'said' : 'open');
 const youId = () => isP() ? me() : 'SB';

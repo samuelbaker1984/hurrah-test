@@ -101,6 +101,8 @@ with sync_playwright() as p:
     tap(page, '.sheet [data-act="bankOpen"]', wait=250)
     ok('Bank transfer' in sheet(page) and 'Sort code' in sheet(page), "Friend sees Sam's bank details for a transfer, in place")
     tap(page, '.sheet [data-close]', wait=300)
+    # B47 (15 Dec): one payment per pair, so Harry's tapas debt to Sam is settled first; otherwise Sam's share of Harry's bill comes off it
+    page.evaluate("__t.st.settle = Object.assign({}, __t.st.settle, {p3: 'done'})")
     page.evaluate("__t.ACT.openAdd(); __t.st.ab.amt = 64; __t.st.ab.split = 'Equally'; __t.ACT.addBill()"); page.wait_for_timeout(300)
     page.evaluate("__t.tabTo('bills')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
