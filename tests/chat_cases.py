@@ -188,6 +188,19 @@ OPTION: Krakow (7 votes)
         "spoken": "stag do in Benidorm in August 2 nights we want an active weekend paintball and boat trip to Benidorm Island "
                   "plus a good dinner and a night out. Also a strip club",
     },
+    {
+        "id": "S8",
+        "title": "Stag, Marbella (Samuel's phone test, 15 Dec 14:45): 'Also' on its own is never a must-do; a raunchy show; a good dinner",
+        "key": {"type": "stag", "name": None, "n": None, "where": ["Marbella"], "month": "July", "nights": 3,
+                "hi": None, "total": False,
+                "must": [["boat party"], ["dinner"], ["night out"], ["raunchy", "adult"]], "not_must": ["also"]},
+        "chat": """15/12/2026, 14:40 - Messages and calls are end-to-end encrypted. Only people in this chat can read, listen to, or share them. Learn more.
+15/12/2026, 14:41 - Sam Baker: Stag do in Marbella in July, 3 nights
+15/12/2026, 14:42 - Sam Baker: Boat party, a good dinner and a night out
+15/12/2026, 14:43 - Sam Baker: Also, a raunchy show""",
+        "typed": "Stag do in Marbella in July, 3 nights. Boat party, a good dinner and a night out. Also, a raunchy show.",
+        "spoken": "stag do in Marbella in July 3 nights. Boat party, a good dinner and a night out. Also a raunchy show as well",
+    },
 ]
 
 # Written after the reader was fixed, and not used to tune it: a fair check of how it copes with new wording.
