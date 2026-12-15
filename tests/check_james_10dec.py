@@ -46,7 +46,7 @@ with sync_playwright() as p:
     page.evaluate("__t.st.honCode = 'hon123hon456'; __t.render()"); page.wait_for_timeout(200)
     page.click('#view [data-act="shareHon"]'); page.wait_for_timeout(300)
     sh = page.evaluate("window.__shared")
-    ok(len(sh) == 1 and sh[0].startswith(hon) and "Brian is organising your" in sh[0] and sh[0].rstrip().endswith('https://hurrahapp.com/join/?code=hon123hon456'), f"His message: from Brian, with his own link ({sh[:1]})")
+    ok(len(sh) == 1 and sh[0].startswith(hon) and "Brian is organising your" in sh[0] and 'https://hurrahapp.com/join/?code=hon123hon456' in sh[0] and sh[0].rstrip().endswith('Get the hurrah. app: hurrahapp.com'), f"His message: from Brian, with his own link ({sh[:1]})")
     page.click('#view [data-act="honSees"][data-arg="dates"]'); page.wait_for_timeout(200)
     ok(page.evaluate("__t.st.honSees") == 'dates', "Just the dates: chosen")
     inv = page.evaluate("__t.invitePublic('hon')")

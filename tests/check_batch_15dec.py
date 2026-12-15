@@ -104,6 +104,48 @@ with sync_playwright() as p:
     ok(all(m in t for m in ['January', 'February', 'November', 'December', 'Not sure']), "B15.1: Roughly when offers all twelve months")
     ok(not errs, f"no page errors {errs[:2]}")
     b.close()
+    # ---- B25: Skiddle's dated UK listings first, booked with our tag only
+    b, page, errs = new_page(p)
+    E = page.evaluate
+    import json as _j, re as _re
+    def sk(route):
+        body = _j.loads(route.request.post_data or '{}')
+        route.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}, body=_j.dumps({"list": [{"n": "Wales v France", "v": "Principality Stadium", "town": "Cardiff", "d": body.get("from"), "t": "14:15", "min": 65, "cur": "GBP", "url": "https://www.skiddle.com/whats-on/Cardiff/Principality-Stadium/Wales-v-France/1234/?sktag=16062", "src": "skiddle"}, {"n": "Bad link", "v": "X", "d": body.get("from"), "url": "https://www.skiddle.com/x/?sktag=16062&uid=abc"}]}))
+    page.context.route(_re.compile(r".*functions/v1/skiddle.*"), sk)
+    E("__t.ACT.timeTo(1)"); page.wait_for_timeout(400)
+    E("__t.st.d.where = 'Cardiff'; __t.st.d.must = ['Rugby match']; __t.st.d.month = 'February'; __t.st.d.whereFound = {lat:51.48, lon:-3.18}")
+    E("""(() => { __t.st.screen = 'poll'; __t.render(); const w = Array.from(document.querySelectorAll('[data-act="pollTog"]'))[0].dataset.arg; __t.st.date = w;
+      __t.st.added[1] = (__t.st.added[1] || []).concat([{n:'Rugby match', s:'', p:60, i:'bolt', must:true, mm:'Rugby match', evWait:true, found:true}]);
+      const k = __t.allItems().find(([k, it]) => it.mm === 'Rugby match')[0]; __t.st.screen = 'plan'; __t.sheet('pedit', k); })()"""); page.wait_for_timeout(800)
+    t = page.inner_text('.sheet')
+    ok('On those dates, on Skiddle' in t and 'Wales v France' in t and 'Bad link' not in t, "B25: Skiddle's listings come first; a link with anything but our tag is dropped")
+    page.click('[data-act="evSkPick"]'); page.wait_for_timeout(300)
+    E("(() => { const k = __t.allItems().find(([k, it]) => it.mm === 'Rugby match')[0]; __t.sheet('pedit', k); })()"); page.wait_for_timeout(300)
+    a = page.locator('.sheet a[href*="skiddle.com"]')
+    href = a.first.get_attribute('href') if a.count() else ''
+    ok(a.count() == 1 and href.endswith('?sktag=16062') and 'Book on Skiddle' in page.inner_text('.sheet'), f"B25: Book on Skiddle, with sktag=16062 and nothing else ({href})")
+    ok(E("(() => { const a = document.querySelector('.sheet a[href*=skiddle]'); return a && a.nextElementSibling ? a.nextElementSibling.textContent : ''; })()") == 'We may earn a commission. Your price is the same.', "B25: with the commission line under it")
+    ok(not errs, f"no page errors {errs[:2]}")
+    b.close()
+    # ---- B12, B16, B19
+    b, page, errs = new_page(p)
+    E = page.evaluate
+    E("__t.ACT.timeTo(2)"); page.wait_for_timeout(400)
+    ok(E("__t.inviteMsg().endsWith('Get the hurrah. app: hurrahapp.com') && __t.honMsg().endsWith('Get the hurrah. app: hurrahapp.com')"), "B16.5: both messages end with the line to get the app")
+    E("__t.st.honSees = 'dates'")
+    ok(E("__t.honSeesTxt()") == 'only the dates' and E("__t.invitePublic('hon').where") is None and E("__t.invitePublic().where") is not None, "B16.2–3: a whole surprise: the stag or hen's link shows only the dates, no place")
+    E("__t.st.honSees = 'plan'")
+    ok(E("__t.honSeesTxt()").startswith('the plan'), "B16.3: otherwise the plan (without anything hidden)")
+    E("__t.st.locked = false")
+    E("__t.st.date = null; __t.st.poll = [__t.pollList()[0] || __t.WK()[0]]; __t.st.datesFixed = true")
+    m = E("__t.inviteMsg()")
+    ok("The date’s set" in m and "say if you can make it" not in m, f"B12: a date already picked is announced, not asked ({m[:90]})")
+    E("__t.ACT.timeTo(3)"); page.wait_for_timeout(300)
+    E("__t.st.kitty = Object.assign({amt:50}, __t.st.kitty || {}); __t.st.kittySet = true")
+    km = E("__t.kittyMsg()")
+    ok('£' in km and 'kitty' in km and 'On day 1 of the trip' in km, f"B19: a ready-made kitty message for the group ({km[:80]})")
+    ok(not errs, f"no page errors {errs[:2]}")
+    b.close()
     # ---- B18: every Booking.com link carries the place, the agreed dates, adults and rooms
     b, page, errs = new_page(p)
     E = page.evaluate
