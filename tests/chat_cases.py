@@ -201,6 +201,19 @@ OPTION: Krakow (7 votes)
         "typed": "Stag do in Marbella in July, 3 nights. Boat party, a good dinner and a night out. Also, a raunchy show.",
         "spoken": "stag do in Marbella in July 3 nights. Boat party, a good dinner and a night out. Also a raunchy show as well",
     },
+    {
+        "id": "S9",
+        "title": "Stag, Prague (testing chat, 15 Dec 15:40): things to bring are never must-dos",
+        "key": {"type": "stag", "name": None, "n": None, "where": ["Prague"], "month": "May", "nights": 2,
+                "hi": None, "total": False,
+                "must": [["kart"]], "not_must": ["passport", "fancy", "charger", "euro"], "notes": ["passport"]},
+        "chat": """15/12/2026, 15:30 - Messages and calls are end-to-end encrypted. Only people in this chat can read, listen to, or share them. Learn more.
+15/12/2026, 15:31 - Sam Baker: Stag do in Prague in May, 2 nights, go karting
+15/12/2026, 15:32 - Sam Baker: Please bring your passport and a fancy-dress outfit
+15/12/2026, 15:33 - Sam Baker: Don't forget euros and a phone charger""",
+        "typed": "Stag do in Prague in May, 2 nights, go karting. Please bring your passport and a fancy-dress outfit. Don't forget euros and a phone charger.",
+        "spoken": "stag do in Prague in May 2 nights go karting. Please bring your passport and a fancy dress outfit. Don't forget euros and a phone charger",
+    },
 ]
 
 # Written after the reader was fixed, and not used to tune it: a fair check of how it copes with new wording.

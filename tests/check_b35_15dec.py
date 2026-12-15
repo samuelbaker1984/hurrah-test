@@ -51,6 +51,15 @@ with sync_playwright() as p:
     ok(not E("__t.mustClear('Dinner')"), "B42: a plain 'Dinner' still asks which kind")
     E("__t.st.d.must = ['Dinner']; __t.st.d.mustSel = {}; __t.st.screen = 'playback'; __t.render()"); page.wait_for_timeout(300)
     ok(E("(() => { const r = document.querySelector('[data-act=\"mustSel\"]'); return !!r && /checked|true|on/.test(r.outerHTML); })()") or E("document.querySelectorAll('[data-act=\"mustSel\"] [aria-checked=\"true\"], [data-act=\"mustSel\"][aria-checked=\"true\"]').length") >= 1, "B42: when we do ask, the best guess shows as selected")
+    # B43: things to bring are never must-dos
+    for br in ["Stag do in Amsterdam in May, bike tour and a canal cruise. Remember to bring ID and a phone charger.",
+               "Stag do in Prague, go karting. Please bring your passport and a fancy-dress outfit.",
+               "Stag do in Krakow, shooting and a pub crawl. Don't forget your passports and euros.",
+               "Stag do in Benidorm, paintball. Bring your passport, sun cream and a fancy dress costume.",
+               "Hen do in Bath, spa day. Everyone needs to bring a swimsuit and a dressing gown.",
+               "Stag do in Newcastle, go karting. Bring cash for the kitty and comfy shoes."]:
+        ms = E(f"__t.parse({br!r}).must")
+        ok(not any(any(w in m.lower() for w in ['bring', 'passport', 'charger', 'euro', 'cream', 'gown', 'shoes', 'outfit', 'costume', 'forget']) for m in ms), f"B43: nothing to bring is a must-do ({ms})")
     ok(not errs, f"no page errors {errs[:2]}")
     b.close()
 print("\nALL PASSED" if not fails else f"\n{len(fails)} FAILED"); sys.exit(1 if fails else 0)
