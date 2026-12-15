@@ -173,6 +173,21 @@ OPTION: Krakow (7 votes)
         "spoken": "Chloe's hen do twelve of us somewhere hot in July Ibiza or Mallorca we haven't decided three nights about six "
                   "hundred each including flights from Birmingham villa with a pool and a beach club day and Nat is coeliac",
     },
+    {
+        "id": "S7",
+        "title": "Stag, Benidorm (Samuel's phone test, 15 Dec 14:06): 'Also a strip club.' on its own, a named boat trip, no budget",
+        "key": {"type": "stag", "name": None, "n": None, "where": ["Benidorm"], "month": "August", "nights": 2,
+                "hi": None, "total": False,
+                "must": [["paintball"], ["benidorm island"], ["dinner"], ["night out"], ["strip"]], "not_must": ["private"]},
+        "chat": """15/12/2026, 14:00 - Messages and calls are end-to-end encrypted. Only people in this chat can read, listen to, or share them. Learn more.
+15/12/2026, 14:01 - Sam Baker: Stag do in Benidorm, in August, 2 nights
+15/12/2026, 14:02 - Sam Baker: We want an active weekend: paintball and boat trip to Benidorm Island, plus a good dinner and a night out
+15/12/2026, 14:03 - Sam Baker: Also a strip club""",
+        "typed": "Stag do in Benidorm, in August, 2 nights. We want an active weekend: paintball and boat trip to Benidorm Island, "
+                 "plus a good dinner and a night out. Also a strip club.",
+        "spoken": "stag do in Benidorm in August 2 nights we want an active weekend paintball and boat trip to Benidorm Island "
+                  "plus a good dinner and a night out. Also a strip club",
+    },
 ]
 
 # Written after the reader was fixed, and not used to tune it: a fair check of how it copes with new wording.
