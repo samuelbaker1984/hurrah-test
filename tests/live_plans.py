@@ -21,6 +21,9 @@ BRIEFS = [
     ('kra4', "Stag do in Krakow, 12 of us, May, 4 nights, £600 each. Go karting and a big night out"),
     ('edi5', "Hen do in Edinburgh, 10 of us, March, 5 nights, £600 each. Whisky tasting, cocktail class and a ghost tour"),
     ('mun3', "Stag do for James in Munich, February, 15 of us, 3 nights, £800 each including flights. We want to watch a football match"),
+    ('alb2', "Hen do in Albufeira, 12 of us, in August, 2 nights, £999 each. We want a proper party weekend: bottomless brunch and the Strip night out, plus a good dinner and a night out."),
+    ('alb3', "Hen do in Albufeira, 12 of us, in August, 3 nights, £999 each. We want a proper party weekend: bottomless brunch and the Strip night out, plus a good dinner and a night out."),
+    ('lis2', "Stag do in Lisbon, 10 of us, June, 2 nights, £600 each. Bairro Alto street bars, a club night, a group dinner and a night out"),
 ]
 PORT = int(os.environ.get('PORT', '8765'))
 BASE = f"http://127.0.0.1:{PORT}/index.html"
