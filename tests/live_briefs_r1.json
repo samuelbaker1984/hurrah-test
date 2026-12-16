@@ -1,0 +1,202 @@
+[
+ {
+  "brief": "Hen do for Fran in Bordeaux, 22 people, May, 2 nights, max £2500 each not including flights. A proper night out, a gin tasting and white water rafting.",
+  "dest": "Bordeaux",
+  "style": "short",
+  "nights": 2,
+  "id": "nx1",
+  "cat": "night"
+ },
+ {
+  "brief": "Sten do – Mo and Zara\nWhere: Exeter\nWhen: September, 4 nights\nWho: 25\nBudget: £3,000 for the whole group\nWants:\n- a gay bar\n- snorkelling\n- a cooking class",
+  "dest": "Exeter",
+  "style": "list",
+  "nights": 4,
+  "id": "nx2",
+  "cat": "night"
+ },
+ {
+  "brief": "Stag do for Liam in Belgrade, 2 people, July, 1 night, £80 each including flights. A gay bar and a dance class.",
+  "dest": "Belgrade",
+  "style": "short",
+  "nights": 1,
+  "id": "nx3",
+  "cat": "night"
+ },
+ {
+  "brief": "We're planning Kirsty's hen do and thinking Harrogate in August. There'll be 22 of us for 1 night. Budget: £180 each. We'd like a strip club and a comedy night. Hotel is fine, nothing fancy.",
+  "dest": "Harrogate",
+  "style": "medium",
+  "nights": 1,
+  "id": "nx4",
+  "cat": "night"
+ },
+ {
+  "brief": "Sten Marrakech Aug 1n 20 of us £2500 each, the best bars and karaoke",
+  "dest": "Marrakech",
+  "style": "tiny",
+  "nights": 1,
+  "id": "nx5",
+  "cat": "night"
+ },
+ {
+  "brief": "Connor: right who's in for Kev and Niamh's sten do\nGareth: me!! where we thinking\nConnor: Cheltenham? January\nFran: 4 nights or is that too much\nNiamh: 4 is fine\nGareth: can we keep it to max £350 each\nNiamh: we have to do a bike tour\nNiamh: i want a pub quiz\nFran: i want a foam party\nConnor: ok so 30 of us then",
+  "dest": "Cheltenham",
+  "style": "chat",
+  "nights": 4,
+  "id": "rp1",
+  "cat": "repeat"
+ },
+ {
+  "brief": "Stag do for Tom in Ayia Napa, 10 people, April, 5 nights, £180 each. A drag show and the local nightlife street.",
+  "dest": "Ayia Napa",
+  "style": "short",
+  "nights": 5,
+  "id": "rp2",
+  "cat": "repeat"
+ },
+ {
+  "brief": "Hen New Orleans Jul 5n 15 of us, a pub crawl",
+  "dest": "New Orleans",
+  "style": "tiny",
+  "nights": 5,
+  "id": "rp3",
+  "cat": "repeat"
+ },
+ {
+  "brief": "Hen do for Leah in Santorini, 9 people, January, 5 nights, max £150 each including flights. A strip club and kayaking.",
+  "dest": "Santorini",
+  "style": "short",
+  "nights": 5,
+  "id": "rp4",
+  "cat": "repeat"
+ },
+ {
+  "brief": "Sten do – Pete and Chloe\nWhere: Windermere\nWhen: June, 3 nights\nWho: 18\nBudget: £60 each\nWants:\n- a rooftop bar and a club",
+  "dest": "Windermere",
+  "style": "list",
+  "nights": 3,
+  "id": "rp5",
+  "cat": "repeat"
+ },
+ {
+  "brief": "Stag Palma Mar 2n 2 of us max £2000 each, go ape and a sunset cruise",
+  "dest": "Palma",
+  "style": "tiny",
+  "nights": 2,
+  "id": "ch1",
+  "cat": "change"
+ },
+ {
+  "brief": "We're planning Tyler and Fran's sten do and thinking Belgrade in December. There'll be 30 of us for 4 nights. Budget: £36,000 for the whole group including flights. We'd like a drag show, a bottomless brunch, paintball, a segway tour and clubbing. We have one wheelchair user, so it needs to be accessible.",
+  "dest": "Belgrade",
+  "style": "medium",
+  "nights": 4,
+  "id": "ch2",
+  "cat": "change"
+ },
+ {
+  "brief": "Hen Bodrum Jan 1n 14 of us budget £700pp, a football match and a booze cruise",
+  "dest": "Bodrum",
+  "style": "tiny",
+  "nights": 1,
+  "id": "ch3",
+  "cat": "change"
+ },
+ {
+  "brief": "Hen do for Aisha in Windermere, 6 people, May, 2 nights. Clubbing, archery, a sailing day and skydiving.",
+  "dest": "Windermere",
+  "style": "short",
+  "nights": 2,
+  "id": "ch4",
+  "cat": "change"
+ },
+ {
+  "brief": "Hi! So I'm organising Jonny and Ellie's sten do and honestly I've no idea where to start. We've been going back and forth but I think we've landed on Antwerp, probably May. It's looking like 8 people at the moment but that could change by a few. We were thinking 4 nights, maybe arriving Friday afternoon. In terms of money, people have said £180 each is about the limit. Things people have mentioned: clubbing, jet skiing, a bottomless brunch and a burlesque show. One of us is vegetarian. Has to be a weekend in the school holidays. Thanks!",
+  "dest": "Antwerp",
+  "style": "long",
+  "nights": 4,
+  "id": "ch5",
+  "cat": "change"
+ },
+ {
+  "brief": "Sten do for Connor and Chloe in Kotor, 30 people, July, 1 night, max £3000 each. A silent disco, a flamenco show, a helicopter ride, jet skiing, a big night out and golf.",
+  "dest": "Kotor",
+  "style": "short",
+  "nights": 1,
+  "id": "bu1",
+  "cat": "budget"
+ },
+ {
+  "brief": "Hen do – Kirsty\nWhere: New Orleans\nWhen: July, 3 nights\nWho: 22\nBudget: budget £2500pp\nWants:\n- a big night out\n- a pottery class",
+  "dest": "New Orleans",
+  "style": "list",
+  "nights": 3,
+  "id": "bu2",
+  "cat": "budget"
+ },
+ {
+  "brief": "Priya: right who's in for Jonny's stag do\nHannah: me!! where we thinking\nPriya: Leicester? April\nLiam: 2 nights or is that too much\nAde: 2 is fine\nHannah: can we keep it to £12,500 for the whole group\nHannah: what about a pub crawl\nPriya: what about a pub quiz\nPriya: ok so 5 of us then\nAde: We have one wheelchair user, so it needs to be accessible.",
+  "dest": "Leicester",
+  "style": "chat",
+  "nights": 2,
+  "id": "bu3",
+  "cat": "budget"
+ },
+ {
+  "brief": "Hen do – Sophie\nWhere: Blackpool\nWhen: December, 2 nights\nWho: 2\nBudget: max £800 each\nWants:\n- a club night",
+  "dest": "Blackpool",
+  "style": "list",
+  "nights": 2,
+  "id": "bu4",
+  "cat": "budget"
+ },
+ {
+  "brief": "Hi! So I'm organising Kirsty's hen do and honestly I've no idea where to start. We've been going back and forth but I think we've landed on Cardiff, probably November. It's looking like 6 people at the moment but that could change by a few. We were thinking 3 nights, maybe arriving Friday afternoon. In terms of money, people have said £4,800 for the whole group is about the limit. Things people have mentioned: a beach party and a photoshoot. Everyone bring something white. We'd love something we'll remember forever. Two of the group are coeliac. Thanks!",
+  "dest": "Cardiff",
+  "style": "long",
+  "nights": 3,
+  "id": "bu5",
+  "cat": "budget"
+ },
+ {
+  "brief": "Hen do for Hannah in Krakow, 13 people, April, 2 nights, £32,500 for the whole group including flights. A yoga session, a stand-up show and a catamaran trip.",
+  "dest": "Krakow",
+  "style": "short",
+  "nights": 2,
+  "id": "tt1",
+  "cat": "2to3"
+ },
+ {
+  "brief": "Tom: right who's in for Tyler's stag do\nRhys: me!! where we thinking\nTom: York? May\nSanjay: 2 nights or is that too much\nSophie: 2 is fine\nRhys: can we keep it to max £1000 each\nSophie: defo a pub quiz\nTom: we have to do a rooftop bar and a club\nRhys: defo a silent disco\nSophie: ooh go ape\nSophie: what about a festival\nTom: ok so 22 of us then",
+  "dest": "York",
+  "style": "chat",
+  "nights": 2,
+  "id": "tt2",
+  "cat": "2to3"
+ },
+ {
+  "brief": "Stag do – Jonny\nWhere: Leeds\nWhen: November, 2 nights\nWho: 3\nBudget: max £1500 each\nWants:\n- a rooftop bar and a club",
+  "dest": "Leeds",
+  "style": "list",
+  "nights": 2,
+  "id": "tt3",
+  "cat": "2to3"
+ },
+ {
+  "brief": "Hen do – Rosie\nWhere: Sheffield\nWhen: September, 2 nights\nWho: 9\nBudget: about £2000 a head\nWants:\n- a hammam\n- a spa day\n- a mixology masterclass\n- a burlesque show\n- clay pigeon shooting\n- clubbing\n- life drawing",
+  "dest": "Sheffield",
+  "style": "list",
+  "nights": 2,
+  "id": "tt4",
+  "cat": "2to3"
+ },
+ {
+  "brief": "Stag do for Fraser in Norwich, 8 people, May, 2 nights, about £1200 a head. A rage room and a booze cruise.",
+  "dest": "Norwich",
+  "style": "short",
+  "nights": 2,
+  "id": "tt5",
+  "cat": "2to3"
+ }
+]
