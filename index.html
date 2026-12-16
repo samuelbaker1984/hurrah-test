@@ -1338,7 +1338,7 @@ const skBlock = (k, kind, from, to, q) => { const S = evSk(kind, from, to, q); i
 const evVt = (kind, q) => { const where = vtWhere(); if (!where) return {busy:false, list:[]}; const D = VTQ[kind] || [q || kind, null];
  const words = (q || '').toLowerCase().split(/\s+/).filter(w => w.length > 3); const re = q ? (words.length ? new RegExp(words.map(w => w.replace(/[^a-z0-9]/g, '')).filter(Boolean).join('|'), 'i') : null) : D[1];
  const key = [kind, q || '', where].join('|'); if (EVVT[key]) return EVVT[key]; EVVT[key] = {key, busy:true, list:[]};
- fetchT(FN + 'viator', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({q: q || D[0], where, ...vtGeo(), n: 12})}, 15000).then(r => r.json().catch(() => ({}))).catch(() => ({})).then(j => {
+ fetchT(FN + 'viator', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({q: q || D[0], where, ...vtGeo(), n: 12})}, 15000).then(r => r.json().catch(() => ({}))).catch(() => ({})).then(vtSafe).then(j => {
   const L = (j && Array.isArray(j.products) ? j.products : []).filter(x => x && x.title && PARTNERS[0].ok.test(x.url || '') && (!re || re.test(x.title)) && !/stadium tour|museum|\btour of\b/i.test(x.title)).slice(0, 4).map(x => ({...x, url: vtTag(x.url)}));
   EVVT[key] = {key, busy:false, list:L}; render(); });
  return EVVT[key]; };
@@ -2105,7 +2105,7 @@ const PNOT = /\b(?:photo ?shoots?|photographers?|photography|transfers?|drivers?
 const VIBEQ = {night:['boat party','club tour'], sun:['boat party','beach club'], sport:['padel','golf'], act:['quad biking','go karting'], pamper:['spa','cocktail class'], culture:['walking tour','food tour'], chill:['boat trip','food tour']};
 const altActs = () => { const where = vtWhere(); const base = st.d.type === 'hen' ? 'hen party' : 'stag do'; const key = where + '|' + base; if (ALTC[key]) return ALTC[key]; ALTC[key] = {busy:true, list:[]};
  const qs = [base, ...((st.d.aiIdeas || []).map(i => String(i.search || i.name || '')).filter(Boolean)), ...(VIBEQ[st.d.vibe] || ['boat trip', 'food tour'])].map(q => q.trim().toLowerCase()).filter((q, i, a) => q && a.indexOf(q) === i).slice(0, 4);
- const one = q => fetchT(FN + 'viator', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({q, where, ...vtGeo(), n: 12})}, 15000).then(r => r.json().catch(() => ({}))).catch(() => ({}));
+ const one = q => fetchT(FN + 'viator', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({q, where, ...vtGeo(), n: 12})}, 15000).then(r => r.json().catch(() => ({}))).catch(() => ({})).then(vtSafe);
  Promise.all(qs.map(one)).then(js => { const seen = new Set(), L = [];
   js.forEach(j => (j && Array.isArray(j.products) ? j.products : []).forEach(x => { if (!x || !x.title || !PARTNERS[0].ok.test(x.url || '') || PNOT.test(x.title) || (+x.rating > 0 && +x.rating < 4)) return; const id = x.code || nrm(x.title); if (seen.has(id)) return; seen.add(id); L.push(x); }));
   /* rated and reviewed first, so the best-known group activity is the one that goes in */
@@ -2489,7 +2489,10 @@ const vtWhere = () => townOf() || st.d.where || '';
 /* B29 (Samuel, 15 Dec 12:37): Viator found Brighton near Melbourne. The partner search also gets the trip's country. */
 const vtCountry = () => isUK() ? 'United Kingdom' : (typeof st.d.country === 'string' ? st.d.country : '');
 const vtGeo = () => { const F = st.found || {}; const t = townOf() || st.d.where || ''; const wf = st.d.whereFound; let ll = F.ll || (LIB[t] || LIB[F.place] || [])[2] || (typeof UKLL !== 'undefined' && UKLL[t]) || (wf && wf.lat ? [+wf.lat, +wf.lon] : null);
- ll = Array.isArray(ll) && isFinite(ll[0]) && isFinite(ll[1]) ? ll : null; return {country: vtCountry(), ...(ll ? {lat: Math.round(ll[0] * 100) / 100, lng: Math.round(ll[1] * 100) / 100} : {})}; }; /* the town's position, rounded to about 1 km: no person or trip details */
+ ll = Array.isArray(ll) && isFinite(ll[0]) && isFinite(ll[1]) ? ll : null; const cc = String((F && F.cc) || (wf && wf.cc) || (isUK() ? 'gb' : '')).toLowerCase().slice(0, 2); return {country: vtCountry(), ...(cc ? {cc} : {}), ...(ll ? {lat: Math.round(ll[0] * 100) / 100, lng: Math.round(ll[1] * 100) / 100} : {})}; };
+/* Samuel, 16 Dec 07:33 ("Ibiza Town" found Townsville; "Brighton" found Melbourne): the viator function now only answers with a destination
+   in the trip's country and within 100 km of the town. The app checks again: an answer from further away, or with no destination, is ignored. */
+const vtSafe = j => { if (!j || !Array.isArray(j.products) || !j.products.length) return j; const d = j.dest; if (!d || !d.id || (d.km != null && d.km > 100)) return {...j, products: [], total: 0, dest: null, unsafe: true}; return j; }; /* the town's position, rounded to about 1 km: no person or trip details */
 const vtTag = u => u.includes('campaign=') ? u : `${u}${u.includes('?') ? '&' : '?'}campaign=hurrah-app`;
 /* Affiliates first (Samuel, 10 Dec 22:03): every activity is searched with each partner, thoroughly (the name, then the
    AI's search words and other names for it), before we offer to contact the supplier directly. Partners are shown in order
@@ -2556,7 +2559,7 @@ const ptNone = (k, it) => { const c = VTC[vtKey(k, it)]; return !!(c && c.done &
 const ptSearch = async (P, k, it, qs, where) => { const out = [], seen = new Set(), tried = []; let dest = null, ok = false;
  for (const q of qs) { if (out.length >= 6 || (out.some(x => x.g === 2) && out.length >= 3)) break;
   const r = await fetchT(FN + P.fn, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({q, where, ...vtGeo(), n: 20})}, 15000).catch(() => null);
-  const j = r ? await r.json().catch(() => ({})) : null;
+  const j0 = r ? await r.json().catch(() => ({})) : null; const j = P.fn === 'viator' ? vtSafe(j0) : j0;
   if (j && j.notSetUp) return {state:'off', list:[], tried:[]};
   if (!(j && Array.isArray(j.products))) continue; ok = true; tried.push(q); dest = dest || j.dest || null;
   j.products.filter(x => x && x.title && P.ok.test(x.url || '')).map(x => ({...x, g: ptGrade(k, it, x.title)})).filter(x => x.g > 0).forEach(x => { if (!seen.has(x.url) && out.length < 8) { seen.add(x.url); out.push({...x, url: P.tag(x.url)}); } }); }
