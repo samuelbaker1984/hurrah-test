@@ -17,7 +17,7 @@ def VT(code, title, frm, rating, reviews, minutes=120):
     return {'code': code, 'title': title, 'from': frm, 'currency': 'GBP', 'rating': rating, 'reviews': reviews, 'minutes': minutes, 'url': f'https://www.viator.com/tours/{code}', 'image': None}
 P = [VT('L1', 'Lisbon Highlights: Private Tuk Tuk Tour Adventure Sightseeing', 38, 5.0, 400, 60), VT('L2', 'True Private Tuk Tuk Tour: Discover Lisbon with a Local!', 38, 5.0, 300, 120),
      VT('L3', 'Private Lisbon Sightseeing Tuk-Tuk Tour: Alfama, Belém & More', 38, 4.9, 500, 120), VT('L4', 'Lisbon: LUXURY Catamaran Sunset and Wine cruise', 55, 5.0, 900, 120),
-     VT('L5', 'Lisbon Food and Wine Walking Tour', 75, 4.9, 2000, 180), VT('L7', 'Lisbon Surf Lesson', 60, 4.9, 700, 180), VT('L8', 'Lisbon Pub Crawl', 25, 4.8, 900, 180)]
+     VT('L5', 'Lisbon Food and Wine Walking Tour', 75, 4.9, 2000, 180), VT('L7', 'Lisbon Surf Lesson', 60, 4.9, 700, 180), VT('L8', 'Lisbon Pub Crawl', 25, 4.8, 900, 180), VT('K9', 'Krakow Pub Crawl with Free Shots', 20, 4.7, 3000, 240)]
 def viator(route):
     if route.request.method == 'OPTIONS':
         return route.fulfill(status=200, headers={"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*"}, body="ok")
@@ -96,6 +96,7 @@ with sync_playwright() as p:
     nd = E("__t.DAYS().map((d, di) => __t.dayItems(di).filter(([k, it]) => k === 'night' || it.clubStep).map(([k, it]) => [k, __t.itTime(k, it), it.n, it.sup]))")
     two = [d for d in nd if len(d) == 2]
     ok(two and two[0][0][1] < two[0][1][1] and two[0][1][2] == 'Then a club', f"B143: bars, then a club the same night ({nd})")
+    ok(two and 'Pub Crawl' in str(two[0][0][3]), f"B142: a found night event (Viator pub crawl) takes the bars step ({nd})")
     ok(not errs, f"no page errors {errs[:2]}")
     b.close()
 print("\nALL PASSED" if not fails else f"\n{len(fails)} FAILED"); sys.exit(1 if fails else 0)
