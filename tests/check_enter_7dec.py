@@ -73,6 +73,8 @@ with sync_playwright() as p:
     if not page.locator("#psQ").count():
         page.locator(".sheet button", has_text=re.compile("Find another (place|thing to do|event)")).first.click()  # item 497 (13 Dec): activities say "Find another thing to do"
         page.wait_for_timeout(400)
+        if not page.locator("#psQ").count() and page.locator(".sheet button", has_text="Search by name").count():  # B149 (16 Dec): Change opens tabs; "Search by name" opens the search
+            page.locator(".sheet button", has_text="Search by name").first.click(); page.wait_for_timeout(300)
         if not page.locator("#psQ").count() and page.locator(".sheet button", has_text="Search places by name").count():
             page.locator(".sheet button", has_text="Search places by name").first.click(); page.wait_for_timeout(300)
     n0 = len(calls)
@@ -104,6 +106,8 @@ with sync_playwright() as p:
     if not page.locator("#psQ").count():
         page.locator(".sheet button", has_text=re.compile("Find another (place|thing to do|event)")).first.click()  # item 497 (13 Dec): activities say "Find another thing to do"
         page.wait_for_timeout(400)
+        if not page.locator("#psQ").count() and page.locator(".sheet button", has_text="Search by name").count():  # B149 (16 Dec): Change opens tabs; "Search by name" opens the search
+            page.locator(".sheet button", has_text="Search by name").first.click(); page.wait_for_timeout(300)
         if not page.locator("#psQ").count() and page.locator(".sheet button", has_text="Search places by name").count():
             page.locator(".sheet button", has_text="Search places by name").first.click(); page.wait_for_timeout(300)
     n2 = len(calls)

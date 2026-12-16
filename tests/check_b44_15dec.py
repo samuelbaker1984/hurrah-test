@@ -83,12 +83,12 @@ with sync_playwright() as p:
     ok(rows and 'Pay on the night' not in rows[0] and 'pay on the day' in rows[0], f"the plan row doesn't say 'Pay on the night' for the pier ({rows})")
     nights = E("__t.allItems().filter(([k, it]) => it && it.kitty && !it.local).map(([k, it]) => [it.i, __t.priceTag(it)])")
     ok(all((i == 'moon') == ('night' in t) for i, t in nights if not t.startswith('Paid')), f"'Pay on the night' only for nights out ({nights})")
-    # B54: on the last day only short free things (about an hour)
+    # B54, amended by B115 (Samuel, R14, 16 Dec): on the last day only free things of 2 hours or less
     E("__t.ACT.timeTo(1)"); page.wait_for_timeout(300)
     E("__t.st.d.where = 'Bath'; __t.st.d.month = 'July'; __t.st.d.uk = true; __t.st.fromIdea = false; __t.st.notes = 'Stag do in Bath in July, 10 of us'; __t.st.screen = 'plan'; __t.render(); __t.st.localDone = false; __t.addLocal(); __t.render()")
     last = E("__t.DAYS().length - 1")
     lastLocal = E(f"__t.allItems().filter(([k, it, d]) => it && it.local && d === {last}).map(([k, it]) => [it.n, it.h])")
-    ok(all(h <= 1 for n, h in lastLocal), f"no long walk or other long free thing on the last day ({lastLocal})")
+    ok(all(h <= 2 for n, h in lastLocal), f"B115 (amends B54): nothing over 2 hours on the last day ({lastLocal})")
     ok(not any('Skyline' in n for n, h in lastLocal), "the six-mile Bath Skyline walk isn't on the last morning")
     # B55: back from a partner's search link, the booking keeps the partner
     E("__t.ACT.timeTo(1)"); page.wait_for_timeout(300)

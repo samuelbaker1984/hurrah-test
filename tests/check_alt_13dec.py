@@ -15,6 +15,7 @@ with sync_playwright() as p:
     ak = E("__t.allItems().find(([k, it]) => ['bolt','sun'].includes(it.i) && k !== 'stay')[0]")
     E(f"__t.sheet('pedit', '{ak}')"); page.wait_for_timeout(250)
     ok("find another thing to do" in page.inner_text('.sheet').lower(), "an activity's page says 'Find another thing to do'")
+    E(f"__t.st.noTabs = '{ak}'")  # B149 (16 Dec): activities open tabs now; this checks the event cards page, which event items still use
     page.click('[data-arg="alt"]'); page.wait_for_timeout(1200)
     t = page.inner_text('.sheet').lower()
     ok(all(x in t for x in ["events", "activities", "free and local"]) and page.locator('.sheet .card .ico').count() >= 3, "three separate cards, each with its own icon")
@@ -48,7 +49,7 @@ with sync_playwright() as p:
     ok("you’ll choose a football match once your dates are agreed" in page.inner_text('.sheet').lower(), "clearer wording before dates")
     page.click('[data-arg="alt"]'); page.wait_for_timeout(300)
     t = page.inner_text('.sheet').lower()
-    ok(t.index("events") < t.index("activities") and page.locator('[data-act="altSub"].on[data-arg="football"]').count() == 1, "for a match, events come first with Sport and Football already picked")
+    ok(page.locator('[data-act=tabTo][aria-selected=true]').all_inner_texts() == ['Matches'] and page.locator('[data-act="altSub"].on[data-arg="football"]').count() == 1, "B149: a match opens on the Matches tab with Sport and Football already picked")
     ok(not errs, f"no page errors {errs[:2]}")
     b.close()
 print("\nALL PASSED" if not fails else f"\n{len(fails)} FAILED"); sys.exit(1 if fails else 0)

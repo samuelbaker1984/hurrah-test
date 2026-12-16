@@ -34,7 +34,7 @@ with sync_playwright() as p:
     E("__t.st.d.must = ['Paintball', 'Football match']; __t.st.d.mustSel = {Paintball:'paint', 'Football match':'football'}; __t.st.started = true; __t.st.fromIdea = true; __t.st.ideaText = __t.st.notes; __t.st.screen = 'playback'; __t.render()"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
     ok(page.locator('[data-act="mustSoft"]').count() == 0 and "Our suggestion" not in v, "page 2 has no tick boxes, and an idea they took has no 'Our suggestion' labels (B78)")
-    ok(E("__t.dedupeMusts(['Pub crawl', 'Spa day', 'Bar crawl', 'Széchenyi thermal baths', 'Night out'])") == ['Pub crawl', 'Széchenyi thermal baths', 'Night out'], "one crawl and one spa: duplicates merged")
+    ok(E("__t.dedupeMusts(['Pub crawl', 'Spa day', 'Bar crawl', 'Széchenyi thermal baths', 'Night out'])") == ['Pub crawl', 'Széchenyi thermal baths'], "one crawl and one spa: duplicates merged; a pub crawl covers the plain Night out (B142)")
     E("__t.st.fromIdea = true; __t.st.notes = 'Stag do in Budapest: a bar crawl'; __t.st.ideaText = __t.st.notes")
     ok(not E("__t.isSoft('Bar crawl')"), "B78 (15 Dec): an idea they took is their must-dos")
     E("__t.st.notes = 'Stag do in Budapest: a bar crawl, and we want go-karting'")

@@ -66,6 +66,9 @@ with sync_playwright() as p:
     ok(not page.locator("#ownN").count(), "the own-entry form is folded away until chosen")
 
     tap(page, '[data-act="peView"][data-arg="find"]', wait=300)
+    if page.locator('[data-act=tabTo]').count():  # B149 (16 Dec): the stay opens tabs first; "Search by name" opens the search
+        ok(page.locator('[data-act=tabTo]').all_inner_texts() == ['Hotels', 'Apartments', 'Hostels'], "B149: the stay opens on Hotels · Apartments · Hostels")
+        tap(page, '[data-act="tabSearch"]', wait=300)
     t = sheet_text(page)
     shot(page, "find")
     q = page.input_value("#psQ")

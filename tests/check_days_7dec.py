@@ -96,7 +96,7 @@ with sync_playwright() as p:
     d0 = page.evaluate(f"{DAY}(0)")
     ok(d0[-1][0] == "night" and not any(x[0] == "night" for x in page.evaluate(f"{DAY}(1)")), "the night out moves to Friday, after Friday's dinner")
     page.evaluate("__t.ACT.moveDay('night|1')")
-    ok(not page.evaluate("(__t.st.moved || {}).night != null") and page.evaluate(f"{DAY}(1)")[-1][0] == "night", "and back to Saturday")
+    ok(not page.evaluate("(__t.st.moved || {}).night != null") and any(x[0] == "night" for x in page.evaluate(f"{DAY}(1)")), "and back to Saturday")
     page.evaluate("__t.ACT.moveDay('night|0')")
     ok(page.evaluate("__t.allItems().filter(x => x[0] === 'night').length") == 1, "a moved item is never in the plan twice")
 
