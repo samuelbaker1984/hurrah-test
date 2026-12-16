@@ -96,6 +96,9 @@ def build(page, brief, log):
     t0 = time.time()
     while time.time() - t0 < 120 and E("__t.st.screen") != 'plan':
         page.wait_for_timeout(500)
+        if E("__t.st.screen") == 'playback' and time.time() - t0 > 8:
+            log['stuck_page2'] = page.inner_text('#view')[:900]
+            break
     log['search_secs'] = round(time.time() - t0, 1)
     # partner searches for must-dos and the partner fill
     t0 = time.time()
