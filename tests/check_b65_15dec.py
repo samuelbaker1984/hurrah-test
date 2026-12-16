@@ -51,7 +51,8 @@ with sync_playwright() as p:
     ok(fd and ex and fd['out'] == ex['out'], f"B68: flights and the stay use the same example weekend ({fd and fd['out']}, {ex and ex['out']})")
     ok(fd and fd['lab'] == first, f"B68: it's the first weekend the dates page offers ({fd and fd['lab']}, {first})")
     # B70: free extras on the lightest day; a day with an activity must-do and a night out takes one at most
-    per = E("__t.DIDX().map(d => [__t.dayItems(d).length, __t.dayItems(d).filter(([k]) => k.startsWith('a')).length, __t.dayItems(d).some(([, it]) => it.must && ['bolt','sun','star','spark'].includes(it.i)) && __t.dayItems(d).some(([, it]) => it.i === 'moon')])")
+    # (the club after the bars, Samuel 16 Dec "Always bar then club", is part of the night, not an extra)
+    per = E("__t.DIDX().map(d => [__t.dayItems(d).length, __t.dayItems(d).filter(([k, it]) => k.startsWith('a') && !it.clubStep).length, __t.dayItems(d).some(([, it]) => it.must && ['bolt','sun','star','spark'].includes(it.i)) && __t.dayItems(d).some(([, it]) => it.i === 'moon')])")
     ok(all(x[1] <= 1 + (0 if not x[2] else 0) or not x[2] for x in per), f"B70: a day with an activity must-do and a night out has one extra at most ({per})")
     # B71: the night out's page has no empty "Estimated price"
     nk = E("(() => { const x = __t.allItems().find(([k, it]) => it && it.i === 'moon'); return x ? x[0] : null; })()")
