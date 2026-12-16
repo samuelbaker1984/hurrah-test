@@ -94,7 +94,7 @@ with sync_playwright() as p:
     page.context.unroute(re.compile(r".*functions/v1/understand.*")); page.context.route(re.compile(r".*functions/v1/understand.*"), understand_slow)
     page.fill("#notes", ALB.replace('2 nights', '4 nights')); page.wait_for_timeout(3400)
     page.fill("#notes", ALB.replace('2 nights', '4 nights') + " Also a boat party.")
-    E("window.__rs = []; const f0 = window.fetch; window.fetch = (u, o) => { if (String(u).includes('understand')) window.__rs.push(Date.now()); return f0(u, o); }")
+    E("window.__rs = []; const f0 = window.fetch; window.fetch = (u, o) => { if (String(u).includes('understand')) window.__rs.push(Date.now()); return f0(u, o); }; 0")  # 16 Dec: end with 0, or Playwright calls the function it gets back (fetch('undefined'))
     t1 = E("Date.now()"); tap(page, "#buildBtn", wait=300)
     for _ in range(80):
         if E("__t.st.screen") == 'playback': break
