@@ -59,6 +59,15 @@ with sync_playwright() as p:
     h = E("(() => { __t.st.found = {ll:[36.16, -86.78], cc:'us', place:'Nashville'}; __t.st.d.month = 'July'; return __t.sunsetH(); })()")
     ok(19.7 <= h <= 20.4, f"round 3: Nashville's July sunset is about 20:05 ({h:.2f})")
     E("__t.st.found = null; __t.st.d.month = 'June'")
+    # round 5
+    E("__t.st.d.where = 'Oslo'")
+    ok(sa('Oslo Private Custom Tour with a Local', 'Oslo Discovery Tour') and sa('Oslo Highlights. Best Private Walking Tour', 'Oslo Discovery Tour') and not sa('3- Hour Kayak Tour on the Oslofjord', 'Oslo Discovery Tour'), "round 5: city tours are one kind of thing; a kayak tour isn't one")
+    E("__t.st.d.where = 'Leicester'")
+    ok(E("__t.elsewhere('Oakham Private Walking Tour', null) && !__t.elsewhere('King Richard III Private Leicester Walking Tour', null) && !__t.elsewhere('Leicester Interactive Treasure Hunt', null)"), "round 5: a walking tour of another town is left out")
+    E("__t.st.d.where = 'Hamburg'")
+    ok(E("__t.elsewhere(\"San Diego's Gaslamp Quarter Historic True Crime Tour\", null) && !__t.elsewhere(\"Saint Patrick's Cathedral Tour\", null) && !__t.elsewhere(\"Shakespeare's Birthplace Ticket\", null)"), "round 5: a San Diego tour is never in a Hamburg plan; a saint or a playwright isn't a town")
+    ok(E("!__t.mealOk({n:\"Yomaro frozen yogurt + Dario's Empanadas\", t:{amenity:'restaurant'}})"), "round 5: a frozen yogurt shop isn't dinner")
+    ok(not bl({'n': 'Pick Up Gay Bar', 't': {'amenity': 'bar'}}), "round 5: a plain night out isn't put in a gay bar unless asked")
     build(page, "Stag do in Lisbon, 8 of us, June, 3 nights, £700 each. Karaoke, a jazz bar and a night out")
     settle(page, E)
     for di in range(E("__t.DAYS().length")):
