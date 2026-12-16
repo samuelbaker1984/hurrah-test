@@ -137,6 +137,7 @@ def report(page, log):
     log['local_added'] = E("__t.st.localAdded || []")
     log['auto_fit'] = E("__t.st.autoFit ? __t.st.autoFit.rows.map(r => r.join(': ')) : []")
     log['musts_placed'] = E("(__t.st.d.must || []).map(m => [m, __t.allItems().filter(([k, x]) => x && (x.mm === m || x.phm === m || x.forMust === m)).map(([k, x, d]) => [k, d, x.n, !!x.evWait])])")
+    log['dbg'] = E("[__t.st.dbgPM || '', __t.st.dbgNS || '', (__t.st.found && (__t.st.found.night || []).slice(0, 12).map(e => [e.n, (e.t || {}).amenity, (e.t || {})['hurrah:gt'] || ''])) || []]")
     log['removed'] = E("Object.keys(__t.st.removed || {}).filter(k => __t.st.removed[k])")
     log['pools'] = E("Object.fromEntries(Object.entries(__t.ALTC || {}).map(([k, c]) => [k, (c && c.list || []).slice(0, 40).map(x => [x.title, Math.round(+x.from || 0), x.minutes || 0])]))")
     log['in_plan_viator'] = sorted({x['n'] for d in log['days'] for x in d['items'] if x['viator']})
