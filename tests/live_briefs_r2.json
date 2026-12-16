@@ -1,0 +1,202 @@
+[
+ {
+  "brief": "Hen do – Kirsty\nWhere: Porto\nWhen: October, 2 nights\nWho: 22\nBudget: max £150 each\nWants:\n- a big night out",
+  "dest": "Porto",
+  "style": "list",
+  "nights": 2,
+  "id": "nx1",
+  "cat": "night"
+ },
+ {
+  "brief": "We're planning Priya's hen do and thinking Killarney in June. There'll be 15 of us for 2 nights. Budget: £2,700 for the whole group plus flights. We'd like a strip club, a boat party, a rooftop bar and a wine tasting. We're driving there.",
+  "dest": "Killarney",
+  "style": "medium",
+  "nights": 2,
+  "id": "nx2",
+  "cat": "night"
+ },
+ {
+  "brief": "Hi! So I'm organising Tyler's stag do and honestly I've no idea where to start. We've been going back and forth but I think we've landed on Split, probably November. It's looking like 25 people at the moment but that could change by a few. We were thinking 2 nights, maybe arriving Friday afternoon. In terms of money, people have said about £1500 a head including flights is about the limit. Things people have mentioned: a night out, a festival and a spa day. We'd like a big house all together if possible. We need to be back for work Monday. Half the group are flying from Manchester, the rest from Glasgow. Thanks!",
+  "dest": "Split",
+  "style": "long",
+  "nights": 2,
+  "id": "nx3",
+  "cat": "night"
+ },
+ {
+  "brief": "Stag do for Rich in Malaga, 2 people, September, 5 nights, £160 for the whole group. A karaoke bar then clubbing and a chocolate making class.",
+  "dest": "Malaga",
+  "style": "short",
+  "nights": 5,
+  "id": "nx4",
+  "cat": "night"
+ },
+ {
+  "brief": "Hen do – Gemma\nWhere: Sorrento\nWhen: July, 3 nights\nWho: 7\nBudget: budget £300pp\nWants:\n- a pub crawl\n- a rugby match",
+  "dest": "Sorrento",
+  "style": "list",
+  "nights": 3,
+  "id": "nx5",
+  "cat": "night"
+ },
+ {
+  "brief": "Hen Chamonix Aug 5n 25 of us £1200 each, a rooftop bar and a club and a hot air balloon",
+  "dest": "Chamonix",
+  "style": "tiny",
+  "nights": 5,
+  "id": "rp1",
+  "cat": "repeat"
+ },
+ {
+  "brief": "We're planning Mo's stag do and thinking Whitstable in May. There'll be 22 of us for 3 nights. Budget: budget £450pp. We'd like paintball, a big night out and archery. Fancy dress on the Saturday night.",
+  "dest": "Whitstable",
+  "style": "medium",
+  "nights": 3,
+  "id": "rp2",
+  "cat": "repeat"
+ },
+ {
+  "brief": "Hen Inverness May 5n 20 of us, a sailing day and a club night",
+  "dest": "Inverness",
+  "style": "tiny",
+  "nights": 5,
+  "id": "rp3",
+  "cat": "repeat"
+ },
+ {
+  "brief": "Chloe: right who's in for Ali's stag do\nPriya: me!! where we thinking\nChloe: Las Vegas? October\nAisha: 3 nights or is that too much\nGemma: 3 is fine\nPriya: can we keep it to about £1200 a head not including flights\nGemma: ooh quad biking\nAisha: what about cocktail bars then a club\nChloe: ok so 12 of us then\nPriya: Fancy dress on the Saturday night.",
+  "dest": "Las Vegas",
+  "style": "chat",
+  "nights": 3,
+  "id": "rp4",
+  "cat": "repeat"
+ },
+ {
+  "brief": "We're planning Zara's hen do and thinking Rome in December. There'll be 4 of us for 5 nights. Budget: budget £800pp. We'd like a strip club, a hike and a jazz bar. Two of the group are coeliac.",
+  "dest": "Rome",
+  "style": "medium",
+  "nights": 5,
+  "id": "rp5",
+  "cat": "repeat"
+ },
+ {
+  "brief": "Hi! So I'm organising Sian's hen do and honestly I've no idea where to start. We've been going back and forth but I think we've landed on Tenerife, probably February. It's looking like 13 people at the moment but that could change by a few. We were thinking 3 nights, maybe arriving Friday afternoon. In terms of money, people have said budget £150pp is about the limit. Things people have mentioned: a casino night, a big night out, karaoke and go karting. She loves anything Mamma Mia. Half the group are flying from Manchester, the rest from Glasgow. Fancy dress on the Saturday night. Dad is coming too. Thanks!",
+  "dest": "Tenerife",
+  "style": "long",
+  "nights": 3,
+  "id": "ch1",
+  "cat": "change"
+ },
+ {
+  "brief": "Hen do – Megan\nWhere: Betws-y-Coed\nWhen: July, 2 nights\nWho: 20\nBudget: £800 each\nWants:\n- a stand-up show\n- a booze cruise\n- crazy golf\n- a sunset cruise\n- a surf lesson",
+  "dest": "Betws-y-Coed",
+  "style": "list",
+  "nights": 2,
+  "id": "ch2",
+  "cat": "change"
+ },
+ {
+  "brief": "Hen Krakow Apr 1n 2 of us budget £150pp, life drawing and a big night out",
+  "dest": "Krakow",
+  "style": "tiny",
+  "nights": 1,
+  "id": "ch3",
+  "cat": "change"
+ },
+ {
+  "brief": "Hen Split Dec 5n 15 of us £1200 each, snorkelling and a night out",
+  "dest": "Split",
+  "style": "tiny",
+  "nights": 5,
+  "id": "ch4",
+  "cat": "change"
+ },
+ {
+  "brief": "Hen do for Sian in Zagreb, 8 people, June, 2 nights, £3,200 for the whole group plus flights. A comedy night, a rugby match, a shooting range, live music bars and white water rafting.",
+  "dest": "Zagreb",
+  "style": "short",
+  "nights": 2,
+  "id": "ch5",
+  "cat": "change"
+ },
+ {
+  "brief": "Hen do – Megan\nWhere: the Cotswolds\nWhen: February, 2 nights\nWho: 9\nBudget: budget £1200pp\nWants:\n- a hike\n- a rugby match\n- a club night",
+  "dest": "the Cotswolds",
+  "style": "list",
+  "nights": 2,
+  "id": "bu1",
+  "cat": "budget"
+ },
+ {
+  "brief": "Sten do – Tyler and Sian\nWhere: Gdansk\nWhen: October, 3 nights\nWho: 25\nBudget: about £1500 a head including flights\nWants:\n- a karaoke bar then clubbing\n- a food market\n- a helicopter ride\n- a bushcraft day\n- darts\n- a shooting range\n- a photoshoot",
+  "dest": "Gdansk",
+  "style": "list",
+  "nights": 3,
+  "id": "bu2",
+  "cat": "budget"
+ },
+ {
+  "brief": "Rosie: right who's in for Mo's stag do\nChloe: me!! where we thinking\nRosie: Innsbruck? August\nLeah: 1 night or is that too much\nPete: 1 is fine\nChloe: can we keep it to £800 each\nChloe: defo a big night out\nRosie: ooh a hammam\nRosie: ok so 30 of us then",
+  "dest": "Innsbruck",
+  "style": "chat",
+  "nights": 1,
+  "id": "bu3",
+  "cat": "budget"
+ },
+ {
+  "brief": "Hen do for Chloe in Krakow, 4 people, November, 2 nights, max £800 each. A sunset cruise.",
+  "dest": "Krakow",
+  "style": "short",
+  "nights": 2,
+  "id": "bu4",
+  "cat": "budget"
+ },
+ {
+  "brief": "Niamh: right who's in for Zara's hen do\nEllie: me!! where we thinking\nNiamh: Leeds? August\nZara: 2 nights or is that too much\nFran: 2 is fine\nEllie: can we keep it to £55,000 for the whole group\nEllie: defo a festival\nNiamh: what about a vineyard tour\nZara: i want axe throwing\nFran: what about a murder mystery\nEllie: we have to do a drag brunch\nNiamh: ok so 22 of us then\nZara: Has to be a weekend in the school holidays.",
+  "dest": "Leeds",
+  "style": "chat",
+  "nights": 2,
+  "id": "bu5",
+  "cat": "budget"
+ },
+ {
+  "brief": "Aisha: right who's in for Kev's stag do\nKev: me!! where we thinking\nAisha: Marrakech? August\nOllie: 2 nights or is that too much\nRich: 2 is fine\nKev: can we keep it to £1200 each\nRich: defo a beach club\nOllie: defo jet skiing\nRich: we have to do a sunset cruise\nRich: defo a club night\nOllie: defo a silent disco\nRich: ooh an escape room\nOllie: i want a drag brunch\nAisha: ok so 13 of us then\nOllie: We'd love something we'll remember forever.",
+  "dest": "Marrakech",
+  "style": "chat",
+  "nights": 2,
+  "id": "tt1",
+  "cat": "2to3"
+ },
+ {
+  "brief": "Stag do for Ollie in Nashville, 25 people, July, 2 nights, max £1200 each not including flights. A chocolate making class, a proper night out and white water rafting.",
+  "dest": "Nashville",
+  "style": "short",
+  "nights": 2,
+  "id": "tt2",
+  "cat": "2to3"
+ },
+ {
+  "brief": "Leah: right who's in for Priya's hen do\nSanjay: me!! where we thinking\nLeah: Leeds? September\nSophie: 2 nights or is that too much\nDan: 2 is fine\nSanjay: can we keep it to max £2000 each\nSanjay: what about karaoke\nDan: we have to do a foam party\nLeah: ok so 25 of us then",
+  "dest": "Leeds",
+  "style": "chat",
+  "nights": 2,
+  "id": "tt3",
+  "cat": "2to3"
+ },
+ {
+  "brief": "Hen do for Aisha in Lake Bled, 25 people, March, 2 nights, £1000 each. A pub crawl.",
+  "dest": "Lake Bled",
+  "style": "short",
+  "nights": 2,
+  "id": "tt4",
+  "cat": "2to3"
+ },
+ {
+  "brief": "Hen do for Hannah in Cheltenham, 18 people, April, 2 nights, £800 each. Go karting, paintball, a rooftop bar, a tuk tuk tour, a catamaran trip and a festival.",
+  "dest": "Cheltenham",
+  "style": "short",
+  "nights": 2,
+  "id": "tt5",
+  "cat": "2to3"
+ }
+]

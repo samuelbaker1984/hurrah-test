@@ -34,7 +34,12 @@ with sync_playwright() as p:
     ok(not cbl({'n': 'The Peter Cushing', 't': {'amenity': 'nightclub', 'brand': 'Wetherspoon'}}) and not cbl({'n': "Courtney's Bar", 't': {'amenity': 'nightclub'}}) and cbl({'n': 'Epsylon', 't': {'amenity': 'nightclub'}}), "the club step is never a pub or a Wetherspoon")
     vn = lambda m, e: E("([m, e]) => { const v = __t.VNEED.find(([r]) => r.test(m)); return v ? v[1](e) : null; }", [m, e])
     ok(vn('Strip club', {'n': 'The Killarney Grand', 't': {'amenity': 'pub'}}) is False and vn('Strip club', {'n': 'Cica Cica Boom', 't': {'amenity': 'stripclub'}}), "a strip club must-do needs a strip club")
-    ok(vn('Rooftop bar', {'n': "J.M. Reidy's", 't': {'amenity': 'pub'}}) is False and vn('Rooftop bar', {'n': 'La Terrasse', 't': {'amenity': 'bar'}}), "a rooftop bar must-do needs a roof or terrace")
+    ok(vn('Rooftop bar', {'n': "J.M. Reidy's", 't': {'amenity': 'pub'}}) is False and vn('Rooftop bar', {'n': 'Sky Bar Lisboa', 't': {'amenity': 'bar'}}) and vn('Rooftop bar', {'n': 'Hannigans Bar, Restaurant & Terrace', 't': {}}) is False, "a rooftop bar must-do needs a roof (round 4: a pub terrace isn't one)")
+    # round 4: a named night must-do keeps no wrong venue, whatever gave it one
+    E("(() => { __t.st.found = {place:'Killarney', town:'Killarney', night:[{n:'The Killarney Grand', t:{amenity:'pub'}}], pubs:[], acts:[], kind:{}}; __t.st.added[1] = (__t.st.added[1] || []).concat([{n:'Strip club', mm:'Strip club', must:true, i:'moon', sup:'The Killarney Grand', s:'The Killarney Grand · 1 km', p:15, found:true}]); __t.vneedCheck(); })()")
+    r = E("__t.allItems().find(([k, x]) => x && x.mm === 'Strip club')[1]")
+    ok(not r.get('sup') and r.get('ph'), f"round 4: Killarney's 'strip club' is never The Killarney Grand ({r.get('s')})")
+    E("(() => { __t.st.added[1] = (__t.st.added[1] || []).filter(x => x.mm !== 'Strip club'); __t.st.found = null; })()")
     ok(E("__t.tKey('00:30') > __t.tKey('23:30') && __t.tKey('23:30') > __t.tKey('20:00')"), "after midnight counts as late")
     # round 3
     r = E("t => { const o = __t.parse(t); return {where: o.where, whereNew: o.whereNew}; }", "Hen do – Gemma\nWhere: Sorrento\nWhen: July, 3 nights\nWho: 7\nBudget: £300pp\nWants:\n- a pub crawl")
