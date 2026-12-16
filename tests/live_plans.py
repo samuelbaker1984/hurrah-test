@@ -25,6 +25,12 @@ BRIEFS = [
     ('alb3', "Hen do in Albufeira, 12 of us, in August, 3 nights, £999 each. We want a proper party weekend: bottomless brunch and the Strip night out, plus a good dinner and a night out."),
     ('lis2', "Stag do in Lisbon, 10 of us, June, 2 nights, £600 each. Bairro Alto street bars, a club night, a group dinner and a night out"),
 ]
+# Samuel, 16 Dec 16:17: random briefs from anywhere people go, of every length, five per rule (night out, repeated activities,
+# Change, budget) and five 2-night plans changed to 3 nights. Made by a script (tests/live_briefs.json, with the seed).
+_LB = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'live_briefs.json')
+EXTRA = json.load(open(_LB, encoding='utf-8')) if os.path.exists(_LB) else []
+CAT = {x['id']: x['cat'] for x in EXTRA}
+BRIEFS = BRIEFS + [(x['id'], x['brief']) for x in EXTRA]
 PORT = int(os.environ.get('PORT', '8765'))
 BASE = f"http://127.0.0.1:{PORT}/index.html"
 
@@ -119,6 +125,45 @@ def report(page, log):
     log['missing_partner'] = [n for n in log['partner_added'] if not any(near(n, x) for x in log['in_plan_viator']) and n not in log['partner_dropped']]
 
 
+def audit(page, log):
+    """Night order, repeated activities, and whether the budget was really used: dearer stays and Viator options that would still fit."""
+    E = page.evaluate
+    log['night'] = E("__t.DAYS().map((d, di) => __t.dayItems(di).filter(([k, it]) => k === 'night' || __t.isNightIt(it) || ['dinner','tapas'].includes(k.replace(/\\d+$/, ''))).map(([k, it]) => [__t.itTime(k, it), it.n, it.sup || '', __t.isNightIt(it) ? (__t.isClubIt(it) ? 'club' : 'bar/event') : 'dinner']))")
+    log['repeats'] = E("""(() => { const L = __t.allItems().map(([k, it]) => [k, [it.n0 || it.n, it.aff && it.aff.title].filter(Boolean).join(' ')]); const out = []; L.forEach(([k, a], i) => L.slice(i + 1).forEach(([k2, b]) => { if (__t.sameAct(a, b)) out.push([a, b]); })); return out; })()""")
+    log['audit'] = E("""(() => { const b = __t.planBudget(); const sh = __t.share(); const F = __t.st.found || {}; const sc = __t.item('stay') || {}; const cur = Math.round(sc.p || 0);
+      const stays = [...new Set((F.stays || []).map(e => __t.styOfE(e)))].map(t => [t, __t.stayPP(t)]).filter(([t, pp]) => pp > cur + 1 && (!b || sh - cur + pp <= b + 1));
+      const inP = __t.allItems().map(([k, it]) => [it.n0 || it.n, it.aff && it.aff.title].filter(Boolean).join(' ')); const L = []; const seen = new Set(); Object.values(__t.ALTC || {}).forEach(c => (c.list || []).forEach(x => { if (x && x.url && !seen.has(x.url)) { seen.add(x.url); L.push(x); } }));
+      const last = __t.DAYS().length - 1; const room = __t.DAYS().map((d, di) => Math.round((__t.dayCap(di) - __t.dayLoad(di)) * 10) / 10);
+      const fit = L.filter(x => !(+x.rating > 0 && +x.rating < 4) && !inP.some(t => __t.sameAct(t, x.title) || t === x.title) && (!b || sh + (+x.from || 0) <= b * 1.1 + 1) && room.some((r, di) => di !== last && r >= Math.min(8, (x.minutes || 120) / 60) + 0.5)).map(x => [x.title, Math.round(+x.from || 0), Math.round((x.minutes || 0) / 6) / 10]);
+      return {budget: b && Math.round(b), share: Math.round(sh), pct: b ? Math.round(sh / b * 100) : null, stay: [sc.n, Math.round(sc.p || 0), __t.st.stayType || ''], dearer_stays_that_fit: stays, unused_viator_that_fit: fit.slice(0, 8), unused_count: fit.length, day_room_h: room, viator_options_seen: L.length}; })()""")
+
+
+def change_tabs(page, log):
+    E = page.evaluate; out = []
+    for k, n in E("__t.allItems().map(([k, it]) => [k, it.n])"):
+        try:
+            E(f"__t.st.tabs = null; __t.st.noTabs = null; __t.sheet('pedit', '{k}'); __t.ACT.peView('alt')"); page.wait_for_timeout(600)
+            tabs = page.locator('[data-act=tabTo]').all_inner_texts()
+            if not tabs:
+                out.append({'k': k, 'n': n, 'tabs': None, 'view': page.inner_text('.sheet')[:120].replace('\n', ' | ') if page.locator('.sheet').count() else ''}); continue
+            on = page.locator('[data-act=tabTo][aria-selected=true]').all_inner_texts()
+            res = {}
+            for t in E("Array.from(document.querySelectorAll('[data-act=tabTo]')).map(b => b.dataset.arg.split('|')[1])"):
+                E(f"__t.ACT.tabTo('{k}|{t}')")
+                for _ in range(20):
+                    page.wait_for_timeout(500)
+                    txt = page.inner_text('.sheet') if page.locator('.sheet').count() else ''
+                    if 'Looking' not in txt and 'Checking Skiddle' not in txt: break
+                rows = page.locator('[data-act=tabPick]').evaluate_all("bs => bs.map(b => b.closest('.row').querySelector('.t').textContent)")
+                body = page.locator('[data-act=tabTo]').first.locator('xpath=../following-sibling::div[1]').inner_text() if page.locator('[data-act=tabTo]').count() else ''
+                res[t] = {'rows': len(rows), 'first': rows[:3], 'text': '' if rows else body[:140].replace('\n', ' | ')}
+            out.append({'k': k, 'n': n, 'tabs': tabs, 'on': on, 'res': res})
+        except Exception as e:
+            out.append({'k': k, 'n': n, 'error': str(e)[:150]})
+    E("__t.st.sheet = null; __t.render()")
+    log['change'] = out
+
+
 def md(log):
     o = [f"### {log['id']}: {log['brief']}", '',
          f"- AI read: {'yes' if log.get('ai') else 'no (word reader)'} ({log.get('ai_secs')} s); search {log.get('search_secs')} s; screen {log.get('screen')}",
@@ -155,7 +200,27 @@ if __name__ == '__main__':
             page.on('pageerror', lambda e: errs.append(str(e)))
             log = {'id': bid, 'brief': brief}
             try:
-                build(page, brief, log); report(page, log)
+                build(page, brief, log); report(page, log); audit(page, log)
+                if CAT.get(bid) == 'change':
+                    change_tabs(page, log)
+                if CAT.get(bid) == '2to3':
+                    two = {k: log[k] for k in ('days', 'share', 'budget', 'audit', 'night', 'repeats', 'partner_added')}
+                    log['two_nights'] = two
+                    E = page.evaluate
+                    E("__t.st.sheet = null; __t.st.screen = 'playback'; __t.render()"); page.wait_for_timeout(800)
+                    E("__t.ACT.whenNights(3)"); page.wait_for_timeout(500)
+                    tap(page, '[data-act="toPlan"]', wait=800)
+                    if page.locator('[data-act="flLater"]').count():
+                        tap(page, '[data-act="flLater"]', wait=800)
+                    t0 = time.time()
+                    while time.time() - t0 < 120 and E("__t.st.screen") != 'plan':
+                        page.wait_for_timeout(500)
+                    t0 = time.time()
+                    while time.time() - t0 < 90 and E("Object.values(__t.ALTC || {}).some(c => c.busy)"):
+                        page.wait_for_timeout(800)
+                    page.wait_for_timeout(3000); E("__t.render()"); page.wait_for_timeout(1000)
+                    log['nights_after'] = E("__t.st.d.nights")
+                    report(page, log); audit(page, log)
             except Exception as e:
                 log['error'] = str(e)[:300]
             log['page_errors'] = errs[:5]
