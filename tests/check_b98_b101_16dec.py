@@ -82,6 +82,27 @@ with sync_playwright() as p:
         if E("__t.st.screen") == 'playback': break
         page.wait_for_timeout(100)
     ok(len(calls) == 2, f"a changed brief is read again on Next ({len(calls)} reads)")
+    # a quiet read is still running when they type more and tap Next: the new brief is read, not dropped
+    E("__t.go('brief')"); page.wait_for_timeout(300)
+    slow = []
+    def understand_slow(route):
+        if route.request.method == 'OPTIONS':
+            return route.fulfill(status=200, headers={**CORS, "Access-Control-Allow-Headers": "*"}, body='ok')
+        b = json.loads(route.request.post_data or '{}').get('brief', ''); slow.append(b)
+        page.wait_for_timeout(2500 if len(slow) == 1 else 300)
+        route.fulfill(status=200, content_type="application/json", headers=CORS, body=json.dumps({"understanding": U, "model": "fake"}))
+    page.context.unroute(re.compile(r".*functions/v1/understand.*")); page.context.route(re.compile(r".*functions/v1/understand.*"), understand_slow)
+    page.fill("#notes", ALB.replace('2 nights', '4 nights')); page.wait_for_timeout(3400)
+    page.fill("#notes", ALB.replace('2 nights', '4 nights') + " Also a boat party.")
+    E("window.__rs = []; const f0 = window.fetch; window.fetch = (u, o) => { if (String(u).includes('understand')) window.__rs.push(Date.now()); return f0(u, o); }")
+    t1 = E("Date.now()"); tap(page, "#buildBtn", wait=300)
+    for _ in range(80):
+        if E("__t.st.screen") == 'playback': break
+        page.wait_for_timeout(100)
+    ok(len(slow) == 2 and 'boat party' in slow[1], f"typing more and tapping Next during a quiet read reads the new brief ({len(slow)} reads)")
+    ok(E("__t.st.screen") == 'playback' and not E("__t.st.aiCut"), "page 2 shows the AI's reading of the new brief")
+    rs = E("window.__rs")
+    ok(len(rs) == 1 and rs[0] - t1 < 600, f"the new read starts at Next, without waiting for the old one ({[r - t1 for r in rs]} ms)")
     # B101: the reading screen
     E("__t.st.readT0 = Date.now(); __t.st.screen = 'reading'; __t.render()")
     seen = set(); txt = ''

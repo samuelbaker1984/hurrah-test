@@ -105,7 +105,7 @@ with sync_playwright() as p:
         page.screenshot(path="/tmp/ai_heard.png", full_page=True)
     ok(calls["ai"] == 1, f"the brief went to the AI reader once ({calls['ai']})")
     ok(page.evaluate("__t.st.d.where") == "Bansko", f"Bulgaria + skiing: we pick Bansko, not Sofia ({page.evaluate('__t.st.d.where')})")
-    ok("We’ve picked Bansko" in view and "Borovets" in view and "Pamporovo" in view, "What we heard shows our pick, why, and the other resorts to choose from")
+    ok("Suggested: Bansko." in view and "Borovets" in view and "Pamporovo" in view, "What we heard shows our pick (Suggested: Bansko., B104), why, and the other resorts to choose from")
     ok("ski resorts are 1.5 to 3 hours away" in view, "it says why Sofia isn't the answer")
     ok("Skiing" in view and "Covers lift pass and ski or snowboard hire; lessons if you want. About £65 each a day." in view, "skiing is understood: lift pass and hire, lessons optional, about £65 a day")
     ok("Strip club" in view, "the strip club is a must-do")
