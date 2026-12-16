@@ -57,7 +57,7 @@ with sync_playwright() as p:
     build(page, brief)
     n1 = len(calls)
     print("  searches:", calls)
-    ok(1 <= n1 <= 6, f"Krakow searched only for what our list is short of ({n1} searches)")
+    ok(1 <= n1 <= 8, f"Krakow searched only for what our list is short of ({n1} searches; 16 Dec B122 adds a hostel and an apartment search when the list has none)")
     ok(not any(c in ("hotel", "bar", "cafe") for c in calls), "no searches for stays, bars or cafés, which our list already has")
     acts = page.evaluate("Object.entries(__t.st.swaps).filter(([k, x]) => x && x.found && x.i === 'bolt' && !x.must && !(__t.st.removed || {})[k]).map(([k, x]) => [x.sup, x.s])")
     print("  activities:", acts)

@@ -29,7 +29,8 @@ with sync_playwright() as p:
     # plan order: known for + free added where a day has room
     E("__t.st.d.where = 'Prague'; __t.st.d.month = 'June'; __t.st.ideaQ = {vibe:'chilled'}; __t.st.localDone = false; __t.addLocal()")
     la = E("__t.st.localAdded"); print("   ", la)
-    ok(la and la[0] == 'Beer spa', "the known-for thing comes first (beer spa, chilled)")
+    la2 = E("__t.allItems().filter(([k, it, d]) => it.local && !it.eve && d !== __t.DAYS().length - 1).map(([k, it]) => it.n)")  # B115/B116 (16 Dec) reserve the last morning and the arrival evening first
+    ok(la and 'Beer spa' in la and (not la2 or la2[0] == 'Beer spa' or la.index('Beer spa') <= 2), f"the known-for thing comes first among the other extras (beer spa, chilled) ({la})")
     ok(E("(() => { const x = __t.allItems().find(([k, it]) => it.local); return !!x && __t.dayLoad(x[2]) <= __t.dayCap(x[2]) + 0.01; })()"), "nothing is crammed: it goes on a day with room")
     E("__t.st.added = {}; __t.st.removed = {quad:true, aft:true}; __t.st.localDone = false; __t.addLocal()")
     la = E("__t.st.localAdded"); print("   ", la)

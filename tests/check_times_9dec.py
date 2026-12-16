@@ -1,4 +1,5 @@
 """Samuel, 9 Dec 22:41: the plan showed times nobody had agreed. A time stays an estimate ("About 10:00", amber) until
+# 16 Dec (B126, Samuel R17): the afternoon activity starts from 13:00, so the beach club is at 13:00 (was 14:00).
 it's agreed: a supplier says yes to the time we asked for, the organiser marks it as booked with the time and cost,
 or sets the time of something with nothing to book. Then it's green and exact, and the agreed cost updates everyone's.
 Each booking shows its stage for the organiser: booked by you, booked with the supplier, or how far the asking has got."""
@@ -43,7 +44,7 @@ with sync_playwright() as p:
     # we ask suppliers for the time, so their yes agrees it
     page.evaluate("__t.st.pass = true; __t.render(); __t.sheet('askAll')"); page.wait_for_timeout(300)
     sh = page.inner_text('.sheet')
-    ok(re.search(r'Sun 13 June, at about 14:00\. Are you free then', sh) is not None and 'Are you free then' in sh, "The message to suppliers asks for the time")
+    ok(re.search(r'Sun 13 June, at about 13:00\. Are you free then', sh) is not None and 'Are you free then' in sh, "The message to suppliers asks for the time")
     ok('3 nights' not in sh and 'Santa Ponsa Quad Tours' not in sh, "Things a partner books (the stay on Booking.com, quad biking on Viator) aren't emailed")
     page.evaluate("__t.st.sheet = null; __t.ACT.timeTo(4)"); page.wait_for_timeout(500)
     page.evaluate("__t.tabTo('itin')"); page.wait_for_timeout(300)
@@ -59,22 +60,22 @@ with sync_playwright() as p:
     page.evaluate("__t.st.arg = 'aft'; __t.sheet('itItem')"); page.wait_for_timeout(300)
     sh = page.inner_text('.sheet')
     ok('Contact Club Arenal' in sh and 'They’ve replied' in sh, "The sheet's Contact row says they've replied")
-    ok('About 14:00: our estimate until it’s booked' in sh, "The sheet says the time is an estimate")
+    ok('About 13:00: our estimate until it’s booked' in sh, "The sheet says the time is an estimate")
     tap(page, '.sheet [data-act="ctOpen"]', wait=300)
     ok('Read Club Arenal’s reply' in page.inner_text('.sheet'), "Contact starts with the next step: read the reply")
     tap(page, '.sheet [data-go="reply"]', wait=400)
-    ok(page.evaluate("__t.st.screen") == 'reply' and 'Free on Sun 13 June at 14:00' in page.inner_text('#view'), "Their reply confirms the time we asked for")
+    ok(page.evaluate("__t.st.screen") == 'reply' and 'Free on Sun 13 June at 13:00' in page.inner_text('#view'), "Their reply confirms the time we asked for")
     page.evaluate("__t.ACT.accept('aft')"); page.wait_for_timeout(400)
     page.evaluate("__t.tabTo('itin')"); page.wait_for_timeout(300)
     page.evaluate("__t.ACT.itDay(2)"); page.wait_for_timeout(300)
     q = card_of(page, 'Beach club')
-    ok(q.startswith('14:00') and 'said yes. Pay the deposit to hold it' in q and 'Deposit to pay' in q, f"Said yes: 14:00 confirmed, deposit to pay ({q[:120]!r})")
-    ok(page.evaluate("__t.R.itin().h.includes('color:#08603F\">14:00')"), "Confirmed times are green")
+    ok(q.startswith('13:00') and 'said yes. Pay the deposit to hold it' in q and 'Deposit to pay' in q, f"Said yes: 13:00 confirmed, deposit to pay ({q[:120]!r})")
+    ok(page.evaluate("__t.R.itin().h.includes('color:#08603F\">13:00')"), "Confirmed times are green")
     page.evaluate("__t.ACT.depPaid('aft')"); page.wait_for_timeout(300)
     page.evaluate("__t.tabTo('itin')"); page.wait_for_timeout(300)
     page.evaluate("__t.ACT.itDay(2)"); page.wait_for_timeout(300)
     q = card_of(page, 'Beach club')
-    ok('Booked with Club Arenal' in q and q.startswith('14:00'), "Deposit paid: Booked with the supplier")
+    ok('Booked with Club Arenal' in q and q.startswith('13:00'), "Deposit paid: Booked with the supplier")
     page.evaluate("__t.st.arg = 'aft'; __t.sheet('itItem')"); page.wait_for_timeout(300)
     sh = page.inner_text('.sheet')
     ok("Contact Club Arenal" not in sh and "Book on" not in sh and "Add the booking details" in sh, f"Booked: nothing left to book, and the details can be added ({sh[:300]!r})")

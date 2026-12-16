@@ -41,10 +41,13 @@ with sync_playwright() as p:
         if "built this plan" in t: break
         page.wait_for_timeout(300)
     # current position (B34, item 535, 15 Dec): a big budget is used on first show, and one line says how the plan was built
-    ok("built this plan to fit your £700 budget" in t.replace("’", "'"), "the plan says it was built to fit the £700 budget")
+    # 16 Dec (B122): the first plan can already use the budget (a named 4-star stay), in which case nothing is changed and the line says it's within budget
+    ok("built this plan to fit your £700 budget" in t.replace("’", "'") or ("Within your £700 budget" in t and page.evaluate("__t.share()") >= 490), "the plan says it was built to fit the £700 budget, or is already within it")
     sh = page.evaluate("__t.share()")
     ok(sh >= 700 * 0.5, f"spare budget goes on a nicer plan (about £{sh:.0f} each of £700)")
-    ok("Want to spend some of it on something better?" not in t, "no question about spending the rest: it's already used")
+    # 16 Dec (B118, B124): spare budget goes on partner activities first; with partners offline (as here), the one-line question
+    # offering ready-made extras may show, but only while the plan really is under budget
+    ok("Want to spend some of it on something better?" not in t or "under your" in t, "the spend question only shows while the plan is under budget")
     page.evaluate("__t.sheet('versions', 'more')"); page.wait_for_timeout(400)
     st_ = page.inner_text(".sheet")
     if SHOTS:

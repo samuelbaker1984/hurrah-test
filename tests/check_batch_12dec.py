@@ -62,7 +62,9 @@ with sync_playwright() as p:
       const before = __t.busyDays(); __t.spreadPlan(); return {before, after: __t.busyDays(), moved: Object.keys(__t.st.autoMoved || {}).length}; })()""")
     print("   ", r4)
     ok(1 in r4['before'], "B4: three activities plus travel make the day packed")
-    ok(r4['moved'] >= 1 and 1 not in r4['after'], "B4: spreading moves at least one to another day")
+    ok(r4['moved'] >= 1, "B4: spreading moves at least one to another day")
+    # B121.5 (16 Dec): daytime must-dos never move to the first or last day, even if the day stays full
+    ok(not E("__t.allItems().some(([k, it, d]) => it.must && ['Clay pigeon shooting','Golf','Escape room'].includes(it.n) && (d === 0 || d === __t.DAYS().length - 1))"), "B121.5: no must-do moved to the first or last day")
     E("__t.st.screen = 'plan'; __t.st.open = {0:true, 1:true, 2:true}; __t.render()"); page.wait_for_timeout(300)
     v = page.inner_text("#view")
     ok("to spread the weekend" in v, "B4: the moved activity says it moved to spread the weekend")

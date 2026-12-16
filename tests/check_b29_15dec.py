@@ -45,7 +45,7 @@ with sync_playwright() as p:
     L = [{"title": "Newcastle Gin Tasting Tour", "rating": 4.8, "reviews": 50, "from": 35, "minutes": 120, "url": "https://www.viator.com/tours/n1"},
          {"title": "Low rated thing", "rating": 3.2, "reviews": 9, "from": 20, "minutes": 60, "url": "https://www.viator.com/tours/n2"},
          {"title": "Hadrian's Wall day trip", "rating": 4.6, "reviews": 300, "from": 60, "minutes": 300, "url": "https://www.viator.com/tours/n3"}]
-    E(f"__t.partnerFill({L!r}); __t.st.localDone = false; __t.addLocal()")
+    E(f"__t.st.d.hi = null; __t.partnerFill({L!r}); __t.st.localDone = false; __t.addLocal()")  # B118 (16 Dec): extras need budget too; no budget set here
     pa = E("__t.st.partnerAdded"); la = E("__t.st.localAdded"); print("   ", pa, la)
     ok(len(pa) >= 1 and "Low rated thing" not in pa, f"partner activities go in first where there's room, under 4 stars left out ({pa})")
     ok(E("__t.allItems().filter(([k, it, d]) => it && (it.partner || it.local)).every(([k, it, d]) => !__t.busyDays().includes(d))"), "no partner or free extra goes on a packed day")
