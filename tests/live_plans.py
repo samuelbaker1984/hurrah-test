@@ -90,9 +90,11 @@ def build(page, brief, log):
             tap(page, sel)
     # page 2's own questions, answered the way an organiser would (16 Dec: four plans stopped here): the place is right,
     # the budget includes flights, and a headcount when the brief didn't give one
-    for sel in ['[data-act="whereOk"]', '[data-act="budFl"][data-arg="in"]', '[data-act="setN"][data-arg="8"]']:
-        if page.locator(sel).count():
-            tap(page, sel, wait=500); log.setdefault('answered', []).append(sel)
+    for _ in range(3):
+        for sel in ['[data-act="whereOk"]', '[data-act="budFl"][data-arg="in"]', '[data-act="setN"][data-arg="8"]']:
+            if page.locator(sel).count():
+                tap(page, sel, wait=500); log.setdefault('answered', []).append(sel)
+        page.wait_for_timeout(1500)
     tap(page, '[data-act="toPlan"]', wait=800)
     if page.locator('[data-act="travelPick"][data-arg="train"]').count():
         tap(page, '[data-act="travelPick"][data-arg="train"]', wait=800)
