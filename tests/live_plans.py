@@ -90,12 +90,18 @@ def build(page, brief, log):
             tap(page, sel)
     # page 2's own questions, answered the way an organiser would (16 Dec: four plans stopped here): the place is right,
     # the budget includes flights, and a headcount when the brief didn't give one
-    for _ in range(3):
-        for sel in ['[data-act="whereOk"]', '[data-act="budFl"][data-arg="in"]', '[data-act="setN"][data-arg="8"]']:
+    QS = ['[data-act="whereOk"]', '[data-act="budFl"][data-arg="in"]', '[data-act="setN"][data-arg="8"]']
+    def answer():
+        for sel in QS:
             if page.locator(sel).count():
                 tap(page, sel, wait=500); log.setdefault('answered', []).append(sel)
-        page.wait_for_timeout(1500)
+    for _ in range(5):
+        answer(); page.wait_for_timeout(1500)
     tap(page, '[data-act="toPlan"]', wait=800)
+    # round 2: Sorrento's map check failed after the loop ("Is Sorrento, Italy the right place?"), so the plan never built
+    for _ in range(3):
+        if E("__t.st.screen") != 'playback' or not any(page.locator(q).count() for q in QS): break
+        answer(); tap(page, '[data-act="toPlan"]', wait=800)
     if page.locator('[data-act="travelPick"][data-arg="train"]').count():
         tap(page, '[data-act="travelPick"][data-arg="train"]', wait=800)
     if page.locator('[data-act="flLater"]').count():
@@ -119,7 +125,7 @@ def build(page, brief, log):
 def report(page, log):
     E = page.evaluate
     log['screen'] = E("__t.st.screen")
-    log['days'] = E("""__t.DAYS().map((d, di) => ({day: d[0], items: __t.dayItems(di).map(([k, it]) => ({k, t: __t.itTime(k, it), n: it.n, s: String(it.s || '').slice(0, 80),
+    log['days'] = E("""__t.DAYS().map((d, di) => ({day: d[0], items: (__t.dayItemsT || __t.dayItems)(di).map(([k, it]) => ({k, t: __t.itTime(k, it), n: it.n, s: String(it.s || '').slice(0, 80),
       must: !!it.must, viator: !!(it.partner || (it.aff && /viator/i.test(it.aff.url || ''))), free: !!(it.local || it.free) && !(it.p > 0), eve: !!it.eve,
       h: __t.actDur(it), tr: Math.round(__t.travelH(it) * 10) / 10, p: it.p || 0, ph: !!(it.ph || it.nf)}))}))""")
     log['share'] = E("Math.round(__t.share())")
@@ -130,6 +136,7 @@ def report(page, log):
     log['spread_dropped'] = E("__t.st.spreadDropped || []")
     log['local_added'] = E("__t.st.localAdded || []")
     log['auto_fit'] = E("__t.st.autoFit ? __t.st.autoFit.rows.map(r => r.join(': ')) : []")
+    log['pools'] = E("Object.fromEntries(Object.entries(__t.ALTC || {}).map(([k, c]) => [k, (c && c.list || []).slice(0, 40).map(x => [x.title, Math.round(+x.from || 0), x.minutes || 0])]))")
     log['in_plan_viator'] = sorted({x['n'] for d in log['days'] for x in d['items'] if x['viator']})
     near = lambda a, b: a[:30].lower() == b[:30].lower()
     log['missing_partner'] = [n for n in log['partner_added'] if not any(near(n, x) for x in log['in_plan_viator']) and n not in log['partner_dropped']]
