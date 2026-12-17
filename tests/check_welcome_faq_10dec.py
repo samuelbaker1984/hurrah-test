@@ -75,7 +75,7 @@ with sync_playwright() as p:
     page.locator('#email').type("sam@example.com", delay=10); tap(page, '#emailGo')
     ok("No email is sent in this test version. Type any 6 digits" in page.inner_text('.sheet'), "the code step says to type any 6 digits")
     page.locator('#code').type("123456", delay=10); tap(page, '#codeGo', wait=600)
-    ok(page.evaluate("__t.st.signed") and page.evaluate("__t.st.screen") == 'poll', "any 6 digits sign in and save, then pick dates")
+    ok(page.evaluate("__t.st.signed") and page.evaluate("__t.st.screen") in ('poll', 'datesQ'), "any 6 digits sign in and save, then the dates (B174: 'Do you have dates agreed?' first)")
     browser.close()
     # signing in from the welcome screen with nothing saved: a clear screen, not just a toast
     browser, page, errs = new_page(p, 390, 844)
