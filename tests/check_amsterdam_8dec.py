@@ -185,6 +185,8 @@ with sync_playwright() as p:
     page.fill("#code", "123456")
     ok(page.is_enabled("#codeGo"), "6 digits enable it")
     tap(page, "#codeGo", wait=500)
+    if page.evaluate("__t.st.screen") == 'datesQ':  # B174 (17 Dec): "Do you have dates agreed?" first; No goes to the vote
+        page.evaluate("__t.ACT.datesNo()"); page.wait_for_timeout(300)
     ok(page.evaluate("__t.st.signed") and page.evaluate("__t.st.screen") == "poll", "signed in and on Pick the dates")
 
     # 5. own dates
