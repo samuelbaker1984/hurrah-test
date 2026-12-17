@@ -65,7 +65,7 @@ with sync_playwright() as p:
     ok(all(abs(h(x['t']) - (ss - 0.5)) <= 0.25 for x in sun), f"sunset things half an hour before sunset ({[(x['n'], x['t']) for x in sun]})")
     st0 = [x for x in D[0] if x['k'] == 'stay']
     ok(st0 and st0[0]['t'] == '', f"B126: the stay has no check-in time ({st0[0]['t'] if st0 else None!r})")
-    ok(all(x['t'] == '22:00' or h(x['t']) > 22 for d in D for x in d if x['k'] == 'night'), "B126: the night out at 22:00, later only after a late dinner")
+    ok(all(h(x['t']) >= 21.5 for d in D for x in d if x['k'] == 'night'), "B126 as amended by B143 (bars from about 21:30 after dinner, then the club): the night out at 21:30 or later")
     ev = [x for x in D[0] if x['i'] not in ('bed', 'fork') and 17.25 <= (h(x['t']) or 0) <= 19.75]
     ok(len(ev) == 1, f"B116: one thing between about 17:30 and 19:30 on the arrival day ({[(x['n'], x['t']) for x in D[0]]})")
     lst = D[-1]; lx = [x for x in lst if x['local']]; br = [x for x in lst if x['k'] == 'brunch']
