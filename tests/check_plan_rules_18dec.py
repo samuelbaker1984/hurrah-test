@@ -40,6 +40,15 @@ with sync_playwright() as p:
     E("__t.st.d.where = 'Canterbury'")
     ok(E("__t.sameAct('The Canterbury Classic Tour', 'Cursed Canterbury')") and E("__t.sameAct('Official Canterbury Guided Walking Tour', 'The Condensed Canterbury Tour')"), "B159: Canterbury tours count as the same kind")
     ok(E("__t.sameAct('Budapest Danube night cruise', 'Evening Danube cruise')"), "B159: two Danube cruises are the same kind")
+    # B158/B167: evening things on a sensible evening; the club by midnight
+    D = build(page, "Stag do for Dan in Kilkenny, 8 of us, May, 1 night, £100 each. A ghost tour and gin tasting.")
+    last = [x['n'] for x in D[-1]]; d0 = {x['n']: x['t'] for x in D[0]}
+    ok(not any('host' in n for n in last) and any('host' in n for n in d0), f"B158: a 1-night trip's ghost tour is on the first evening, not the day they leave ({last})")
+    clubs = [t for n, t in d0.items() if 'club' in n.lower()]
+    ok(all('20:00' <= t <= '23:45' for t in clubs), f"B167: the club starts by midnight ({d0})")
+    D = build(page, "Hen do for Jo in Edinburgh, 10 of us, March, 3 nights, £600 each. Whisky tasting, cocktail class and a ghost tour")
+    gd = [i for i, d in enumerate(D) if any('host' in x['n'] for x in d)]; nd = [i for i, d in enumerate(D) if any(x['n'] in ('Night out', 'Big night out') for x in d)]
+    ok(gd and nd and gd[0] != nd[0] and gd[0] != len(D) - 1, f"B167: the ghost tour is on an evening without the night out (ghost day {gd}, night day {nd})")
     ok(not errs, f"no page errors {errs[:2]}")
     b.close()
 print('ALL PASSED' if not FAILS else f'{len(FAILS)} FAILED')
