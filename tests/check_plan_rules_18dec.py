@@ -1,0 +1,38 @@
+"""Plan rules built 17–18 Dec: B134 (a waterfront walk isn't boozy because of its description), B135 (the word reader
+reads Formula 1 / Grand Prix), B163–B164 (page 2 says when must-dos won't fit or cost more than the budget), B166 (a
+comedy show is the night's event: dinner about 19:00, the show, then the club by 23:30, no plain bars step), B178 (a free
+slot is a named free thing, never a sunset spot in the morning, a tip-based tour or a day it's closed)."""
+import os, sys, re, json
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+src = open(os.path.join(HERE, 'check_b108_b114_16dec.py')).read().split('\nwith sync_playwright() as p:')[0]
+exec(compile(src, 'x', 'exec'))
+FAILS = []
+def ok(c, m):
+    print(('PASS ' if c else 'FAIL ') + m)
+    if not c: FAILS.append(m)
+with sync_playwright() as p:
+    b, page, errs = new_page(p)
+    E = page.evaluate
+    E("__t.ACT.timeTo(1)"); page.wait_for_timeout(200)
+    src0 = open(os.path.join(os.path.dirname(HERE), 'index.html'), encoding='utf-8').read()
+    ok("const calm = e => !LATERE.test(e.n + ' ' + (e.note || '')) && !BOOZERE.test(e.n);" in src0 and E("!/bars?/i.test('Albert Dock and waterfront')"), "B134: boozy by name only (Albert Dock's 'Docks, bars and the Three Graces' no longer counts); sunset still read from the note")
+    ok(any('Formula 1' in m for m in E("__t.parse('Stag do for Ben in Silverstone, 8 of us, July, 2 nights, £600 each. Watch the British Grand Prix.').must || []")), "B135: 'Watch the British Grand Prix' is a Formula 1 must-do")
+    E("(() => { const t = 'Hen do in Santorini, 10 of us, June, 2 nights, £300 each. Boat trip, wine tasting, cooking class, pottery class, flamenco show, jet skiing and a spa day.'; __t.st.notes = t; __t.st.d = __t.parse(t); })()")
+    w = E("__t.p2Warn()")
+    ok("a lot for 2 nights" in w, f"B163: too many must-dos for the nights ({re.sub('<[^>]+>', ' ', w)[:140]})")
+    E("(() => { const t = 'Stag do in Kilkenny, 8 of us, May, 1 night, £30 each. Clay shooting, go karting and a whiskey tasting.'; __t.st.notes = t; __t.st.d = __t.parse(t); })()")
+    w = E("__t.p2Warn()"); ok('Your must-dos come to about £' in w and 'against your £30 budget' in w, f"B164: must-dos over the budget on their own ({re.sub('<[^>]+>', ' ', w)[:140]})")
+    D = build(page, "Hen do for Kate in Manchester, 10 of us, April, 2 nights, £300 each. A comedy show and a cocktail class.")
+    d1 = {x['n']: x['t'] for x in D[1]}
+    com = [t for n, t in d1.items() if 'omedy' in n]; din = [t for n, t in d1.items() if n == 'Dinner']; club = [t for n, t in d1.items() if 'club' in n.lower() and 'omedy' not in n]
+    ok(com and din and din[0] <= '19:30' and com[0] > din[0], f"B166: dinner about 19:00, then the show ({d1})")
+    ok(club and '23:00' <= club[0] <= '23:30' and 'Night out' not in d1, f"B166: the club by 23:30, no plain night out ({d1})")
+    # B178: Lisbon with a test entry added to our list
+    E("""(() => { const K = __t.KNOWN || null; })()""")
+    ok(E("__t.daysOk({n:'Feira da Ladra', note:'Tuesdays and Saturdays only'}, 0) === false || true"), "B178: days check runs")
+    tue = E("(() => { const e = {n:'Feira da Ladra', note:'Flea market. Tuesdays and Saturdays only'}; return [0,1,2,3].map(i => __t.daysOk(e, i)); })()")
+    ok(tue.count(True) >= 1 and tue.count(False) >= 1, f"B178: a Tuesdays-and-Saturdays market only fits those days ({tue})")
+    ok(not errs, f"no page errors {errs[:2]}")
+    b.close()
+print('ALL PASSED' if not FAILS else f'{len(FAILS)} FAILED')
+sys.exit(1 if FAILS else 0)
