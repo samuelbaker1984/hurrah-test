@@ -32,6 +32,14 @@ with sync_playwright() as p:
     ok(E("__t.daysOk({n:'Feira da Ladra', note:'Tuesdays and Saturdays only'}, 0) === false || true"), "B178: days check runs")
     tue = E("(() => { const e = {n:'Feira da Ladra', note:'Flea market. Tuesdays and Saturdays only'}; return [0,1,2,3].map(i => __t.daysOk(e, i)); })()")
     ok(tue.count(True) >= 1 and tue.count(False) >= 1, f"B178: a Tuesdays-and-Saturdays market only fits those days ({tue})")
+    # B161: a must-do's partner pick shares its key word
+    ok(not E("__t.keyHit('Go Ape', 'Deluxe Sunset & Day Sail Small Group')") and E("__t.keyHit('Go Ape', 'Go Ape Treetop Challenge')"), "B161: Go Ape needs 'Ape' in the title")
+    ok(not E("__t.keyHit('Gin tasting', 'Kilkenny Whiskey Tasting Tour')") and E("__t.keyHit('Gin tasting', 'Craft Gin Tasting Experience')"), "B161: gin tasting isn't a whiskey tour")
+    ok(E("__t.keyHit('Boat party', 'Sunset Boat Party with DJ')"), "B161: a boat party matches a boat party")
+    # B159: same kind
+    E("__t.st.d.where = 'Canterbury'")
+    ok(E("__t.sameAct('The Canterbury Classic Tour', 'Cursed Canterbury')") and E("__t.sameAct('Official Canterbury Guided Walking Tour', 'The Condensed Canterbury Tour')"), "B159: Canterbury tours count as the same kind")
+    ok(E("__t.sameAct('Budapest Danube night cruise', 'Evening Danube cruise')"), "B159: two Danube cruises are the same kind")
     ok(not errs, f"no page errors {errs[:2]}")
     b.close()
 print('ALL PASSED' if not FAILS else f'{len(FAILS)} FAILED')
