@@ -43,8 +43,9 @@ with sync_playwright() as p:
     # B103
     E("__t.st.readT0 = Date.now(); __t.st.screen = 'reading'; __t.render()")
     v = page.inner_text('#view')
-    ok('Working out what you want' not in v and page.locator('#view h1').count() == 0 and page.locator('#view .card').count() == 0, "reading screen: no heading, explanation or card")
-    ok(v.strip().startswith('Reading your brief'), f"only the step line ({v.strip()[:40]!r})")
+    # B187 (17 Dec) replaced B103's single line with design B: the step as the heading, the brief in a card
+    ok('Working out what you want' not in v and page.locator('#view h1#readStep').count() == 1, "reading screen: the step is the heading, no old explanation (B187)")
+    ok('Reading your brief' in v, f"the first step shows ({v.strip()[:40]!r})")
     # B104
     E("""__t.st.screen = 'playback'; Object.assign(__t.st.d, {where: 'Ibiza Town', country: 'Spain', whereOk: false, aiWhere: {note: 'Ibiza is an island with several bases.', level: 'region',
         sug: [{place: 'Ibiza Town', why: 'Old town, restaurants and cocktail bars', getting_there: 'Ibiza airport, 15 minutes by taxi'}, {place: 'San Antonio', why: 'Sunset bars and clubs', getting_there: 'Ibiza airport, 25 minutes'}]}}); __t.render()""")
