@@ -12,7 +12,7 @@ with sync_playwright() as p:
     b, page, errs = new_page(p)
     E = page.evaluate
     E("__t.ACT.timeTo(1)"); page.wait_for_timeout(200)
-    E("(() => { const t = 'Emma\u2019s hen do in Lisbon, 10 of us, June, 3 nights, about £600 each. We\u2019d love a big night out, a sunset boat trip and a cocktail class.'; __t.st.notes = t; __t.st.d = __t.parse(t); __t.st.readT0 = Date.now(); __t.st.readHL = null; __t.go('reading'); })()")
+    E("(() => { const t = 'Emma\u2019s hen do in Lisbon, 10 of us, June, 3 nights, about £600 each. We\u2019d love a big night out, a sunset boat trip and a cocktail class.'; __t.st.notes = t; __t.st.d = __t.parse(t); __t.st.readT0 = Date.now(); __t.go('reading'); })()")
     E("__t.render()")
     t0 = page.inner_text('#view')
     ok('Step 1 of 2' in t0.title() or 'STEP 1 OF 2' in t0.upper(), "kicker: step 1 of 2")
@@ -30,7 +30,7 @@ with sync_playwright() as p:
     ok('Interpreting your requests' in t1 and 'Next: check what we picked up' in t1, "second step and the next-step line")
     ok(page.locator('#view').evaluate("e => e.scrollHeight <= e.clientHeight + 2"), "fits a 390 x 844 screen without scrolling")
     # a group chat with no typed notes
-    E("(() => { __t.st.notes = ''; __t.st.readHL = null; __t.st.readT0 = Date.now() - 9000; __t.render(); })()")
+    E("(() => { __t.st.notes = ''; __t.st.readT0 = Date.now() - 9000; __t.render(); })()")
     ok(not errs, f"no page errors {errs[:2]}")
     b.close()
 print('ALL PASSED' if not FAILS else f'{len(FAILS)} FAILED')

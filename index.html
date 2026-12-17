@@ -1639,7 +1639,8 @@ const READMAX = 15000; /* B157 (16 Dec): the AI's reads took up to 13 s in the r
    reader picked up highlighted in lime one after another, and the must-dos appearing as tags. Only words the word reader really
    used are highlighted; nothing is added. Keeps B101's two steps and counting dots. The screen is redrawn every 200 ms, so what
    shows is worked out from the time since it opened; a highlight or tag only animates in the moment it first appears. */
-const readHL = () => { const d = st.d || {}; const sig = JSON.stringify([st.notes || '', d.where, d.must]); if (st.readHL && st.readHL.sig === sig) return st.readHL;
+let READHL = null; /* kept in memory only: a chat's messages are never saved on the phone */
+const readHL = () => { const d = st.d || {}; const sig = JSON.stringify([st.notes || '', d.where, d.must, CHATAI.length]); if (READHL && READHL.sig === sig) return READHL;
  let T = (st.notes || '').trim(), chat = false; if (!T && CHATAI.length) { T = CHATAI.slice(-4).join('\n'); chat = true; }
  if (T.length > 420) { T = T.slice(0, 420).replace(/\s+\S*$/, '') + '…'; }
  const F = fold(T).toLowerCase(); const spans = []; const add = (i, j, m) => { if (i >= 0 && j > i) spans.push([i, j, m || null]); };
@@ -1657,7 +1658,7 @@ const readHL = () => { const d = st.d || {}; const sig = JSON.stringify([st.note
  musts.forEach((m, n) => { const ws = new Set([...mTok(m), ...mTok((mustOpt0(m) || {}).name || '')]); ws.forEach(w => wordM(w, n)); });
  spans.sort((x, y) => x[0] - y[0]); const M = []; spans.forEach(x => { const L = M[M.length - 1]; if (L && x[0] <= L[1] + 1 && /^\s?$/.test(T.slice(L[1], x[0]))) { L[1] = Math.max(L[1], x[1]); if (L[2] == null) L[2] = x[2]; } else M.push(x.slice()); });
  const at = M.map((x, n) => 300 + n * 300); const tagAt = musts.map((m, n) => { const k = M.findIndex(x => mi[n] != null && mi[n] >= x[0] && mi[n] < x[1]); return k >= 0 ? at[k] + 150 : 300 + M.length * 300 + n * 200; });
- return (st.readHL = {sig, T, chat, M, at, musts, tagAt}); };
+ return (READHL = {sig, T, chat, M, at, musts, tagAt}); };
 R.reading = () => { const el = Date.now() - (st.readT0 || Date.now());
  const L = ['Reading your brief', 'Interpreting your requests']; const si = Math.min(L.length - 1, Math.floor(el / 2500)); const ln = L[si];
  let still = false; try { still = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
