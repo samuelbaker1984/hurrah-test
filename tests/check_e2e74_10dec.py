@@ -41,10 +41,11 @@ with sync_playwright() as p:
     page.evaluate("__t.back()"); page.wait_for_timeout(300)
     # 385 the draft survives a reload before saving
     page.evaluate("__t.ACT.travelPick('train')"); page.wait_for_timeout(1500)
-    for _ in range(40):
+    for _ in range(120):  # B168: the plan shows once the whole first build is done
         if page.locator('[data-act="save"]').count():
             break
         page.wait_for_timeout(300)
+    page.wait_for_timeout(800)  # B168: let the final plan settle before measuring
     # 388 the main button stays in view at 360x800
     box = page.locator('[data-act="save"]').first.bounding_box()
     ok(box is not None and box["y"] + box["height"] <= 800, f"388: Save and pick dates is in view without scrolling ({box and round(box['y'])})")

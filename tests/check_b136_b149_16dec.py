@@ -56,8 +56,8 @@ with sync_playwright() as p:
     ok(sum(1 for x in days[0] if x[4]) <= 1, f"B144: one partner activity at most on the arrival day ({[x[2] for x in days[0] if x[4]]})")
     pa = E("__t.st.partnerAdded || []")
     ok('Lisbon Food and Wine Walking Tour' in pa, f"B138: with budget to spare the bigger Viator option is picked ({pa})")
-    ok(E("__t.sameAct('Benagil Caves Visit with Dolphins Watching from Albufeira', 'Dolphins Search and Benagil Caves from Albufeira')") and not E("__t.sameAct('Albufeira Dreamer Boat Trip', 'Benagil Caves Visit with Dolphins Watching')") and not E("__t.sameAct('Albufeira Jet Ski Safari', 'Benagil Caves boat trip')"),
-       "B139: Benagil trips count as the same activity; a plain boat trip or jet skiing doesn't")
+    ok(E("__t.sameAct('Benagil Caves Visit with Dolphins Watching from Albufeira', 'Dolphins Search and Benagil Caves from Albufeira')") and E("__t.sameAct('Albufeira Dreamer Boat Trip', 'Benagil Caves Visit with Dolphins Watching')") and not E("__t.sameAct('Albufeira Jet Ski Safari', 'Benagil Caves boat trip')"),
+       "B139 as extended by B184 (Samuel, 17 Dec 18:21): Benagil trips are the same activity, and any boat trip is one kind; jet skiing isn't a boat trip")
     # B145, B137
     ok(not E("__t.mealOk({n:'Gallery Club - Night Club Lisbon', t:{amenity:'restaurant'}})") and E("__t.mealOk({n:'Taberna da Rua das Flores', t:{amenity:'restaurant'}})"), "B145: a nightclub is never a meal; a restaurant is")
     ok(E("__t.styOfE({n:'Grand Hotel', t:{tourism:'hotel', 'hurrah:price':4}})") == 'h5', "B137: Google's top price level reads as 5-star")
