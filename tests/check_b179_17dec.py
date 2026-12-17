@@ -14,8 +14,8 @@ def ok(c, m):
 def check_link(u):
     q = urlparse(u); a = parse_qs(q.query)
     return (q.netloc == 'www.awin1.com' and set(a) == {'awinmid', 'awinaffid', 'clickref', 'ued'} and a['awinmid'] == ['126843']
-            and a['awinaffid'] == ['3185631'] and a['clickref'][0] in ('spa-mustdo', 'spa-idea')
-            and re.fullmatch(r'https://www\.spabreaks\.com/regions/[a-z]+/spa_days', a['ued'][0]) is not None)
+            and a['awinaffid'] == ['3185631'] and re.fullmatch(r'\d+', a['clickref'][0])
+            and re.fullmatch(r'https://www\.spabreaks\.com/venues/[a-z0-9-]+\?experience=spa_days&package_id=\d+&ito=SpaBreaks_affiliate_3185631', a['ued'][0]) is not None)
 with sync_playwright() as p:
     b, page, errs = new_page(p)
     E = page.evaluate
@@ -34,7 +34,7 @@ with sync_playwright() as p:
     ok(len(hl) >= 1, f"Bath hen: a Spabreaks link on the spa day ({[x[1] for x in hl][:2]})")
     ok(all(check_link(l[0]) for l in hl), "Bath hen: every awin1.com link has only our publisher ID, the advertiser, a fixed clickref and the Spabreaks page")
     ok(all(l[2] for l in hl), "Bath hen: every Spabreaks link is marked sponsored, so the commission line goes under it (comLines)")
-    ok(any(o and 'Spabreaks' in o[0] for _, _, o in r), f"Bath hen: Spabreaks comes first ({[o[:2] for _, _, o in r]})")
+    ok(any(ls and o and o[0].startswith(ls[0][1][:20]) for _, ls, o in r), f"Bath hen: Spabreaks comes first ({[o[:2] for _, _, o in r]})")
     r = spa_rows("Stag do for Ben in Manchester, 8 of us, June, 2 nights, £300 each. A spa day and go karting.")
     sl = [l for _, ls, _ in r for l in ls]
     ok(len(sl) >= 1 and all(check_link(l[0]) for l in sl), "Manchester stag: a Spabreaks link, the same clean form")

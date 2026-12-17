@@ -1462,7 +1462,7 @@ const freeSwap = b => { const rows = []; let guard = 0; while (share() > b + 1 &
  return rows; };
 /* UK seaside towns with a real beach, for beach wishes in the UK (Samuel 13 Dec 13:05: the nearest one first) */
 const UKSEA = {Brighton:[50.82,-0.14], Bournemouth:[50.72,-1.88], Newquay:[50.41,-5.08], Whitstable:[51.36,1.03], Margate:[51.39,1.38], Broadstairs:[51.36,1.44], 'Camber Sands':[50.93,0.80], Scarborough:[54.28,-0.40], Whitby:[54.49,-0.61], Blackpool:[53.82,-3.05], Southport:[53.65,-3.01], Tynemouth:[55.02,-1.42], Saltburn:[54.58,-0.97], Weymouth:[50.61,-2.45], Torquay:[50.46,-3.53], 'St Ives':[50.21,-5.48], Falmouth:[50.15,-5.07], Woolacombe:[51.17,-4.21], 'Weston-super-Mare':[51.35,-2.98], 'Barry Island':[51.39,-3.27], Tenby:[51.67,-4.70], Llandudno:[53.32,-3.83], Skegness:[53.14,0.34], Cromer:[52.93,1.30], Southwold:[52.33,1.68], Portobello:[55.95,-3.11], 'North Berwick':[56.06,-2.72], Largs:[55.79,-4.87], Portrush:[55.20,-6.65]};
-const UKLL = {Chatham:[51.38,0.53], Rochester:[51.39,0.50], Maidstone:[51.27,0.52], Canterbury:[51.28,1.08], London:[51.51,-0.13], Birmingham:[52.48,-1.90], Manchester:[53.48,-2.24], Leeds:[53.80,-1.55], Sheffield:[53.38,-1.47], Nottingham:[52.95,-1.15], Leicester:[52.64,-1.13], York:[53.96,-1.08], Harrogate:[53.99,-1.54], Bath:[51.38,-2.36], Bristol:[51.45,-2.59], Oxford:[51.75,-1.26], Cambridge:[52.21,0.12], Norwich:[52.63,1.30], Coventry:[52.41,-1.51], Derby:[52.92,-1.48], Glasgow:[55.86,-4.25], Edinburgh:[55.95,-3.19], Cardiff:[51.48,-3.18], Swansea:[51.62,-3.94], Belfast:[54.60,-5.93], Liverpool:[53.41,-2.98], Newcastle:[54.98,-1.61], Chester:[53.19,-2.89], Cheltenham:[51.90,-2.08], Reading:[51.45,-0.97], 'Milton Keynes':[52.04,-0.76], Stoke:[53.00,-2.18], Lincoln:[53.23,-0.54], Durham:[54.78,-1.57], Exeter:[50.72,-3.53], Plymouth:[50.38,-4.14], Southampton:[50.90,-1.40], Portsmouth:[50.80,-1.09], Cotswolds:[51.83,-1.83], 'the Cotswolds':[51.83,-1.83]};
+const UKLL = {Blackpool:[53.82,-3.05], Bournemouth:[50.72,-1.88], Brighton:[50.82,-0.14], Chatham:[51.38,0.53], Rochester:[51.39,0.50], Maidstone:[51.27,0.52], Canterbury:[51.28,1.08], London:[51.51,-0.13], Birmingham:[52.48,-1.90], Manchester:[53.48,-2.24], Leeds:[53.80,-1.55], Sheffield:[53.38,-1.47], Nottingham:[52.95,-1.15], Leicester:[52.64,-1.13], York:[53.96,-1.08], Harrogate:[53.99,-1.54], Bath:[51.38,-2.36], Bristol:[51.45,-2.59], Oxford:[51.75,-1.26], Cambridge:[52.21,0.12], Norwich:[52.63,1.30], Coventry:[52.41,-1.51], Derby:[52.92,-1.48], Glasgow:[55.86,-4.25], Edinburgh:[55.95,-3.19], Cardiff:[51.48,-3.18], Swansea:[51.62,-3.94], Belfast:[54.60,-5.93], Liverpool:[53.41,-2.98], Newcastle:[54.98,-1.61], Chester:[53.19,-2.89], Cheltenham:[51.90,-2.08], Reading:[51.45,-0.97], 'Milton Keynes':[52.04,-0.76], Stoke:[53.00,-2.18], Lincoln:[53.23,-0.54], Durham:[54.78,-1.57], Exeter:[50.72,-3.53], Plymouth:[50.38,-4.14], Southampton:[50.90,-1.40], Portsmouth:[50.80,-1.09], Cotswolds:[51.83,-1.83], 'the Cotswolds':[51.83,-1.83]};
 const kmBetween = (a, b) => { const r = Math.PI / 180, x = (b[1] - a[1]) * r * Math.cos((a[0] + b[0]) / 2 * r), y = (b[0] - a[0]) * r; return Math.sqrt(x * x + y * y) * 6371; };
 const placeLL = w => UKSEA[w] || UKLL[w] || (LIB[w] && LIB[w][2]) || (st.d.where === w && st.d.whereFound && st.d.whereFound.lat ? [+st.d.whereFound.lat, +st.d.whereFound.lon] : null);
 const nearSea = (w, n) => { const ll = placeLL(w); if (!ll) return []; return Object.entries(UKSEA).filter(([k]) => k !== w).map(([k, c]) => [k, Math.round(kmBetween(ll, c) * 0.621)]).sort((a, b) => a[1] - b[1]).slice(0, n); };
@@ -2910,14 +2910,59 @@ const bookRows0 = (k, it, row) => { if (fView() || !bookable(k, it) || isBkd(k, 
    other trips after Viator. The commission line goes under it (comLines, every sponsored link). */
 const AWIN_PUB = 3185631;
 const SB_MID = 126843;
-const SBTOWNS = ['bath','birmingham','brighton','bristol','cardiff','edinburgh','glasgow','leeds','liverpool','london','manchester','newcastle','nottingham','york'];
+/* B180–B183 (Samuel, 17 Dec 17:33–17:45, Spabreaks' programme terms on Awin): Spabreaks only pays a sale whose link
+   carries the Deal ID (the package_id in the deal's URL) as Awin's clickref, the number alone (Samuel, 17:45), and
+   ito=SpaBreaks_affiliate_3185631 on the destination. So each row links one deal. SPADEALS: Spabreaks' spa-day deals
+   per town, read from spabreaks.com/regions/[page]/spa_days (Bournemouth: the Dorset page), names and prices exactly as
+   Spabreaks shows them, with the date checked: [Deal ID, venue, deal name ('' until the research task reads it),
+   price each, venue page slug, date checked, price before the offer (0 if none), venue's town if not in the town itself].
+   The research task refreshes it and drops deals no longer on the site; never a promo code, never a logo.
+   Checked 17 Dec 2026 by the build chat. Not yet: Brighton and Dorset (the pages read had no deal links), Liverpool and
+   Nottingham (only October copies were readable), so they show no Spabreaks row until the research task adds them. */
+const SBTOWNS = ['bath','birmingham','blackpool','bournemouth','brighton','bristol','cardiff','edinburgh','glasgow','leeds','liverpool','london','manchester','newcastle','nottingham','york'];
+const SBPAGE = {bournemouth:'dorset'};
+const SPADEALS = {
+ bath: [[28927, 'Macdonald Bath Spa Hotel', '', 49, 'macdonald-bath-spa-hotel', '2026-12-17', 0, ''], [32042, 'The Royal Crescent Hotel & Spa', '', 165, 'the-royal-crescent-hotel-and-spa', '2026-12-17', 0, '']],
+ birmingham: [[23098, 'Lea Marston Hotel', '', 45, 'lea-marston-hotel', '2026-12-17', 0, ''], [32011, 'Malmaison Birmingham', '', 52, 'malmaison-birmingham', '2026-12-17', 0, ''], [32904, 'Lush Spa Birmingham', '', 58, 'lush-spa-birmingham', '2026-12-17', 0, '']],
+ blackpool: [[23712, 'Bannatyne Health Club & Spa, Blackpool', '', 50.16, 'bannatyne-health-club-and-spa-blackpool', '2026-12-17', 88, ''], [20045, 'The Spa Hotel at Ribby Hall Village', '', 69, 'the-spa-hotel-at-ribby-hall-village', '2026-12-17', 0, 'Preston'], [27127, 'Barton Manor Hotel & Spa', '', 57.5, 'barton-manor-hotel-and-spa', '2026-12-17', 0, 'Lancashire']],
+ bristol: [[24636, 'Harbour Hotel Bristol', '', 85, 'harbour-hotel-bristol', '2026-12-17', 0, ''], [23713, 'Bannatyne Health Club & Spa, Bristol', '', 50.16, 'bannatyne-health-club-and-spa-bristol', '2026-12-17', 88, ''], [21237, 'Aztec Hotel and Spa', '', 68, 'aztec-hotel-and-spa', '2026-12-17', 0, 'Almondsbury']],
+ cardiff: [[20823, 'The Parkgate Hotel', '', 44, 'the-parkgate-hotel', '2026-12-17', 0, ''], [32413, "voco St. David's, Cardiff", '', 35, 'voco-st-david-s-cardiff', '2026-12-17', 0, ''], [32901, 'Lush Spa Cardiff', '', 55, 'lush-spa-cardiff', '2026-12-17', 0, '']],
+ edinburgh: [[30188, 'The Balmoral - Irene Forte Spa, Edinburgh', '', 52, 'the-balmoral-irene-forte-spa-edinburgh', '2026-12-17', 0, ''], [32606, 'One Spa at the Sheraton Grand Hotel & Spa, Edinburgh', '', 36.25, 'one-spa-at-the-sheraton-grand-hotel-and-spa-edinburgh', '2026-12-17', 0, ''], [21204, 'Apex Hotel Waterloo Place', '', 55, 'apex-hotel-waterloo-place', '2026-12-17', 0, '']],
+ glasgow: [[26171, 'Kimpton Blythswood Square Hotel', '', 70, 'kimpton-blythswood-square-hotel', '2026-12-17', 0, ''], [32189, 'Hilton Glasgow', '', 78, 'hilton-glasgow', '2026-12-17', 0, ''], [32871, 'Atera Bathhouse & Spa', '', 90, 'atera-bathhouse-and-spa', '2026-12-17', 0, '']],
+ leeds: [[28622, 'Crowne Plaza Leeds', '', 45, 'crowne-plaza-leeds', '2026-12-17', 0, ''], [32920, 'Lush Spa Leeds', '', 58, 'lush-spa-leeds', '2026-12-17', 0, ''], [21240, 'Thorpe Park Hotel and Spa', '', 68, 'thorpe-park-hotel-and-spa', '2026-12-17', 0, '']],
+ london: [[29097, "Rena Spa at Leonardo Royal St Paul's Hotel", '', 31, 'rena-spa-at-leonardo-royal-st-paul-s-hotel', '2026-12-17', 42, ''], [28485, 'Euphoria Spa', '', 49, 'euphoria-spa', '2026-12-17', 0, ''], [29862, 'AIRE Ancient Baths London', '', 120, 'aire-ancient-baths-london', '2026-12-17', 0, '']],
+ manchester: [[29169, 'Rena Spa at The Midland', '', 42, 'rena-spa-at-the-midland', '2026-12-17', 0, ''], [29824, 'Elara Spa at Manchester Marriott Hotel Piccadilly', '', 58, 'elara-spa-at-manchester-marriott-hotel-piccadilly', '2026-12-17', 0, ''], [27604, 'Malmaison Manchester', '', 84, 'malmaison-manchester', '2026-12-17', 0, '']],
+ newcastle: [[25688, 'Crowne Plaza Newcastle', '', 89, 'crowne-plaza-newcastle', '2026-12-17', 0, ''], [30820, 'Mercure George Washington Hotel Golf and Spa', '', 65, 'mercure-george-washington-hotel-golf-and-spa', '2026-12-17', 0, 'Washington']],
+ york: [[23744, 'Bannatyne Health Club & Spa, York', '', 50.16, 'bannatyne-health-club-and-spa-york', '2026-12-17', 88, ''], [20847, 'The Parsonage Hotel & Spa', '', 37, 'the-parsonage-hotel-and-spa', '2026-12-17', 0, 'Escrick'], [33036, 'Salus Spa @ Aldwark Manor Estate', '', 89, 'salus-spa-aldwark-manor-estate', '2026-12-17', 0, 'Aldwark']],
+ bournemouth: [], brighton: [], liverpool: [], nottingham: []
+};
+const SB_ITO = 'SpaBreaks_affiliate_3185631';
 const awinUrl = (mid, dest, ref) => `https://www.awin1.com/cread.php?awinmid=${mid}&awinaffid=${AWIN_PUB}&clickref=${encodeURIComponent(ref)}&ued=${encodeURIComponent(dest)}`;
-const sbTown = () => { if (!isUK()) return null; const t = nrm(vtWhere()); return SBTOWNS.find(c => t === c || t.startsWith(c + ' ') || t.endsWith(' ' + c)) || null; };
-const isSpa = (k, it) => { const t = `${it && it.n || ''} ${it && it.s || ''} ${it && it.q || ''}`.toLowerCase(); return /\bspa\b|spa days?|spa breaks?|thermal (spa|bath)|hammam|\bsauna\b/.test(t) && !/beer spa|wine spa/.test(t); };
-const sbUrl = (k, it) => { const tw = sbTown(); return tw ? awinUrl(SB_MID, `https://www.spabreaks.com/regions/${tw}/spa_days`, it && it.must ? 'spa-mustdo' : 'spa-idea') : null; };
-const sbRow = (k, it, row) => { const u = isSpa(k, it) && sbUrl(k, it); if (!u) return null; const town = sbTown(); const T = town.replace(/\b\w/g, c => c.toUpperCase());
- return row('star', 'Find spa days on Spabreaks.com', `Spa days in and around ${esc(T)}${N() >= 10 ? ', with group offers at some spas' : ''}`, `href="${esc(u)}" target="_blank" rel="sponsored noopener" data-bkaway="${k}|Spabreaks.com"`); };
-const bookRows = (k, it, row) => { const r = bookRows0(k, it, row); if (fView() || isBkd(k, it)) return r; const sb = sbRow(k, it, row); /* also when no spa was found: Spabreaks is then the way to find one */ if (!sb) return r; return st.d.type === 'hen' ? [sb].concat(r) : r.concat([sb]); };
+const sbDealUrl = d => awinUrl(SB_MID, `https://www.spabreaks.com/venues/${d[4]}?experience=spa_days&package_id=${d[0]}&ito=${SB_ITO}`, String(d[0]));
+const ucw = t => String(t).replace(/\b\w/g, c => c.toUpperCase());
+const sbHere = () => { if (!isUK()) return null; const t = nrm(vtWhere()); return SBTOWNS.find(c => t === c || t.startsWith(c + ' ') || t.endsWith(' ' + c)) || t || null; };
+/* B183: a town with no deals uses the nearest town with deals within about 30 minutes (about 30 km), named on the row */
+const sbTown = () => { const h = sbHere(); if (!h) return null; if ((SPADEALS[h] || []).length) return {town: h, near: null};
+ const me = UKLL[ucw(h)]; if (!me) return {town: null, want: h};
+ const km = (a, b) => { const R = 6371, r = Math.PI / 180, dl = (b[0] - a[0]) * r, dn = (b[1] - a[1]) * r; return 2 * R * Math.asin(Math.sqrt(Math.sin(dl / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dn / 2) ** 2)); };
+ const best = SBTOWNS.filter(c => (SPADEALS[c] || []).length && UKLL[ucw(c)]).map(c => [c, km(me, UKLL[ucw(c)])]).sort((x, y) => x[1] - y[1])[0];
+ return best && best[1] <= 30 ? {town: best[0], near: Math.max(10, Math.round(best[1] / 5) * 5), want: h} : {town: null, want: h}; };
+/* B181: a spa thing by what the thing is (a must-do's own words, a suggestion's own title), never by the place we picked
+   for it; the stay, meals and the night never get it */
+const SPAW = /\bspa\b|spa days?|spa breaks?|thermal (spa|baths?)|hammam|\bsauna\b|\bbath ?house\b/;
+const isSpa = (k, it) => { if (!it || /^(stay|dinner|tapas|brunch|night|club|bars?|lunch|first)/.test(k)) return false;
+ const own = [it.mm, it.n0, it.ph ? '' : it.n, it.q]; const t = own.filter(Boolean).join(' ').toLowerCase();
+ return SPAW.test(t) && !/beer spa|wine spa|spa-francorchamps|spa francorchamps/.test(t); };
+/* B183: when a spa thing is planned in a UK town with no deals, record only the town's name (the server adds the date);
+   nothing about the person, the group or the trip */
+const SBWANT = {}; const sbWant = t => { if (!t || SBWANT[t]) return; SBWANT[t] = 1; try { fetchT(FN + 'spa-town', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({town: ucw(t)})}, 8000).catch(() => {}); } catch (e) {} };
+const sbDay = d => { const x = new Date(d + 'T12:00:00'); return `${x.getDate()} ${MONTHS[x.getMonth()].slice(0, 3)}`; };
+const sbRows = (k, it, row) => { if (!isSpa(k, it)) return []; const T = sbTown(); if (!T) return []; if (T.want) sbWant(T.want); if (!T.town) return [];
+ return SPADEALS[T.town].slice(0, 3).map(d => row('star', esc(d[1]) + (d[2] ? ` · ${esc(d[2])}` : ''),
+  `${T.near ? `In ${esc(ucw(T.town))}, about ${T.near} minutes away · ` : d[7] ? `In ${esc(d[7])} · ` : ''}Spa day from £${d[3]} each${d[6] ? ` (was £${d[6]})` : ''} · guide price, checked ${sbDay(d[5])}. The price on Spabreaks.com is the one you pay`,
+  `href="${esc(sbDealUrl(d))}" target="_blank" rel="sponsored noopener" data-bkaway="${k}|Spabreaks.com" data-spadeal="${d[0]}"`)); };
+const sbRow = (k, it, row) => sbRows(k, it, row)[0] || null;
+const bookRows = (k, it, row) => { const r = bookRows0(k, it, row); if (fView() || isBkd(k, it)) return r; const sb = sbRows(k, it, row); /* also when no spa was found: Spabreaks is then the way to find one */ if (!sb.length) return r; return st.d.type === 'hen' ? sb.concat(r) : r.concat(sb); };
 const vtView = (k, it, row) => { const c = vtLoad(k, it); const all = c.list || []; const pl = ptPlace(k, it); const bo = bookOn(k, it);
  const m = all.filter(p => ptIsM(k, it, p.g)); const ours = it.aff ? m.filter(p => p.url === it.aff.url).concat(m.filter(p => p.g === 2 && pl && p.url !== it.aff.url)) : m.filter(p => p.g === 2 && pl); const rest = (m.length ? m.filter(p => !ours.includes(p)).concat(all.filter(p => !ptIsM(k, it, p.g))) : all).slice(0, 5 - Math.min(ours.length, 3));
  const pr = p => row('star', esc(p.title), esc([p.from ? `From ${r0(p.from)}` : '', p.rating ? `${(+p.rating).toFixed(1)} stars (${p.reviews} review${p.reviews === 1 ? '' : 's'})` : '', durTxt(p.minutes)].filter(Boolean).join(' · ')), `href="${esc(p.url)}" target="_blank" rel="sponsored noopener" data-bkaway="${k}|Viator" data-bktour="${esc(p.title)}"`);
