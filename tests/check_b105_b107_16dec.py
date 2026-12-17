@@ -44,8 +44,10 @@ with sync_playwright() as p:
     dr = E("__t.st.partnerDropped || []"); inplan = E("__t.allItems().filter(([k, it]) => it.partner).map(([k, it]) => it.n)")
     ok(all(t in inplan or t in dr for t in added), f"each pick is in the plan, or taken out first because the plan is over 10% above budget ({inplan}, {dr})")
     # B106
-    loc = E("__t.DAYS().flatMap((d, di) => (__t.st.added[di] || []).filter(x => /Free|Known for/.test([].concat(x.s || []).join(' '))).map(x => ({di, n: x.n})))")
-    ok(all(x['di'] != 0 for x in loc) or E("__t.DAYS().length") < 2, f"no free or known-for extra on the arrival day unless it's short ({loc})")
+    loc = E("__t.DAYS().flatMap((d, di) => (__t.st.added[di] || []).filter(x => /Free|Known for/.test([].concat(x.s || []).join(' '))).map(x => ({di, n: x.n, h: x.h || x.dur || null})))")
+    # B114 (16 Dec): the arrival day may take a free or known-for extra of 2 hours or less (e.g. the Ulster Museum, 1.5 hours, added by the 17 Dec research)
+    hrs = {x['n']: E(f"(() => {{ const e = Object.values(__t.st.added || {{}}).flat().find(y => y.n === {x['n']!r}); return e ? (e.h || e.hrs || __t.actDur && __t.actDur(e) || null) : null; }})()") for x in loc if x['di'] == 0}
+    ok(all(x['di'] != 0 or (hrs.get(x['n']) or 9) <= 2 for x in loc) or E("__t.DAYS().length") < 2, f"no free or known-for extra on the arrival day unless it's 2 hours or less ({loc}, {hrs})")
     # B107
     E("__t.st.locked = true; __t.st.timesSeen = false; __t.st.times = null; __t.render()")
     td = E("__t.todos().map(x => x[1])")

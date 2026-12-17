@@ -34,7 +34,8 @@ with sync_playwright() as p:
         return d if d >= today - datetime.timedelta(days=1) else d.replace(year=today.year + 1)
     ds = [to_date(x) for x in opts]
     ok(len(ds) == 3 and all(d.weekday() < 5 for d in ds), f"three weekdays offered: Fridays, or the weekday before Christmas and New Year (B60) ({opts})")
-    ok(ds and ds[0] >= today + datetime.timedelta(days=7), f"the first is at least a week from today ({opts}, today {today})")
+    # B60 (15 Dec) moves a Christmas or New Year Friday to the weekday before (Wed 23 Dec, Wed 30 Dec), which can be under a week away
+    ok(ds and (ds[0] >= today + datetime.timedelta(days=7) or ((ds[0].month, ds[0].day) in ((12, 23), (12, 30)) and ds[0] >= today + datetime.timedelta(days=3))), f"the first is at least a week from today, or B60's weekday before Christmas or New Year ({opts}, today {today})")
     ok(all(d > today for d in ds), "none has passed")
     ok(page.locator('[data-act="by"].on').count() == 1, "one is picked by default")
     near = E("__t.byOpts([__t.WK()[0]])")
