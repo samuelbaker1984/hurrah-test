@@ -155,8 +155,8 @@ with sync_playwright() as p:
     dd = E("__t.tripDates()"); bo = E("__t.bookOn('stay', __t.item('stay'))"); g = E("__t.C().going")
     for u in [bo['href'], E("__t.styUrl('h3')")]:
         q = parse_qs(urlparse(u).query)
-        ok(urlparse(u).path == '/searchresults.html' and q.get('ss') and q.get('checkin') == [dd['out']] and q.get('checkout') == [dd['back']] and q.get('group_adults') == [str(g)] and q.get('no_rooms') and "'" not in u, f"Booking.com link with place, agreed dates, adults and rooms ({u[:140]})")
-    ok('may ask for these again' in bo['sub'] and str(g) + ' people' in bo['sub'], f"the button says what to re-enter ({bo['sub']})")
+        ok(urlparse(u).path == '/searchresults.en-gb.html' and q.get('ss') and q.get('checkin') == [dd['out']] and q.get('checkout') == [dd['back']] and q.get('group_adults') == [str(g)] and q.get('no_rooms') and "'" not in u, f"Booking.com link with place, agreed dates, adults and rooms ({u[:140]})")
+    ok('may ask for these again' not in bo['sub'] and 'Availability not checked yet' in bo['sub'] and 'ready to book' not in bo['sub'], f"B170/B171: no re-enter message; availability not checked yet ({bo['sub']})")
     b.close()
     # ---- B17: what they asked for is never marked a suggestion or taken out to fit the budget
     def tap(pg, sel, wait=300):
