@@ -49,6 +49,10 @@ with sync_playwright() as p:
     D = build(page, "Hen do for Jo in Edinburgh, 10 of us, March, 3 nights, £600 each. Whisky tasting, cocktail class and a ghost tour")
     gd = [i for i, d in enumerate(D) if any('host' in x['n'] for x in d)]; nd = [i for i, d in enumerate(D) if any(x['n'] in ('Night out', 'Big night out') for x in d)]
     ok(gd and nd and gd[0] != nd[0] and gd[0] != len(D) - 1, f"B167: the ghost tour is on an evening without the night out (ghost day {gd}, night day {nd})")
+    # B128: a partner's stated start time
+    E("__t.ACT.timeTo(1)"); page.wait_for_timeout(200)
+    t = E("(() => { const k = 'aft'; __t.st.swaps[k] = {...(__t.item(k) || {}), n: 'Munich Bike Tour @ 11.30am', partner: true, aff: {title: 'Munich Bike Tour @ 11.30am', url: 'https://www.viator.com/x'}, h: 4}; return __t.itTime(k, __t.item(k)); })()")
+    ok(t == '11:30', f"B128: '@ 11.30am' in the partner's title plans it at 11:30 ({t})")
     ok(not errs, f"no page errors {errs[:2]}")
     b.close()
 print('ALL PASSED' if not FAILS else f'{len(FAILS)} FAILED')
