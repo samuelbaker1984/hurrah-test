@@ -284,6 +284,41 @@ OPTION: Krakow (7 votes)
         "typed": "Stag do in Prague for Will, May, 2 nights, 8 of us. Go karting.",
         "spoken": "stag do in Prague for Will May 2 nights 8 of us. Go karting",
     },
+    {
+        "id": "S16",
+        "title": "Stag, Silverstone (v155 end-to-end test, B198): 'Grand Prix' is never Granada",
+        "key": {"type": "stag", "name": "Ben", "n": 8, "where": ["Silverstone"], "month": "July", "nights": 2,
+                "hi": 600, "total": False,
+                "must": [["grand prix", "formula 1"]]},
+        "chat": """18/12/2026, 10:10 - Messages and calls are end-to-end encrypted. Only people in this chat can read, listen to, or share them. Learn more.
+18/12/2026, 10:11 - Sam Baker: Stag do for Ben in Silverstone, 8 of us, July, 2 nights, £600 each
+18/12/2026, 10:12 - Sam Baker: Watch the British Grand Prix""",
+        "typed": "Stag do for Ben in Silverstone, 8 of us, July, 2 nights, £600 each. Watch the British Grand Prix.",
+        "spoken": "stag do for Ben in Silverstone 8 of us July 2 nights £600 each. Watch the British Grand Prix",
+    },
+    {
+        "id": "S17",
+        "title": "Stag, Silverstone (B198): 'in Silverstone for the Grand Prix' keeps Silverstone",
+        "key": {"type": "stag", "name": None, "n": None, "where": ["Silverstone"], "month": "July", "nights": 2,
+                "hi": None, "total": False,
+                "must": [["grand prix", "formula 1"]]},
+        "chat": """18/12/2026, 10:14 - Messages and calls are end-to-end encrypted. Only people in this chat can read, listen to, or share them. Learn more.
+18/12/2026, 10:15 - Sam Baker: Stag do in Silverstone for the Grand Prix, July, 2 nights""",
+        "typed": "Stag do in Silverstone for the Grand Prix, July, 2 nights.",
+        "spoken": "stag do in Silverstone for the Grand Prix July 2 nights",
+    },
+    {
+        "id": "S18",
+        "title": "Stag, Manchester (B198): a Manchester United match keeps its capitals",
+        "key": {"type": "stag", "name": "Tom", "n": 10, "where": ["Manchester"], "month": "March", "nights": 2,
+                "hi": 400, "total": False,
+                "must": [["manchester united"], ["night out"]]},
+        "chat": """18/12/2026, 10:16 - Messages and calls are end-to-end encrypted. Only people in this chat can read, listen to, or share them. Learn more.
+18/12/2026, 10:17 - Sam Baker: Stag do for Tom in Manchester, 10 of us, March, 2 nights, £400 each
+18/12/2026, 10:18 - Sam Baker: A Manchester United match and a night out""",
+        "typed": "Stag do for Tom in Manchester, 10 of us, March, 2 nights, £400 each. A Manchester United match and a night out.",
+        "spoken": "stag do for Tom in Manchester 10 of us March 2 nights £400 each. A Manchester United match and a night out",
+    },
 ]
 
 # Written after the reader was fixed, and not used to tune it: a fair check of how it copes with new wording.
