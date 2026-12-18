@@ -23,6 +23,7 @@ BRIEFS = [
     ('mun3', "Stag do for James in Munich, February, 15 of us, 3 nights, £800 each including flights. We want to watch a football match"),
     ('alb2', "Hen do in Albufeira, 12 of us, in August, 2 nights, £999 each. We want a proper party weekend: bottomless brunch and the Strip night out, plus a good dinner and a night out."),
     ('alb3', "Hen do in Albufeira, 12 of us, in August, 3 nights, £999 each. We want a proper party weekend: bottomless brunch and the Strip night out, plus a good dinner and a night out."),
+    ('veg3', "Me and 12 lads want to go on Tom's stag do to las Vegas. I reckon February. We want to go all out so about 2,000 pounds per person. We need to go gambling, get a good las Vegas show, and have some real las Vegas food and maybe some shooting."),
     ('lis2', "Stag do in Lisbon, 10 of us, June, 2 nights, £600 each. Bairro Alto street bars, a club night, a group dinner and a night out"),
 ]
 # Samuel, 16 Dec 16:17: random briefs from anywhere people go, of every length, five per rule (night out, repeated activities,
