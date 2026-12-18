@@ -2,7 +2,7 @@
 B98 every error record says which screen it happened on (window.hurrahScreen gets the screen on each render) and the chat zip
     script loads with crossorigin, so its errors aren't hidden as "Script error.";
 B99 "the Strip night out" in Albufeira is a night out on the Strip, never a strip club;
-B100 the AI reads between page 1 and page 2: a quiet read starts once the organiser pauses typing (page 1 doesn't change),
+B100 the AI reads between page 1 and page 2: a quiet read starts once the organiser pauses typing (B200, 18 Dec: page 1 then shows it),
      Next uses it without a second read, and when the AI isn't sure what an activity means, page 2 offers its other readings;
 B101 the reading screen has two steps, "Reading your brief" then "Interpreting your requests", no loading bar, and dots that
      count up (none, ., .., ...) and round again; a fixed "..." when the phone asks for less motion."""
@@ -57,7 +57,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(500)
     ok(E("__t.st.screen") == 'brief', "page 1 stays on screen")
     chips = E("[...document.querySelectorAll('#view .chip')].map(c => c.innerText.replace(/\\s+/g, ' ').trim()).join(' | ')")
-    ok('Night out on the Strip' not in chips, "page 1's chips are still the instant reading")
+    ok('Night out on the Strip' in chips, f"B200: page 1's chips now show the AI's reading ({chips[:160]})")
     page.wait_for_timeout(3500)
     ok(len(calls) == 1, f"no second quiet read for the same brief ({len(calls)})")
     # Next: no second read, page 2 straight away with the AI's reading
