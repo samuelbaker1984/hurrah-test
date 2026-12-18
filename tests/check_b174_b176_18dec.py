@@ -47,5 +47,61 @@ with sync_playwright() as p:
     ok('contacts' not in re.sub(r'/\*.*?\*/', '', src[src.index('const whoCard'):src.index('const whoJoined')], flags=re.S).lower(), "B176: typed names only, no contacts permission")
     ok(not errs, f"no page errors {errs[:2]}")
     b.close()
+
+    # B196 (testing chat, 18 Dec): a new organiser's plan, then dates agreed. Until the guest list is locked, everyone on
+    # Invite counts as going: the price each, the number going and paying are the same before and after Yes, on every tab
+    # and the friend's page. Invite says "Nobody has answered yet". The lock screen uses the real answers.
+    b, page, errs = new_page(p)
+    E = page.evaluate
+    E("__t.ACT.timeTo(1)"); page.wait_for_timeout(200)
+    brief = "Hen do for Kate in Lisbon, 10 of us, June, 3 nights, £600 each. A boat party and a cocktail class."
+    E(f"(() => {{ const t = {brief!r}; __t.st.notes = t; __t.st.fromIdea = false; __t.st.d = __t.parse(t); __t.st.d.whereNew = true; __t.ACT.buildPlan(); }})()")
+    for _ in range(120):
+        if E("__t.st.screen") == 'plan': break
+        page.wait_for_timeout(250)
+    E("__t.render()"); page.wait_for_timeout(300)
+    each0 = E("Math.round(__t.share() + __t.flPart())"); c0 = E("__t.C()")
+    ok(c0['going'] == 10 and c0['pay'] == 9, f"B196: the plan is for 10 going, 9 paying ({c0})")
+    E("(() => { __t.st.signed = true; __t.st.date = null; __t.st.poll = null; __t.st.pollSaved = false; __t.st.shared = false; __t.st.datesFixed = false; __t.st.datesAgreed = null; __t.st.d.day = null; __t.st.lockedGoing = null; __t.st.locked = false; __t.ACT.save(); })()"); page.wait_for_timeout(300)
+    ok(E("__t.st.screen") == 'datesQ', "B196: after saving, 'Do you have dates agreed?'")
+    E("__t.ACT.datesYes()"); page.wait_for_timeout(200)
+    iso = E("(() => { const y = new Date().getFullYear() + 1; for (let d = 8; d < 15; d++) { const x = new Date(y, 5, d); if (x.getDay() === 5) return `${y}-06-${String(d).padStart(2, '0')}`; } })()")
+    page.fill('#fixDate', iso); E("__t.ACT.fixN('3')"); page.fill('#fixDate', iso); E("__t.ACT.datesSet()"); page.wait_for_timeout(300)
+    ok(E("__t.st.screen") == 'invite' and E("!!__t.st.date"), f"B196: Yes goes to Invite with the dates set ({E('__t.st.screen')})")
+    c1 = E("__t.C()"); each1 = E("Math.round(__t.share() + __t.flPart())")
+    ok(c1['going'] == c0['going'] and c1['pay'] == c0['pay'], f"B196: still {c0['going']} going and {c0['pay']} paying after Yes ({c1})")
+    ok(each1 == each0, f"B196: the price each is the same before and after Yes (£{each0} → £{each1})")
+    t = page.inner_text('#view')
+    ok('10 going, including you' in t, "B196: Invite shows 10 going, including you")
+    ok('Nobody has answered yet' in t and 'of them are going' not in t, f"B196: Invite's footer says nobody has answered yet ({t[t.find('people in all'):][:120]})")
+    ok(t.count('Nobody') == 1, "B196: Invite says it once")
+    money = f"£{each0:,}"
+    for tab, nm in [('home', 'Home'), ('itin', 'Plan'), ('group', 'Group'), ('money', 'Money')]:
+        E(f"__t.tabTo('{tab}')"); page.wait_for_timeout(250)
+        t = page.inner_text('#view')
+        bad = [x for x in ['2 going', '1 paying', 'Just you pay', '£2,0'] if x in t]
+        ok(not bad, f"B196: {nm} doesn't count only the 2 who've said yes ({bad})")
+        if tab in ('itin', 'money'):
+            ok(money in t, f"B196: {nm} shows about {money} each ({re.findall(r'£[0-9,]+', t)[:6]})")
+        if tab in ('itin', 'group'):
+            ok('10 going' in t.replace('\n', ' ') or '10 GOING' in t, f"B196: {nm} says 10 going")
+    pub = E("__t.invitePublic('friend')")
+    ok(pub['going'] == 10 and pub['cost']['each'] == each0, f"B196: the friend's page has the same figures ({pub['going']} going, £{pub['cost']['each']} each)")
+    # someone who can't make it comes off; people who haven't answered stay on
+    c2 = E("(() => { const d = __t.st.date; __t.st.shared = true; __t.st.members = [{name: 'Raj', answers: {weeks: {[d]: 'no'}}}, {name: 'Dan', answers: {weeks: {[d]: 'yes'}}}]; const c = __t.C(); delete __t.st.members; return c; })()")
+    ok(c2['going'] == 9 and c2['pay'] == 8, f"B196: a 'can't make it' comes off, people who haven't answered stay on ({c2})")
+    # the lock screen counts the real answers, and says so when most haven't answered
+    E("(() => { __t.st.joined = 0; __t.st.shared = true; })()"); E("__t.go('lock')"); page.wait_for_timeout(300)
+    t = page.inner_text('#view')
+    real = E("__t.goingIds().length")
+    ok(real < 10 and 'Most of the group hasn’t answered yet' in t, f"B196: the lock screen uses the real answers ({real} going) and explains it")
+    E("__t.back()"); page.wait_for_timeout(200)
+    ok(E("__t.C().going") == 10 - E("__t.asked().filter(i => __t.ansOf(__t.st.date, i) === 'no').length"), "B196: back from the lock screen, the plan's figures again")
+    # the vote route is unchanged: once a weekend is confirmed, the yeses count
+    E("(() => { __t.st.datesAgreed = false; __t.st.datesFixed = false; })()")
+    yes = E("__t.asked().filter(i => i === 'TS' || __t.ansOf(__t.st.date, i) === 'yes').length + 1")
+    ok(E("__t.goingIds().length") == yes and yes < 10, f"B196: the vote route still counts the yeses once a weekend is confirmed ({yes})")
+    ok(not errs, f"no page errors {errs[:2]}")
+    b.close()
 print('ALL PASSED' if not FAILS else f'{len(FAILS)} FAILED')
 sys.exit(1 if FAILS else 0)

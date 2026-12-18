@@ -14,8 +14,7 @@ with sync_playwright() as p:
     b, page, errs = new_page(p, 360, 800)
     E = page.evaluate
     nw = E("[__t.NEWS.id, __t.NEWS.items, __t.NEWS.friend]")
-    ok(nw[0] == 'v126' and len(nw[1]) == 3, f"a new card with 3 lines ({nw[0]}, {len(nw[1])})")
-    ok(any('one payment' in x for x in nw[1]) and any('ugger' in x or 'Bigger' in x for x in nw[1]) and any('Christmas' in x for x in nw[1]), f"lines: one payment per pair, bigger buttons, no answer-by dates over Christmas ({nw[1]})")
+    ok(nw[0] and 3 <= len(nw[1]) <= 5 and len(nw[2]) >= 1, f"a card with an id, 3–5 lines and a friends' line ({nw[0]}, {len(nw[1])}); its wording is checked by the newest card's own check (B197: check_b197_18dec)")
     ok("New in this test version" not in E("document.body.innerText"), "a brand-new user sees no card on the start screen")
     E("__t.ACT.timeTo(1); __t.tabTo('home')"); page.wait_for_timeout(300)
     ok("New in this test version" not in E("document.body.innerText"), "nor on Home")

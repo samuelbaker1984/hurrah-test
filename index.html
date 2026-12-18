@@ -566,10 +566,14 @@ const tally = l => { const o = {yes:[], maybe:[], no:[], none:[]}; asked().forEa
    "Going" means said yes (Samuel, v72 test, 10 Dec) */
 const maybeFor = l => l ? ppl().map(p => p[0]).filter(i => i !== 'SB' && !(i === 'TS' && !realG()) && ansOf(l, i) === 'maybe') : [];
 const goingFor = l => { const all = ppl().map(p => p[0]); if (!l) return all; const inc = l === st.date ? st.inclMaybe || [] : []; return all.filter(i => i === 'SB' || i === 'TS' || ansOf(l, i) === 'yes' || (inc.includes(i) && ansOf(l, i) === 'maybe')); };
-const maybeLeft = () => st.date && !st.locked ? maybeFor(st.date).filter(i => !(st.inclMaybe || []).includes(i)) : [];
+const maybeLeft = () => st.date && !st.locked && !agreedEst() ? maybeFor(st.date).filter(i => !(st.inclMaybe || []).includes(i)) : [];
 const goingTxt = () => { if (st.stage === 'after') return `${C().going} went`; const m = maybeLeft().length; return `${C().going} going${m ? `, ${m} maybe` : ''}`; };
 const goingInc = () => { const m = maybeLeft().length; return `${C().going} going, including you and ${esc(hon())}${m ? `, and ${m} maybe` : ''}`; };
-const goingIds = () => st.lockedGoing || goingFor(st.date);
+/* B196 (testing chat, 18 Dec; Samuel: build now): dates agreed but the guest list not locked yet: everyone on Invite counts as
+   going until they say they can't make it, so the price each stays the plan's (it had dropped to the few who'd said yes:
+   £313 to £2,076). The lock screen and locking use the real answers. */
+const agreedEst = () => !!(st.datesAgreed === true && st.datesFixed && st.date && !st.locked && !st.lockedGoing && st.screen !== 'lock');
+const goingIds = () => st.lockedGoing || (agreedEst() ? ppl().map(p => p[0]).filter(i => i === 'SB' || i === 'TS' || ansOf(st.date, i) !== 'no') : goingFor(st.date));
 const payIds = () => goingIds().filter(i => st.honPays || i !== 'TS');
 /* one paying count everywhere (release check 11 Dec): the guest of honour is free unless the toggle says they pay */
 const payN = ids => st.honPays || !ids.includes('TS') ? ids.length : ids.length - 1;
@@ -2016,8 +2020,8 @@ ${st.invEdit ? `<p class="s" style="margin:2px 0 0">Write your own, or keep ours
 ${honCard()}
 ${next ? `<button class="btn" data-go="${next[0]}">${next[1]} ${I('arrow', 20)}</button>` : ''}
 <div class="card"><div class="row between"><p class="t">Who’s answered</p><span class="s" style="margin:0">${st.shared ? ansShort() : 'Not sent yet'}</span></div>
-${ans.length ? `<div class="row wrap" style="gap:10px;margin-top:12px">${ans.map(i => face(i)).join('')}</div>` : `<p class="s" style="margin-top:8px">Nobody yet. Once you share the link, names appear here as people answer.</p>`}
-<p class="s" style="margin-top:12px">${N()} people in all: you, ${hon()}${st.d.name ? ' (the guest of honour)' : ''} and ${N() - 2} friends.${st.date ? ` ${C().going} of them are going.` : ''}</p></div>
+${ans.length ? `<div class="row wrap" style="gap:10px;margin-top:12px">${ans.map(i => face(i)).join('')}</div>` : `<p class="s" style="margin-top:8px">${agreedEst() ? '' : 'Nobody yet. '}Once you share the link, names appear here as people answer.</p>`}
+<p class="s" style="margin-top:12px">${N()} people in all: you, ${hon()}${st.d.name ? ' (the guest of honour)' : ''} and ${N() - 2} friends.${!st.date ? '' : agreedEst() ? (ans.length ? ` ${ans.length} ${ans.length === 1 ? 'has' : 'have'} answered so far.` : ' Nobody has answered yet.') : ` ${C().going} of them are going.`}</p></div>
 <button class="link center" style="align-self:center" data-go="guest">See what your friends see</button>
 ${st.shared && !st.ffAnswers && !st.date ? ffCard('answers', 'Three weeks later', 'Skip to when most people have answered.') : ''}
 </div>` }; };
@@ -2106,7 +2110,7 @@ R.lock = () => { const c = C(); const mbs = maybeFor(st.date); const out = ppl()
  const mCard = mbs.length ? `<div class="card" style="padding:12px 16px 4px"><p class="t">Said maybe · ${mbs.length}</p><p class="s" style="margin:2px 0 4px">Tick anyone to include. They’re counted in everyone’s share and asked for a deposit. Anyone not ticked can be added later.</p>${mbs.map(i => { const on = (st.inclMaybe || []).includes(i); return `<button class="item" style="width:100%;gap:12px;text-align:left" data-act="inclMaybe" data-arg="${i}" aria-pressed="${on}"><span class="row" style="gap:10px;flex:1;min-width:0">${av(i, 34)}<span class="t" style="font-size:15px">${esc(PN(i))}</span></span><span style="flex:none;width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;${on ? 'background:var(--violet);color:#fff' : 'box-shadow:inset 0 0 0 2px #C9C5D6'}">${on ? I('check', 16) : ''}</span></button>`; }).join('')}</div>` : '';
  return { h: `<div class="pad nt">${top('Lock the list')}<div><h1>Lock the guest list</h1><div class="row" style="gap:10px;margin-top:12px;font-weight:700;font-size:14px">${avs(goingIds().slice(0, 6), 32)}${goingTxt()} · ${c.pay} paying · about ${r0(share() + flPart() + (st.split ? feeFor(c.pay) : 0))} each${allTag()}</div><div class="row" style="gap:16px;flex-wrap:wrap">${howL('share')}${howL('depOrg', '', 'How the deposit is worked out')}</div><p class="s" style="margin-top:6px">${ucf(whoGoing(c.going, goingIds()))}${st.honPays ? '' : `; ${esc(hon())} ${goesFree()}`}. ${madeOf(share() + (st.split ? feeFor(c.pay) : 0))}.</p>
 ${out.length ? `<p class="s" style="margin-top:8px">Not on the list: ${(() => { const known = realG() ? out.filter(i => i === 'TS' || memAt(i)) : out; const unk = out.length - known.length; return andList(known.map(i => esc(PN(i)) + (ansOf(st.date, i) === 'none' ? ' (no answer yet)' : ' (can’t make it)')).concat(unk ? [unk === 1 ? '1 friend who hasn’t answered yet' : `${unk} friends who haven’t answered yet`] : [])); })()}. You can add them later.</p>` : ''}${realG() && !hasAns('TS') ? `<p class="s" style="margin-top:8px">${esc(hon())} hasn’t said which weekends work yet.</p>` : ''}</div>
-${mCard}
+${st.datesAgreed === true && st.datesFixed && !st.locked && asked().filter(i => ansOf(st.date, i) === 'none').length > INV() / 2 ? `<div class="note">Most of the group hasn’t answered yet. Locking now counts only the ${c.going} going, so everyone’s share is bigger. You could wait for more answers first.</div>` : ''}${mCard}
 <button class="card row between" style="width:100%;gap:12px" data-act="honTog" aria-pressed="${!!st.honPays}"><span class="row" style="gap:12px">${av('TS', 40)}<span><span class="t" style="display:block">Does ${hon()} pay ${honHis()} own share?</span><span class="s" style="display:block">${st.honPays ? `Yes: everyone pays the same, about ${r0(share() + flPart())} each${allTag()}.` : `No: ${hon()} ${goesFree()}, and ${honHis()} share is spread across the ${c.pay} paying.`}</span></span></span><span class="toggle${st.honPays ? ' on' : ''}"></span></button>
 <div class="tip">${I('info', 20)}<span><b>What locking means:</b> it sets who’s coming, so you can collect deposits. You can still add or remove people later, and everyone’s share updates.</span></div>
 ${nextUp('lock')}
@@ -2411,9 +2415,10 @@ ${st.rajNoCava ? '' : `<button class="btn ghost sm" data-sheet="edit">${I('lock'
 const howL = (sh, arg, t = 'How it’s worked out') => `<button class="link" style="font-size:14px;min-height:32px;padding:0" data-sheet="${sh}"${arg ? ` data-arg="${arg}"` : ''}>${t}</button>`;
 /* B46 (v122 test, 15 Dec): a new card for the 15 Dec build (v114–v124), new id so everyone sees it once; the replaced "come back here" line is gone */
 /* B67 (Samuel, 15 Dec 19:28): What's new for v125–v126. Shown only to someone who used an earlier version, never to a brand-new user. */
-const NEWS = {id:'v126', title:'New in this test version', items:['Settle up shows one payment between each pair of people, for the difference', 'Bigger buttons and links, easier to tap', 'No answer-by dates over Christmas and New Year']};
+/* B197 (testing chat, 18 Dec; Samuel: build now): the card for Friday 18 Dec's build. Shown only to someone who used an earlier version (B67). */
+const NEWS = {id:'v156', title:'New in this test version', items:['See the weekend on a map: each day’s stops, with directions in Google Maps', 'Dates already agreed? Say so after saving, and there’s no vote', 'Official match and Grand Prix packages on P1 Travel', 'Spa days on Spabreaks.com for trips in the UK']};
 /* item 445/443 (v84 end-to-end test): the 3 newest lines and "See everything new"; friends get their own lines */
-NEWS.friend = ['Settle up shows one payment between each pair of people, for the difference', 'Bigger buttons and links, easier to tap'];
+NEWS.friend = ['See the weekend on a map: each day’s stops, with directions in Google Maps'];
 const newsList = () => isP() ? NEWS.friend : NEWS.items;
 /* B67: who has used an earlier version. Kept apart from the plan (Start again doesn't clear it): the version they first opened, or 'old' when
    this phone already had hurrah. data from before this was kept, and the last card they closed. */
