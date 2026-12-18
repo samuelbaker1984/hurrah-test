@@ -110,7 +110,7 @@ with sync_playwright() as p:
     br = [x for x in last if re.search(r'then (?:fly )?home', x['n'], re.I)]
     ok(lf, f"B217: Monday has a free thing the AI named and Google found ({[x['n'] for x in last]}; asked: {bool(FREEUSED)})")
     ok(lf and br and h(lf[0]['t']) is not None and h(br[0]['t']) is not None and h(lf[0]['t']) < h(br[0]['t']), f"B217: before brunch ({lf and lf[0]['t']}, {br and br[0]['t']})")
-    ok(FREEUSED and set(FREEUSED[0].keys()) <= {'free_for', 'country'}, f"B217: only the place is sent ({FREEUSED[:1]})")
+    ok(FREEUSED and set(FREEUSED[0].keys()) <= {'free_for', 'country', 'near'}, f"B217: only the place (and the stay's name, B224) is sent ({FREEUSED[:1]})")
     ok(not any('Red Rock' in x['n'] for d in D for x in d), "B217: a named place too far from the stay isn't used")
     bars = [x for d in D for x in d if x['k'] == 'night' or (x['i'] == 'moon' and 'club' not in x['n'].lower())]
     ok(not any('Steakhouse' in x['s'] or 'Steak' in x['sup'] for x in bars), f"B219: the bars step isn't a steakhouse ({[x['s'] for x in bars]})")
