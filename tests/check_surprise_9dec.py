@@ -50,6 +50,7 @@ with sync_playwright() as p:
     card = page.locator(f'[data-sheet="itItem"][data-arg="{k}"]').inner_text()
     ok(name in card and "Surprise" in card, "the organiser still sees the name, with a Surprise tag")
     ok(page.locator('[data-act="asHon"]').count() == 1, f"'See it as {hon} sees it' shows")
+    page.evaluate("__t.st.honSees = 'plan'")  # B225 (19 Dec): an unanswered choice shows only the dates; this check is about hiding one thing
     tap(page, '[data-act="asHon"]', wait=400)
     v = page.inner_text("#view")
     card = page.locator(f'[data-sheet="itItem"][data-arg="{k}"]').inner_text()
@@ -90,7 +91,7 @@ with sync_playwright() as p:
     page.evaluate("__t.st.sheet = null; __t.render()")
     page.wait_for_timeout(200)
     ok(page.locator('[data-act="asHon"]').count() >= 1, "the plan shows 'See it as … sees it'")
-    page.evaluate("__t.ACT.asHon()")
+    page.evaluate("__t.st.honSees = 'plan'; __t.ACT.asHon()")
     page.wait_for_timeout(300)
     for i in range(page.locator('#view [aria-expanded="false"]').count()):
         b = page.locator('#view [aria-expanded="false"]').first
