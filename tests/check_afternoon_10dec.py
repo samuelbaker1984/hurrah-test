@@ -46,7 +46,7 @@ with sync_playwright() as p:
     hon = page.evaluate("__t.st.d.name")
     i1, i2, i3 = v.find('1 · The group’s link'.upper()), v.find(f'2 · {hon}’s own link'.upper()), v.find('Who’s answered')
     ok(0 <= i1 < i2 < i3, f"Invite: the group's link, then {hon}'s own link, both above who's answered ({i1}, {i2}, {i3})")
-    ok(f'not for {hon}' in v and 'Share it with the group' in v and f'Send {hon}' in v, "Invite: each link says who it's for, with its own button")
+    ok(f'not for {hon}' in v and 'Share it with the group' in v and (f'Send {hon}' in v or f'What should {hon} see?' in v), "Invite: each link says who it's for, with its own button (B225: what he sees is asked first)")
     ok(page.locator('#invMsg').count() == 0, "The message is tucked away until you want to change it")
     page.click('#view [data-act="invEdit"]'); page.wait_for_timeout(200)
     ok(page.locator('#invMsg').count() == 1, "Change the message opens it")
@@ -100,7 +100,7 @@ with sync_playwright() as p:
     page.route(re.compile(r".*functions/v1/flights.*"), lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps({"ok": False, "why": "setup"}), headers={"Access-Control-Allow-Origin": "*"}))
     page.evaluate("Object.keys(__t.FLC).forEach(k => delete __t.FLC[k]); __t.st.d.where = 'Majorca'; __t.st.city = 'London'; __t.st.airport = 'Any'; __t.st.flights = null; __t.render(); __t.go('flights')"); page.wait_for_timeout(1500)
     v = page.inner_text('#view')
-    ok('Live flight prices aren’t switched on yet' in v, "Flights: says plainly that live prices are switched off")
+    ok('we’ll ask what price you found' in v and 'switched on yet' not in v, "Flights: with no live prices, Skyscanner is the step and the price is asked on return (B227)")
 
     ok(not errs, f"No page errors ({errs[:2]})")
     b.close()

@@ -41,6 +41,9 @@ with sync_playwright() as p:
     v = page.inner_text('#view')
     ok(f"{hon}’s own link".lower() in v.lower() and "not to the group" in v, "The invite screen has his own link, sent to him on his own")
     page.evaluate("(() => { window.__shared = []; navigator.share = async d => { window.__shared.push(d.text); }; return true; })()")
+    # B225 (19 Dec): what he sees is asked here first; until then his link shows only the dates and can't be sent
+    ok(f"What should {hon} see?" in page.inner_text('#view') and page.locator('#view [data-act="shareHon"]').count() == 0 and page.evaluate("__t.honDatesOnly()"), "B225: Invite asks what he sees first; until then only the dates, and no send button")
+    page.click('#view [data-act="honSees"][data-arg="plan"]'); page.wait_for_timeout(200)
     page.click('#view [data-act="shareHon"]'); page.wait_for_timeout(300)
     ok(page.evaluate("window.__shared.length") == 0, "No saved link yet: nothing shared (the app says to check the connection)")
     page.evaluate("__t.st.honCode = 'hon123hon456'; __t.render()"); page.wait_for_timeout(200)
@@ -61,15 +64,9 @@ with sync_playwright() as p:
     ok('A surprise' in hv and n0 not in hv, f"His version hides the surprise ({n0})")
     ok('A surprise' not in fv and n0.replace(', then fly home', '') in fv, "Friends see what it really is")
 
-    # the pop-up before the plan is first shown
+    # B225 (Samuel, 19 Dec): no surprise pop-up before the organiser has seen the plan
     page.evaluate("window.__noHonTip = false; __t.st.honTipSeen = false; __t.st.sheet = null; __t.go('plan'); __t.honTipMaybe()"); page.wait_for_timeout(300)
-    ok(page.evaluate("__t.st.sheet") == 'honTip', "The pop-up shows when the plan is first shown")
-    sh = page.inner_text('.sheet')
-    ok(f"Planning surprises for {hon}?" in sh and "Keep the whole plan a surprise" in sh and f"Show {hon} the plan" in sh, "It explains his link and offers both choices")
-    page.click('.sheet [data-act="honSees"][data-arg="dates"]'); page.wait_for_timeout(300)
-    ok(page.evaluate("__t.st.honSees") == 'dates' and page.evaluate("__t.st.sheet") is None and page.evaluate("__t.st.honTipSeen") is True, "Choosing closes it and is remembered")
-    page.evaluate("__t.honTipMaybe()"); page.wait_for_timeout(200)
-    ok(page.evaluate("__t.st.sheet") is None, "It shows once")
+    ok(page.evaluate("__t.st.sheet") is None, "B225: no surprise pop-up when the plan first shows")
 
     ok(not errs, f"No page errors {errs[:3]}")
     b.close()
