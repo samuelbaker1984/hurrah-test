@@ -29,7 +29,7 @@ with sync_playwright() as p:
     one = json.loads(E("JSON.stringify(__t.wmapPins(1))"))
     ok(all(x['di'] == 1 for x in one['pins']) and one['pins'] and one['pins'][0]['num'] == 1, "one day: only that day's stops, numbered from 1")
     u = E("__t.wmapDayUrl(1)")
-    ok(u.startswith('https://www.google.com/maps/dir/?api=1&origin=') and 'travelmode=walking' in u and f"{P['stay']['ll'][0]},{P['stay']['ll'][1]}" in u, "a day opens in Google Maps from the stay through its stops")
+    ok(u.startswith('https://www.google.com/maps/dir/?api=1&origin=') and ('travelmode=walking' in u or 'travelmode=driving' in u) and f"{P['stay']['ll'][0]},{P['stay']['ll'][1]}" in u, "a day opens in Google Maps from the stay through its stops (walking, or driving when a leg is over 2 km: B244)")
     E("__t.ACT.wmOpen()"); page.wait_for_timeout(1200)
     v = page.inner_text('#view')
     ok('On the map' in v and 'Every day' in v and 'Saturday' in v, "map screen with day tabs")
