@@ -3219,7 +3219,7 @@ const VIATOR = {pid:'P00336572', mcid:'42383'};
 const bookOn = (k, it) => { if (!it || it.kitty || it.p === 0 || ((it.nf || it.ph) && !it.placeholder)) return null; const town = townOf() || st.d.where || ''; const dd = tripDates();
  if (k === 'stay' || it.i === 'bed') { const ph = it.stPh && STY[it.stype]; const dx = dd || exWeekend(); const gN = st.date ? Math.max(1, C().going) : Math.max(1, C().going, +N() || 1); const exT = dd ? '' : `an example weekend, ${fmtD(dx.out)} to ${fmtD(dx.back)}`; const q = ph ? ptName(town) : [placeOf(it) || it.sup || it.n, ptName(town)].filter(Boolean).join(', '); return {t: ph ? `Find ${aOf(ph[1])} on Booking.com` : 'See it on Booking.com', via:'Booking.com', sub: (ph ? `${ph[0] === 'apt' ? 'Apartments and villas' : ph[1] + 's'} in ${esc(town || 'town')}, for ${dd ? 'your dates and ' : `${exT} and `}your group size` : `${dd ? 'Your dates and group size' : `Your group size, for ${exT}`}. Availability not checked yet`), href: bkcUrl(q, dx, gN, ph ? STYNF[it.stype] : ''), own: !ph && /^https?:\/\//.test(it.web || '') ? it.web : '', note: (placeShut() ? `Most hotels in ${esc(st.d.where)} are closed in ${st.d.month}. ` : '') + (dd ? '' : 'Example dates until yours are agreed')}; }
  if (!ptEligible(k, it) || ptNone(k, it)) return null; if (!fView() && bookable(k, it) && vtWhere()) vtLoad(k, it);
- { const c = VTC[vtKey(k, it)]; const P = c && c.done ? ptMOrd(c, k, it)[0] : null; if (P && P.id !== 'viator') return {t:`Book on ${P.name}`, sub:'Tours and activities you can book straight away', via:P.name, aff:true, href:c.res[P.id].list[0].url}; }
+ { const c = VTC[vtKey(k, it)]; const P = c && c.done ? ptMOrd(c, k, it)[0] : null; if (P && P.id !== 'viator') return {t:`Book on ${P.name}`, sub:P.sub || 'Tours and activities you can book straight away', via:P.name, aff:true, href:c.res[P.id].list[0].url}; }
  const c1 = VTC[vtKey(k, it)]; const pl = ptPlace(k, it); const q = [pl && !(c1 && c1.done && !(c1.list || []).some(p => p.g === 2)) ? pl : vtQ(k, it), VTALIAS[nrm(town)] || town].filter(Boolean).join(' ');
  return {t:'Book on Viator', sub:'Tours and activities you can book straight away', via:'Viator', aff:true, href:`https://www.viator.com/searchResults/all?text=${encodeURIComponent(q)}&pid=${VIATOR.pid}&mcid=${VIATOR.mcid}&medium=link&campaign=hurrah-app`}; };
 const mailMsg = (k, it) => `Hello,\n\n${askText(k, it)}\n\nThanks${(st.orgName || '').trim() ? `,\n${st.orgName.trim()}` : ''}`;
@@ -3310,8 +3310,13 @@ const ptEligible = (k, it) => { if (!it || it.kitty || it.meal || k === 'stay' |
    22:28: "make sure the rules are built so it's ready when the other affiliates are live"). Each has a server function
    that answers {products:[{title, url, from, rating, reviews, minutes}]}, or 503 {notSetUp:true} until its key is in
    Supabase: a partner that isn't set up is skipped. */
+/* B246 (Samuel, 21 Dec: Tiqets approved us, "Today"): Tiqets for museum, attraction and sight tickets. Its links carry only our
+   partner ID (the affiliate link rule: nothing about the person or the stag or hen do, and no campaign name). */
+const TQ_PID = 'hurrah.-192456';
+const tqTag = u => { try { const x = new URL(u); if (!/(^|\.)tiqets\.com$/.test(x.hostname)) return u; x.search = ''; x.searchParams.set('partner', TQ_PID); return x.toString(); } catch (e) { return u; } };
 const PARTNERS = [
- {id:'viator', name:'Viator', fn:'viator', ok:/^https:\/\/www\.viator\.com\//, tag:u => vtTag(u)}];
+ {id:'viator', name:'Viator', fn:'viator', ok:/^https:\/\/www\.viator\.com\//, tag:u => vtTag(u)},
+ {id:'tiqets', name:'Tiqets', fn:'tiqets', ok:/^https:\/\/www\.tiqets\.com\//, tag:u => tqTag(u), sub:'Tickets you can book straight away'}];
 /* GetYourGuide came out on 11 Dec: it won't give us search until the app has 100,000 visits or downloads a month. */
 /* 12 Dec (Samuel, item 461): GetYourGuide's search link, with our partner ID, where Viator has no match and for must-dos we
    couldn't find. No widgets (third-party code, unrelated listings). cmp tags the placement in GetYourGuide's reports. */
@@ -3332,9 +3337,9 @@ const ptSearch = async (P, k, it, qs, where) => { const out = [], seen = new Set
  for (const q of qs) { if (out.length >= 6 || (out.some(x => x.g === 2) && out.length >= 3)) break;
   const r = await fetchT(FN + P.fn, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({q, where, ...vtGeo(), n: 20})}, 15000).catch(() => null);
   const j0 = r ? await r.json().catch(() => ({})) : null; const j = P.fn === 'viator' ? vtSafe(j0) : j0;
-  if (j && j.notSetUp) return {state:'off', list:[], tried:[]};
+  if (j && (j.notSetUp || j.setup)) return {state:'off', list:[], tried:[]};
   if (!(j && Array.isArray(j.products))) continue; ok = true; tried.push(q); dest = dest || j.dest || null;
-  j.products.filter(x => x && x.title && P.ok.test(x.url || '')).map(x => ({...x, g: ptGrade(k, it, x.title)})).filter(x => x.g > 0).forEach(x => { if (!seen.has(x.url) && out.length < 8) { seen.add(x.url); out.push({...x, url: P.tag(x.url)}); } }); }
+  j.products.filter(x => x && x.title && P.ok.test(x.url || '') && !PDARK.test(x.title)).map(x => ({...x, g: ptGrade(k, it, x.title)})).filter(x => x.g > 0).forEach(x => { if (!seen.has(x.url) && out.length < 8) { seen.add(x.url); out.push({...x, url: P.tag(x.url)}); } }); }
  return {state: ok ? 'ok' : 'fail', list: ptSort(k, it, out), tried, dest}; };
 const vtLoad = (k, it) => { const k0 = k; const key = vtKey(k, it); const c = VTC[key]; if (c && (c.busy || Date.now() - c.t < 6 * 3600000)) return c;
  VTC[key] = {busy:true, t:Date.now(), res: c ? c.res : {}, list:c ? c.list : null, dest:c ? c.dest : null, tried:[]};
@@ -3362,7 +3367,7 @@ const mustConf = m => !!((st.d.mustSel || {})[m] || ((st.d.mustIntent || {})[m] 
 const ptRow = (k, P, c, row, sim) => { const it0 = item(k); const l = c.res[P.id].list.filter(p => sim || ptIsM(k, it0, p.g)); const lo = Math.min(...l.map(p => p.from || Infinity));
  if (sim) return row('star', `Something similar on ${P.name}`, `${l.length === 1 ? '1 option' : `${l.length} options`} like it in ${esc(vtWhere())}${isFinite(lo) ? `, from ${r0(lo)}` : ''}`, P.id === 'viator' ? `data-act="vtOpen" data-arg="${k}"` : `href="${esc(l[0].url)}" target="_blank" rel="sponsored noopener" data-bkaway="${k}|${P.name}" data-bktour="${esc(l[0].title)}"`);
  return P.id === 'viator' ? vtRows(k, it0, l, row)
-  : row('star', `Book on ${P.name}`, `${l.length === 1 ? '1 option' : `${l.length} options`} in ${esc(vtWhere())}${isFinite(lo) ? `, from ${r0(lo)}` : ''}`, `href="${esc(l[0].url)}" target="_blank" rel="sponsored noopener" data-bkaway="${k}|${P.name}"`); };
+  : row('star', `Book on ${P.name}`, esc([l[0].title, vtSub(l[0]), l.length > 1 ? `${l.length} options in ${vtWhere()}` : ''].filter(Boolean).join(' · ')), `href="${esc(l[0].url)}" target="_blank" rel="sponsored noopener" data-bkaway="${k}|${P.name}" data-bktour="${esc(l[0].title)}"`); };
 const bookRows0 = (k, it, row) => { if (fView() || !bookable(k, it) || isBkd(k, it)) return []; if (it.evWait && !it.ev) return []; const bo = bookOn(k, it); if (it.ev && it.ev.url) return [it.ev.src === 'skiddle' ? row('star', 'Book on Skiddle', `${evDay(it.ev.d)}${it.ev.t ? ' · ' + esc(it.ev.t) : ''} · ${esc(it.ev.v)}${it.ev.min ? ` · from £${Math.round(it.ev.min)}` : ''}`, `href="${esc(it.ev.url)}" target="_blank" rel="sponsored noopener" data-bkaway="${k}|Skiddle"`) : row('star', it.ev.src === 'f1' ? 'Book on the official F1 site' : 'Book on Ticketmaster', `${evDay(it.ev.d)} · ${esc(it.ev.v)} · ${evPx(it.ev)}`, `href="${esc(it.ev.url)}" target="_blank" rel="noopener"`)];
  if (bo && ptEligible(k, it) && bo.aff) { const c0 = vtLoad(k, it); const ord = ptMOrd(c0, k, it); const pl = ptPlace(k, it); if (c0.done && ord.length) return ord.map(P => ptRow(k, P, c0, row)).concat(pl && !(c0.list || []).some(p => p.g === 2) ? [row('mail', `Or book with ${esc(pl)} directly`, 'Write to them, or find their phone and website', `data-act="ctOpen" data-arg="${k}"`)] : []); }
  if (bo && bo.via === 'Viator') { const c = vtLoad(k, it); const l = c.list || []; const lo = Math.min(...l.map(p => p.from || Infinity));
