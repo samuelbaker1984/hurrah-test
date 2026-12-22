@@ -39,7 +39,7 @@ with sync_playwright() as p:
     # his own link and what he sees
     page.evaluate("__t.go('invite')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
-    ok(f"{hon}’s own link".lower() in v.lower() and "not to the group" in v, "The invite screen has his own link, sent to him on his own")
+    ok(f"{hon}’s own link".lower() in v.lower() and "on his own" in v, "The invite screen has his own link, sent to him on his own")
     page.evaluate("(() => { window.__shared = []; navigator.share = async d => { window.__shared.push(d.text); }; return true; })()")
     # B225 (19 Dec): what he sees is asked here first; until then his link shows only the dates and can't be sent
     ok(f"What should {hon} see?" in page.inner_text('#view') and page.locator('#view [data-act="shareHon"]').count() == 0 and page.evaluate("__t.honDatesOnly()"), "B225: Invite asks what he sees first; until then only the dates, and no send button")

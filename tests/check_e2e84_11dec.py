@@ -35,8 +35,8 @@ with sync_playwright() as p:
     # 453: the invite page says there are two links, before anything else
     page.evaluate("__t.st.date = null; __t.go('invite'); __t.render()"); page.wait_for_timeout(200)
     t = page.inner_text('#view')
-    ok(t.find('Two different links') > -1 and t.find('Two different links') < t.find('Your first name' if 'Your first name' in t else '1 · The group') and 'for the group chat' in t.lower() and 'only' in t, f"two links explained at the top ({t[:300]!r})")
-    box = page.evaluate("(() => { const el = [...document.querySelectorAll('#view .card')].find(c => c.innerText.includes('Two different links')); const r = el.getBoundingClientRect(); return r.bottom; })()")
+    ok(t.find('link is different') > -1 and t.find('link is different') < t.find('Your first name' if 'Your first name' in t else 'SHARE WITH EVERYONE ELSE') and 'group chat' not in t.lower() and 'only' in t, f"B255: the different link explained at the top, never 'group chat' ({t[:300]!r})")
+    box = page.evaluate("(() => { const el = [...document.querySelectorAll('#view .card')].find(c => c.innerText.includes('link is different')); const r = el.getBoundingClientRect(); return r.bottom; })()")
     ok(box < 800, f"the two-links box is on the first screen at 360x800 (ends at {box})")
     tap(page, '[data-act="invJump"]', wait=600)
     top_ = page.evaluate("document.getElementById('invHon').getBoundingClientRect().top")

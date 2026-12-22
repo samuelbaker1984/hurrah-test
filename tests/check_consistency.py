@@ -144,7 +144,7 @@ with sync_playwright() as p:
     nxt = page.locator('#view .btn:not([disabled])').filter(has_text=re.compile('invite|Next|Save|Continue', re.I))
     ok(nxt.count() > 0, "Can carry on with 1 weekend ticked")
     page.evaluate("__t.st.pollSaved = true; __t.st.invEdit = true; __t.go('invite')"); page.wait_for_timeout(300); inv = T(page) + ' ' + page.input_value('#invMsg')  # 10 Dec: the message opens with Change the message  # the message is now an editable box
-    ok('say if you can make it' in inv and 'which weekends' not in inv and '6 people in all' in inv,
+    ok('say if you can make it' in inv and 'which weekends' not in inv,  # B256 (22 Dec): the 'N people in all' line went with Who's answered until locking
        "Invite asks if they can make it (not which weekends) and says 6 people in all")
     ok(not re.search(r'\b(?:8|14) people\b', home + inv + playback), "No other group size appears")
     snaps = walk(page, range(1, 8), ORG, 'timeTo')
@@ -158,7 +158,7 @@ with sync_playwright() as p:
     ok(all('You offered 1 weekends' not in t for t in after) and (not after or any('You asked the group about' in t for t in after)),
        "Results after the date: 'You asked the group about …', not 'You offered 1 weekends'")
     sizes = sorted({int(m.group(1)) for k, n, t in snaps for m in re.finditer(r'(\d+) people in all', t)})
-    ok(sizes == [6], f"Every 'people in all' says 6 ({sizes})")
+    ok(sizes in ([], [6]), f"Every 'people in all' says 6 ({sizes})")
     ok(not errs, f"No page errors (group of 6): {errs}")
     b.close()
 

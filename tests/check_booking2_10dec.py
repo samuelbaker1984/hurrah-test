@@ -70,7 +70,7 @@ with sync_playwright() as p:
     ok(q.get('pid') == ['P00336572'] and q.get('mcid') == ['42383'] and q.get('campaign') == ['hurrah-app'] and 'sponsored' in (links.first.get_attribute('rel') or ''), f"Each tour links straight to it with our code ({h0[:140]})")
     ok('See more on Viator' in t, "See more on Viator")
     with page.context.expect_page() as pg:
-        links.nth(1).click()
+        page.locator('.sheet a[data-bktour="FUN Quad Mallorca"]').first.click()  # B269: rows are ranked across partners, so pick it by name
     pg.value.close(); page.wait_for_timeout(200)
     away = page.evaluate("__t.st.bkAway")
     ok(bool(away) and away['k'] == 'quad' and away['t'] == 'FUN Quad Mallorca', f"It notes the tour they picked ({away})")
@@ -85,7 +85,7 @@ with sync_playwright() as p:
     bi = page.evaluate("__t.st.bkInfo.quad")
     ok(bool(bi) and bi.get('via') == 'Viator' and bi.get('what') == 'FUN Quad Mallorca', f"Saved with the tour ({bi})")
     t = page.inner_text('.sheet')
-    ok('Booked on Viator' in t and 'FUN Quad Mallorca' in t and 'Book on Viator' not in t and 'Change the booking details' in t, "Booked: no more Book on Viator, Change the booking details")
+    ok('Booked on Viator' in t and 'FUN Quad Mallorca' in t and 'Book on Viator' not in t.replace('Booked on Viator', '') and 'Change the booking details' in t, "Booked: no more Book on Viator, Change the booking details")
 
     # B. A supplier with no partner: one Contact row, which opens the ways to reach them
     page.evaluate("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(200)

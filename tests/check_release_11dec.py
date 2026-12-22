@@ -33,10 +33,10 @@ with sync_playwright() as p:
     # lock: Sarah counted, not under "Not on the list"; she hasn't answered
     page.evaluate(f"__t.st.date = '{w0}'; __t.go('lock')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
-    nl = v[v.find('Not on the list'):].split('\n')[0] if 'Not on the list' in v else ''
+    nl = v[v.find('Not counted'):].split('\n')[0] if 'Not counted' in v else ''
     ok('Sarah' not in nl, f"435 Lock: Sarah isn't under Not on the list ({nl!r})")
     ok('Sarah goes free' in v and 'Sarah hasn’t said which weekends work yet' in v, "435 Lock: Sarah goes free, and hasn't said which weekends work yet")
-    ok('Priya (can’t make it)' in nl, "Lock: Priya is still under Not on the list")
+    ok(re.search(r'Priya[^;]*can’t make it', nl) is not None, "Lock: Priya is still under Not on the list")
     ok(f"{page.evaluate('__t.C().pay')} paying" in v and page.evaluate('__t.C().pay') == 2, "434 Lock: 2 paying, the same count")
 
     # photos preview: only Sarah and the people going, once each, no one made up

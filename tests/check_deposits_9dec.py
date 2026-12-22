@@ -42,7 +42,8 @@ with sync_playwright() as p:
     ok(each is not None and page.evaluate("__t.feeWhen()") == 'dep', "Split on: paid back with the deposit by default")
     fee = float(each.group(1)) if each else 0
     ok(abs(page.evaluate("__t.depOf()") - (fixed + fee)) < 0.01, f"...so each deposit is £{fixed} + £{fee}")
-    ok(page.evaluate("(() => { const v = document.querySelector('#view'); return v.scrollHeight <= v.clientHeight + 1; })()"), "Free vs Premium still fits on one screen")
+    bb = page.locator('#view [data-sheet="gpay"]').bounding_box()
+    ok(bb is not None and bb['y'] + bb['height'] <= page.viewport_size['height'], "B263: the Premium screen's main button stays on screen")
     tap(page, '#view [data-sheet="feeWhen"]', wait=300)
     sh = page.inner_text('.sheet')
     ok('When do friends pay you back?' in sh and 'With their deposit' in sh and 'With their balance' in sh and 'At settle up' in sh, "Change: deposit, balance or settle up")

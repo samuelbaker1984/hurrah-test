@@ -51,7 +51,7 @@ with sync_playwright() as p:
     ok(E("__t.allItems().filter(([k, it, d]) => it && (it.partner || it.local)).every(([k, it, d]) => !__t.busyDays().includes(d))"), "no partner or free extra goes on a packed day")
     # B33 (Samuel, 15 Dec 13:15): a list with no "we want" is still read part by part
     ms = E("__t.parse('Stag do in Prague. Pedalos, a good night out and a strip club. 10 lads, £500 budget in August.').must")
-    ok(all(x in ms for x in ['Night out', 'Pedalos', 'Strip club']) and len(ms) == 3, f"Pedalos, a night out and a strip club are all must-dos ({ms})")
+    ok(all(x in ms for x in ['Pedalos', 'Strip club']) and len(ms) == 2, f"Pedalos and a strip club are must-dos; the strip club covers the night out (B192, Samuel 22 Dec) ({ms})")
     ms = E("__t.parse(\"Tom’s stag! About 14 of us, Majorca in June, ideally Friday to Monday, flying from London. Budget about £350 each, including flights. He’d love quad biking. A few of the lads are worried about cost, so nothing silly.\").must")
     ok(ms == ['Quad biking'], f"no junk must-dos from the other parts of a brief ({ms})")
     # B34 (Samuel, 15 Dec 13:23): a big budget is used

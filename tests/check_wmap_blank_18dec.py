@@ -13,7 +13,7 @@ LD = '/tmp/leafdl/node_modules/leaflet/dist/'
 def leaf(route):
     u = route.request.url; f = u.split('/')[-1].split('?')[0]
     f = f.replace('.min.', '.'); path = LD + ('images/' + f if f.endswith('.png') else f)
-    if os.path.exists(path): route.fulfill(path=path)
+    if os.path.exists(path): route.fulfill(path=path, headers={"Access-Control-Allow-Origin": "*"})
     else: route.fulfill(status=404, body='')
 with sync_playwright() as p:
     b, page, errs = new_page(p)

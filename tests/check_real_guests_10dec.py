@@ -30,7 +30,7 @@ with sync_playwright() as p:
     ok(f"{n - 1} invited, including" in v and f"Waiting on the other {n - 1}" in v, f"Group counts everyone invited who hasn't answered ({n - 1})")
     page.evaluate("__t.go('invite')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
-    ok(f"0 answered · waiting on {n - 1}" in v and "Nobody yet" in v, f"Invite: 0 answered, waiting on {n - 1}, nobody listed")
+    ok('Who’s answered' not in v, "B256: Invite has no 'Who's answered' until the list is locked")
     ok("your first name" in v.lower(), "Invite asks the organiser's first name (for the friends' page)")
 
     # two friends answer
@@ -38,10 +38,11 @@ with sync_playwright() as p:
         {id:'m1', name:'Chris Evans', rsvp:'yes', answers:{weeks:{[w[0]]:'yes', [w[1]]:'no', [w[2]]:'maybe'}}},
         {id:'m2', name:'Priya', rsvp:'no', answers:{weeks:{[w[0]]:'no', [w[1]]:'no', [w[2]]:'no'}}}]; __t.render(); })()""")
     page.wait_for_timeout(200)
-    page.evaluate("__t.go('invite')"); page.wait_for_timeout(300)
+    page.evaluate("__t.st.locked = true; __t.go('invite')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
-    ok(f"2 answered · waiting on {n - 3}" in v and 'Chris Evans' in v and 'Priya' in v, "Invite: the two real names and 2 answered")
+    ok(f"2 answered · waiting on {n - 3}" in v and 'Chris Evans' in v and 'Priya' in v, "Invite after locking: the two real names and 2 answered")
     ok(page.evaluate("__t.R.invite().h.includes('>CE<')"), "Their initials, not slot codes")
+    page.evaluate("__t.st.locked = false; __t.render()")
     page.evaluate("__t.go('group')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
     ok('Chris Evans' in v and 'Priya' in v and 'Out' in v and f"Waiting on the other {n - 3}" in v, "Group: Chris in, Priya out, the rest counted")

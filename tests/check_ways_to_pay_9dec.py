@@ -270,7 +270,7 @@ with sync_playwright() as p:
     # Premium: £9.99, pay by bank first
     page.evaluate("__t.st.locked = false; __t.go('premium')"); page.wait_for_timeout(300)
     v = view(page)
-    ok('Friends pay you from their banking app, and it’s ticked off for you' in v and '£9.99' in v and '£14.99' not in v, "Premium page: paying from the banking app leads the table; £14.99")
+    ok('Friends pay you from their banking app' in v and '£9.99' in v and '£14.99' not in v, "Premium page: paying from the banking app comes first (when pay by bank is on); £9.99")
     page.evaluate("__t.sheet('upgrade')"); page.wait_for_timeout(300)
     sh = sheet(page)
     ok(sh.find('Friends pay you straight from their banking app, and it’s ticked off for you') > -1 and sh.find('Friends pay you straight') < sh.find('We email suppliers') and '£9.99' in sh, "Upgrade sheet: pay by bank is the first benefit; £9.99")

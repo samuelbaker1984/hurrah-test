@@ -69,14 +69,14 @@ with sync_playwright() as p:
     page.evaluate("__t.ACT.timeTo(2)"); page.wait_for_timeout(400)
     page.evaluate("__t.st.shared = false; __t.go('invite')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
-    ok('Not sent yet' in v and 'invited' not in v, "Invite before sharing: Not sent yet, not 0 of N invited")
+    ok('invited' not in v and 'Who’s answered' not in v, "Invite before sharing: no '0 of N invited', and no Who's answered until locked (B256)")
     ok('Done' not in v, "No Done button before sharing")
     no_old_domain(page, "Invite")
     ok('hurrahapp.com/j/' in v, "Invite link on hurrahapp.com")
     page.evaluate("__t.st.shared = true; __t.st.date = null; __t.st.honSees = __t.st.honSees || 'plan'; __t.render()"); page.wait_for_timeout(250)
     btns = page.evaluate("[...document.querySelectorAll('#view .btn')].map(b => b.innerText.trim())")
     # Samuel, 10 Dec: both links first (the group's, then the stag's own), then Done
-    ok('Done – go to my stag do' in btns and btns.index('Done – go to my stag do') > btns.index('Share it with the group again') and any(b.startswith('Send ') for b in btns[:btns.index('Done – go to my stag do')]), f"After sharing: both links, then Done – go to my stag do ({btns})")
+    ok('Done – go to my stag do' in btns and btns.index('Done – go to my stag do') > btns.index('Share it again') and any(b.startswith('Send ') for b in btns[:btns.index('Done – go to my stag do')]), f"After sharing: both links, then Done – go to my stag do ({btns})")
     tap(page, '#view [data-go="hub"]', wait=350)
     ok(page.evaluate("__t.st.screen") == 'hub', "Done goes to Home")
 

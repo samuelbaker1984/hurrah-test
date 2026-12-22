@@ -39,7 +39,7 @@ with sync_playwright() as p:
     page.evaluate("__t.st.d = Object.assign({}, __t.st.d || {}, {n: null}); __t.st.screen = 'premium'; __t.render()")
     page.wait_for_timeout(200)
     v = page.inner_text('#view')
-    ok("easy to share between your group" in v and "£9.99 for the whole" in v, "Premium page, group size unknown: the total, easy to share")
+    ok("£9.99 once" in v, "Premium page, group size unknown: £9.99 once (B263)")
 
     # 3. a real brief: 10 people, Amy goes free, so 9 pay
     page.evaluate("__t.st.screen = 'start'; __t.render()")
@@ -95,7 +95,7 @@ with sync_playwright() as p:
     page.evaluate("__t.st.screen = 'premium'; __t.render()")
     page.wait_for_timeout(200)
     v = page.inner_text('#view')
-    ok("£9.99 for the whole hen do (£1.11 each across 9)" in v,  # B57 (15 Dec): shorter line so the screen fits 360x800
+    ok("£9.99 once, or £1.11 each across the 9 paying" in v,  # B263 (22 Dec)  # B57 (15 Dec): shorter line so the screen fits 360x800
        f"Premium page: the split for the 9 paying ({re.search(r'£9.99[^.]*', v).group(0) if '£9.99' in v else 'none'})")
     page.evaluate("__t.sheet('upgrade')")
     page.wait_for_timeout(200)

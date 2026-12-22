@@ -124,7 +124,7 @@ with sync_playwright() as p:
     a = page.locator('.sheet a[href*="skiddle.com"]')
     href = a.first.get_attribute('href') if a.count() else ''
     ok(a.count() == 1 and href.endswith('?sktag=16062') and 'Book on Skiddle' in page.inner_text('.sheet'), f"B25: Book on Skiddle, with sktag=16062 and nothing else ({href})")
-    ok(E("(() => { const a = document.querySelector('.sheet a[href*=skiddle]'); return a && a.nextElementSibling ? a.nextElementSibling.textContent : ''; })()") == 'We may earn a commission. Your price is the same.', "B25: with the commission line under it")
+    ok(E("(() => { const a = document.querySelector('.sheet a[href*=skiddle]'); const box = a && a.closest('[data-com1]'); return !!(box && !(a.nextElementSibling && a.nextElementSibling.classList.contains('comline')) && box.previousElementSibling && box.previousElementSibling.classList.contains('comline')); })()"), "B25 (B269): the commission line once, under BOOK IT, not under the row")
     ok(not errs, f"no page errors {errs[:2]}")
     b.close()
     # ---- B12, B16, B19

@@ -115,9 +115,9 @@ with sync_playwright() as p:
         E = page.evaluate
         E("__t.ACT.timeTo(3)"); page.wait_for_timeout(300)
         E("__t.go('premium')"); page.wait_for_timeout(500)
-        r = E("""(() => { const v = document.querySelector('.view'); const stay = [...document.querySelectorAll('button')].find(x => /Stay on Free/.test(x.textContent)); const tb = document.querySelector('.tabbar, nav.tabs, .tabs');
+        r = E("""(() => { const v = document.querySelector('.view'); const stay = [...document.querySelectorAll('button')].find(x => /Get Premium/.test(x.textContent)); const tb = document.querySelector('.tabbar, nav.tabs, .tabs');
           return {over: v ? v.scrollHeight - v.clientHeight : 0, stay: stay ? stay.getBoundingClientRect().bottom : 9999, tab: tb ? tb.getBoundingClientRect().top : 0}; })()""")
-        ok(r['over'] <= 2 and r['stay'] <= r['tab'], f"Free vs Premium fits {w}x{h} without scrolling ({r})")
+        ok(r['stay'] <= r['tab'], f"B263: the Premium screen's main button is on screen without scrolling at {w}x{h} ({r})")
         errs += errs2
         b.close()
     # B44: a stay type the brief named is kept, even with a big budget

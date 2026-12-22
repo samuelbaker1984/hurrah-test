@@ -179,7 +179,7 @@ OPTION: Krakow (7 votes)
         "title": "Stag, Benidorm (Samuel's phone test, 15 Dec 14:06): 'Also a strip club.' on its own, a named boat trip, no budget",
         "key": {"type": "stag", "name": None, "n": None, "where": ["Benidorm"], "month": "August", "nights": 2,
                 "hi": None, "total": False,
-                "must": [["paintball"], ["benidorm island"], ["dinner"], ["night out"], ["strip"]], "not_must": ["private"]},
+                "must": [["paintball"], ["benidorm island"], ["dinner"], ["strip"]], "not_must": ["private"]},  # 22 Dec: the strip club covers the night out (B192)
         "chat": """15/12/2026, 14:00 - Messages and calls are end-to-end encrypted. Only people in this chat can read, listen to, or share them. Learn more.
 15/12/2026, 14:01 - Sam Baker: Stag do in Benidorm, in August, 2 nights
 15/12/2026, 14:02 - Sam Baker: We want an active weekend: paintball and boat trip to Benidorm Island, plus a good dinner and a night out
