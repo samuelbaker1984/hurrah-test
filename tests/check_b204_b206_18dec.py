@@ -39,19 +39,19 @@ with sync_playwright() as p:
     # B206: the Money tab opens with what's due
     E("__t.ACT.pTimeTo(3)"); page.wait_for_timeout(300); E("__t.tabTo('money')"); page.wait_for_timeout(250)
     t = page.inner_text('#view')
-    i_due, i_costs = t.find('DUE NOW') if 'DUE NOW' in t else t.find('Due now'), t.find('Your costs')
-    ok(i_due >= 0 and i_costs > i_due, "Money: what's due comes first, then Your costs")
-    ok('Pay £' in t and 'PayPal' in t and 'Monzo' in t and 'Revolut' in t and re.search(r'Due \w{3} \d+ \w{3}', t), "Money: the amount, the due date and the pay buttons")
-    ok(t.find('Bills') > i_costs and t.find('Kitty') > i_costs, "then Bills and Kitty, as before")
-    if page.locator('[data-act="pPaidTab"]').count():
-        tap(page, '[data-act="pPaidTab"]', wait=300)
-        t = page.inner_text('#view')
-        ok(E("__t.st.screen") == 'pmoney' and 'waiting for sam to confirm' in t.lower(), "I've paid keeps you on Money and says Sam will confirm")
-        ok(E(f"__t.st.balAmt[__t.me()]") is not None, "the amount said to be paid is kept")
-    else:
-        ok(True, "no I've paid button for this way to pay")
+    # Money tab v4 (22 Dec): the To pay now card first, then Your share; Bills and the kitty open on the trip
+    i_due, i_costs = t.find('To pay now'), t.find('YOUR SHARE') if 'YOUR SHARE' in t else t.find('Your share')
+    ok(i_due >= 0 and i_costs > i_due, "Money: what's due comes first, then Your share")
+    ok(re.search(r'To pay now\s+£[\d,.]+\s+to Sam by \w{3} \d+ \w{3}', t) and 'Pay with Monzo' in t and 'Pay with Revolut' in t and 'bank transfer' in t and 'PayPal' in t, "Money: the amount, the due date and the pay buttons")
+    ok('Bills and the kitty open here on the trip' in t, "Bills and Kitty: said where they'll be, before the trip")
+    # I've paid now asks the day paid first (B279/B280), checked in check_money_v4_22dec
+    tap(page, '#view .tickrow', wait=300)
+    tap(page, '.sheet [data-act="paidDay"][data-arg="today"]', wait=150); tap(page, '.sheet [data-act="paidYes"]', wait=300)
+    t = page.inner_text('#view')
+    ok(E("__t.st.screen") == 'pmoney' and 'told sam' in t.lower(), "I've paid keeps you on Money and says Sam will confirm")
+    ok(E(f"__t.st.balAmt[__t.me()]") is not None, "the amount said to be paid is kept")
     E("__t.ACT.pTimeTo(5)"); page.wait_for_timeout(300); E("__t.tabTo('money')"); page.wait_for_timeout(250)
-    ok('Due now' not in page.inner_text('#view') and 'DUE NOW' not in page.inner_text('#view'), "after the trip, nothing is due on Money")
+    ok('To pay now' not in page.inner_text('#view'), "after the trip, no To pay now card on Money (Settle up handles it)")
     ok(not errs, f"no page errors {errs[:2]}")
     b.close()
 print('ALL PASSED' if not FAILS else f'{len(FAILS)} FAILED')

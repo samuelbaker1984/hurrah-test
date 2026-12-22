@@ -107,7 +107,7 @@ with sync_playwright() as p:
     page.evaluate("(() => { const i = Object.keys(__t.st.dep).find(k => k !== 'SB' && __t.st.dep[k] !== 'paid') || 'LH'; __t.st.dep[i] = 'said'; __t.st.arg = i; })()")
     page.evaluate("__t.go('money')"); page.wait_for_timeout(300)
     m = V(page)
-    ok("Says they’ve paid – check your bank" in m and page.locator('[data-act="okDep"]').count() >= 1, "397: Who's paid shows 'Says they've paid – check your bank' with Confirm")
+    ok("CHECK YOUR BANK" in m.upper() and page.locator('[data-act="okPay"]').count() >= 1, "397 (Money tab v4): Check your bank lists who says they've paid, with It's in")
     # 389 no prices for the guest of honour when the group covers his share
     page.evaluate("__t.st.honPays = false; __t.st.asHon = true; __t.st.open = {0:true,1:true,2:true,3:true}; __t.tabTo('itin')"); page.wait_for_timeout(300)
     ok("£" not in V(page), "389: no prices in the guest of honour's view when the group covers his share")
@@ -137,7 +137,7 @@ with sync_playwright() as p:
     ok(why and why in b and "for friday tapas" in why.lower(), f"387: Bills says what you're owed is made of ({why})")
     if page.locator('[data-sheet="owedHow"]').count():
         tap(page, '[data-sheet="owedHow"]')
-        ok("What you’re owed" in body(page), "387: How it's worked out lists each person's lines")
+        ok(re.search(r"You’re owed £[\d,.]+", body(page)) is not None, "387: How it's worked out lists each person's lines")
     # 398 type the amount: real boxes, no sample bill
     page.evaluate("__t.ACT.timeTo(6)"); page.wait_for_timeout(500)
     page.evaluate("__t.ACT.openAdd()"); page.wait_for_timeout(300)

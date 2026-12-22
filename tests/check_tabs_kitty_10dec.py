@@ -54,7 +54,7 @@ with sync_playwright() as p:
     page.evaluate("__t.ACT.pTimeTo(3)"); page.wait_for_timeout(400)
     ok(tabs(page) == ['Home', 'Plan', 'Money', 'Photos'], f"friends get Home, Plan, Money, Photos ({tabs(page)})")
     tap(page, '.tabbar [data-tab="money"]', wait=300)
-    ok("Your costs" in page.inner_text('#view'), "a friend's Money starts with their costs")
+    ok("your share" in page.inner_text('#view').lower(), "a friend's Money starts with their costs (Your share, Money tab v4)")
     ok(not errs and not errs2, f"no page errors {(errs + errs2)[:2]}")
     b.close()
 

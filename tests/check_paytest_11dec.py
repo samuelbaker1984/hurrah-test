@@ -18,7 +18,7 @@ with sync_playwright() as p:
     ok('How people pay you' in v and page.locator('#view [data-sheet="payDet"]').count() >= 1, "419 Money tab: a 'How people pay you' card with Change")
     tab = re.search(r'(\d+) of (\d+) deposits paid', v)
     page.evaluate("__t.go('money')"); page.wait_for_timeout(300)
-    pg = re.search(r'Paid\s+(\d+) of (\d+)', page.inner_text('#view'))
+    pg = re.search(r'· (\d+) of (\d+) paid', page.inner_text('#view'))  # Money tab v4, 22 Dec
     c = page.evaluate("__t.C().pay")
     ok(tab and pg and tab.groups() == pg.groups() and int(tab.group(2)) == c, f"427 Money tab and money page show the same count, the organiser included ({tab and tab.group(0)} / {pg and pg.group(0)}, {c} paying)")
     page.evaluate("__t.sheet('acct')"); page.wait_for_timeout(300)

@@ -44,16 +44,17 @@ with sync_playwright() as p:
     v = page.inner_text('#view')
     # the money page made simple (Samuel, 10 Dec): what each pays, the deposit, the balance, who's paid, how it's worked out
     vl = v.lower()
-    idx = [vl.find(x) for x in ['each friend pays you', ': the deposit', ': the balance', 'who’s paid', 'how it’s worked out']]
-    ok(-1 not in idx and idx == sorted(idx), f"Money page in order: what each pays, the deposit, the balance, who's paid ({idx})")
+    # Money tab v4 (Samuel, 22 Dec): who needs checking, then the deposit or balance with everyone's status, then How it's worked out
+    idx = [vl.find(x) for x in ['\ndeposit\n', 'remaining balance', 'each · due', 'how it’s worked out']]
+    ok(-1 not in idx and idx == sorted(idx), f"Money page in order: deposit and balance switch, then How it's worked out ({idx})")
     ok('Remind anyone who hasn’t paid' not in v and 'Premium' not in v, "No Premium reminder switches on the money page")
-    mm = re.search(r'each friend pays you\s+£([\d,]+)', vl)
+    mm = re.search(r'how it’s worked out\s+£([\d,]+)(?:\.\d\d)? each', vl)
     fl = page.evaluate("__t.flPart()")
     lp = int(lock_price.replace(',', '')) if lock_price else None
     ok(mm and lp is not None and abs(int(mm.group(1).replace(',', '')) + fl - lp) <= 1, f"What each pays (plus their flights) matches the lock screen ({mm and mm.group(1)} + {fl} vs {lock_price})")
     tap(page, '#view [data-sheet="moneyHow"]', wait=300)
     sh = page.inner_text('.sheet')
-    ok('What each person pays' in sh and 'The deposit' in sh and 'The balance' in sh, "How it's worked out: one place, three answers")
+    ok('what each person pays' in sh.lower() and 'deposit' in sh.lower() and 'balance' in sh.lower() and 'the whole group' in sh.lower(), "How it's worked out: one place, three answers")
     page.evaluate("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(200)
     if page.locator('#view [data-act="nudge"]').count():
         tap(page, '#view [data-act="nudge"]', wait=300)
