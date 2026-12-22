@@ -114,4 +114,13 @@ with sync_playwright() as p:
     ok(w > 120, f"the Who's coming name box fills its row ({w:.0f} px)")
     ok(not errs, f"no page errors {errs[:2]}")
     b.close()
+
+# B255 (22 Dec, Samuel 12:57: build tonight): with no surprises the group's invite carries the stag's own code, for the join page's "Are you Tom?"
+with sync_playwright() as p:
+    b, page, errs = new_page(p)
+    E = page.evaluate
+    E("__t.ACT.timeTo(2)"); page.wait_for_timeout(300)
+    r = E("(() => { __t.st.honMode = 'none'; __t.st.honCode = 'hon987hon654'; const a = __t.invitePublic(); const h = __t.invitePublic('hon'); __t.st.honMode = 'some'; const c = __t.invitePublic(); return [a.oneLink, a.honCode, h.honCode || null, c.oneLink, c.honCode]; })()")
+    ok(r == [True, 'hon987hon654', None, False, None], f"one link: the group's invite has the stag's code; never his own invite, and not with surprises ({r})")
+    b.close()
 print("\n" + ("All passed" if not fails else f"{len(fails)} failed")); sys.exit(1 if fails else 0)

@@ -2164,6 +2164,7 @@ const invitePublic = who => { const fl = flPart(), dep = depOf(), sh = share(); 
   oneWeek:oneWk(), weeks:st.date ? [] : pollList().map(w => ({ id:w, label:wkLong(w) })), date:st.date ? wkLong(st.date) : null, by:st.by || null, people:N(), going:C().going, dateId:st.date || null, honPays:!!st.honPays,
   cost: forHon && !st.honPays ? null : { each:Math.round(sh + fl), weekend:Math.round(sh), flights:fl, deposit:dep > 0 ? Math.round(dep) : 0, rest:Math.round(Math.max(0, sh - Math.max(0, dep))), ownWay:!fl && !!(st.noFl && st.travel === 'own'), fewer: (() => { const f = fewerOf(); return f ? {n: f.n, each: f.each} : null; })() /* B264 */ },
   as: forHon ? 'honoree' : 'friend', free: forHon && !st.honPays, planHidden: hide,
+  oneLink: !forHon && oneLinkOn(), honCode: !forHon && oneLinkOn() && st.honCode ? st.honCode : null, /* B255: with no surprises, the join page asks "Are you Tom?" and sends him to his own link */
   stay: hide ? null : item('stay') ? item('stay').n : null,
   plan: hide ? [] : DAYS().map(([d], di) => ({ day:d, items:dayItems(di).filter(([k]) => k !== 'stay').map(([k, it]) => forHon && surpOf(k, it) ? 'A surprise' : it.n.replace(', then fly home', '')) })) }; };
 const invKey = () => st.date ? 'date:' + st.date : oneWk() ? 'one' : 'poll';
