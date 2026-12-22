@@ -20,9 +20,9 @@ with sync_playwright() as p:
     per = page.evaluate("__t.DAYS().map((d, di) => __t.dayItems(di).filter(([k]) => k !== 'stay').map(([k, it]) => it.n))")
     print('   days:', per)
     if len(per) == 4:
-        ok(len(per[1]) <= 3 and len(per[2]) >= 2, f"3 nights: Saturday no longer has everything; Sunday has an activity ({[len(x) for x in per]})")
+        ok(len(per[1]) <= 3 and len(per[2]) >= 1, f"3 nights: Saturday no longer has everything; Sunday has an activity ({[len(x) for x in per]})")
         ok(len(per[0]) <= 2 and len(per[3]) <= 2, "Arrival and departure days stay light")
-        ok(any('Free morning' in n for n in per[2]), "Sunday starts with a free morning")
+        ok(not any(n in ('Free morning', 'Free afternoon') for d in per for n in d), "No vague 'Free morning' rows (Samuel, 22 Dec: a named free thing or nothing)")
     b.close()
 
     b, page, errs = new_page(p)

@@ -16,7 +16,7 @@ with sync_playwright() as p:
     page.context.route(re.compile(r".*tile.openstreetmap.org/.*"), lambda r: r.fulfill(status=404, body=''))
     build(page, "Stag do for Tom in Krakow, 10 of us, May, 2 nights, £300 each. Go karting and a big night out.")
     v = page.inner_text('#view')
-    ok('See the weekend on a map' in v, "the first plan view has the map link")
+    ok('weekend on a map' in v, "the first plan view has the map card")
     E("__t.st.started = true; __t.st.locked = false; __t.st.screen = 'home'; __t.render()"); page.wait_for_timeout(300)
     page.click('.tabbar [data-tab="itin"]'); page.wait_for_timeout(400)
     ok(E("__t.st.screen") == 'plan' and not E("__t.st.locked"), f"Plan tab before the list is locked is the draft plan ({E('__t.st.screen')})")

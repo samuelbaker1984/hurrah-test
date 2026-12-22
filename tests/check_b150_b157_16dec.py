@@ -31,7 +31,7 @@ def settle(page, E):
     page.wait_for_timeout(1500)
 AUDIT = """(() => { const b = __t.planBudget(), sh = __t.share(); const inP = __t.allItems().map(([k, it]) => [it.n0 || it.n, it.aff && it.aff.title].filter(Boolean).join(' ')); const L = []; Object.values(__t.ALTC || {}).forEach(c => (c.list || []).forEach(x => L.push(x)));
   const last = __t.DAYS().length - 1; const room = __t.DAYS().map((d, di) => __t.dayCap(di) - __t.dayLoad(di)); const pN = di => __t.dayItems(di).filter(([k, it]) => it.partner).length;
-  const fit = L.filter(x => !inP.some(t => __t.sameAct(t, x.title) || t === x.title) && sh + (+x.from || 0) <= b + 1 && room.some((r, di) => di !== last && (di !== 0 || (!pN(0) && (x.minutes || 120) <= 120)) && pN(di) < 3 && r >= (x.minutes || 120) / 60 + 0.5));
+  const fit = L.filter(x => !inP.some(t => __t.sameAct(t, x.title) || t === x.title) && sh + (+x.from || 0) <= b + 1 && room.some((r, di) => di !== last && (di !== 0 || (!pN(0) && (x.minutes || 120) <= 120)) && pN(di) < 3 && __t.dayItems(di).filter(([k, it]) => __t.bigIt(k, it)).length < 2 && r >= (x.minutes || 120) / 60 + 0.5)); /* Samuel, 22 Dec: at most two big activities a day */
   return {b, sh: Math.round(sh), pct: Math.round(sh / b * 100), fit: fit.map(x => x.title), seen: L.length}; })()"""
 with sync_playwright() as p:
     b, page, errs = new_page(p)

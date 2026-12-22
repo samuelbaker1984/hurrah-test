@@ -41,7 +41,7 @@ with sync_playwright() as p:
     sh0 = E("Math.round(__t.share())"); bud = E("__t.planBudget()")
     ok((len(added) >= 1 or (bud and sh0 > bud * 1.1)) and not any(re.search(r'photo|driver', t, re.I) for t in added), f"a plan with room gets a Viator group activity, unless it's more than 10% over budget (B118, B124) ({added}, £{sh0} of £{bud})")
     # B124 (16 Dec): this Belfast plan is more than 10% over its £250 budget, so the newest partner pick comes out first
-    dr = E("__t.st.partnerDropped || []"); inplan = E("__t.allItems().filter(([k, it]) => it.partner).map(([k, it]) => it.n)")
+    dr = E("__t.st.partnerDropped || []"); inplan = E("__t.allItems().filter(([k, it]) => it.partner).flatMap(([k, it]) => [it.n, it.aff && it.aff.title].filter(Boolean))")  # a pub crawl can be the night out's pick (nightEv)
     ok(all(t in inplan or t in dr for t in added), f"each pick is in the plan, or taken out first because the plan is over 10% above budget ({inplan}, {dr})")
     # B106
     loc = E("__t.DAYS().flatMap((d, di) => (__t.st.added[di] || []).filter(x => /Free|Known for/.test([].concat(x.s || []).join(' '))).map(x => ({di, n: x.n, h: x.h || x.dur || null})))")

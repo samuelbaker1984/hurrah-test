@@ -81,7 +81,7 @@ with sync_playwright() as p:
             ok(has and E("__t.st.screen") in ('money', 'pmoney', 'moneyTab'), f"{who or 'organiser'}: {sub} has a back button to Money ({E('__t.st.screen')})")
     E("__t.st.viewAs = null; __t.render()"); page.wait_for_timeout(300)
     E("__t.ACT.timeTo(1)"); page.wait_for_timeout(300); E("__t.go('itin')"); page.wait_for_timeout(300)
-    ok('See the weekend on a map' in page.inner_text('#view'), "the itinerary links to the map")
+    ok('weekend on a map' in page.inner_text('#view'), "the itinerary links to the map")
     ok(not errs, f"no page errors {errs[:2]}")
     b.close()
 print('ALL PASSED' if not FAILS else f'{len(FAILS)} FAILED')

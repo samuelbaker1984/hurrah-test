@@ -119,8 +119,11 @@ with sync_playwright() as p:
     # friends see the times, and whether they're confirmed, without the booking stages
     tap(page, '#view [data-sheet="seeAs"]', wait=300)
     tap(page, '.sheet [data-act="seeFriend"]', wait=300)
-    page.evaluate("__t.ACT.itDay(2)"); page.wait_for_timeout(300)
-    v = page.inner_text('#view')
+    v = ''
+    for dd in range(4):  # the example's Sunday "Free morning" is no longer shown (Samuel, 22 Dec: never a vague free slot), so look for the day with an "About" time
+        page.evaluate(f"__t.ACT.itDay({dd})"); page.wait_for_timeout(300)
+        v = page.inner_text('#view')
+        if 'About' in v and 'times aren' in v: break
     ok('“About” times aren’t confirmed yet.' in v and 'Waiting for a reply' not in v and 'Asked ' not in v, "As a friend: About times, no booking stages")
     tap(page, '#view [data-act="seeMine"]', wait=300)
 

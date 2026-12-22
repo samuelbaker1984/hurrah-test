@@ -141,7 +141,7 @@ with sync_playwright() as p:
     row.scroll_into_view_if_needed(); row.click(); page.wait_for_timeout(600)
     txt = page.locator('.sheet').first.inner_text() if page.locator('.sheet').count() else ''
     ok(page.evaluate("__t.st.sheet") == "pedit" and "not what you meant?" not in txt.lower() and "Yes, that" not in txt, "B80 (15 Dec): tapping it opens the item page with no confirm step")
-    ok("Find another thing to do" in txt or "Find another place" in txt, "changing it is through Find another")
+    ok("Find another thing to do" in txt or "Find another place" in txt or "HELP US FIND IT" in txt.upper(), "changing it is through Find another (or, for a must-do we couldn't find, Help us find it: Samuel, 22 Dec, nothing made up)")
     ok("Europcar" not in txt, "the non-activity place isn't offered as an activity")
     its2 = items(page)
     pot = [x for x in its2 if x["k"] == pk]
