@@ -101,6 +101,9 @@ with sync_playwright() as p:
     ok((f"We email the {mN} place" in v) if mN else ('We email' not in v), f"B263 C: the email line counts only places we'd email directly ({mN}; {partner} booked through partners)")
     bb = page.locator('#view [data-sheet="gpay"]').bounding_box()
     ok(bb and bb['y'] + bb['height'] <= 800, "B263 B: the main button on screen at 360x800")
+    # terms (Samuel, 23 Dec 11:49): the right-to-cancel sentence above the buy button, before payment, on screen with it
+    pc = page.locator('#view #premCancel')
+    ok(pc.count() == 1 and 'lose your 14-day right to cancel' in pc.inner_text() and pc.bounding_box()['y'] < bb['y'] and pc.bounding_box()['y'] >= 0, "Terms: 'Premium starts as soon as you buy it…' above the buy button, in view")
     E("__t.st.pass = false; __t.st.offSeen = {}; __t.go('bookings')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
     ok(('Premium can email' in v) == (mN > 0), "B263: the Bookings offer only when there are places to email")
