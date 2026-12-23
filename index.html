@@ -3595,7 +3595,38 @@ const sbRows = (k, it, row) => { if (!isSpa(k, it)) return []; const T = sbTown(
   `${T.near ? `In ${esc(ucw(T.town))}, about ${T.near} minutes away · ` : d[7] ? `In ${esc(d[7])} · ` : ''}Spa day from £${d[3]} each${d[6] ? ` (was £${d[6]})` : ''} · guide price, checked ${sbDay(d[5])}. The price on Spabreaks.com is the one you pay`,
   `href="${esc(sbDealUrl(d))}" target="_blank" rel="sponsored noopener" data-bkaway="${k}|Spabreaks.com" data-spadeal="${d[0]}"`)); };
 const sbRow = (k, it, row) => sbRows(k, it, row)[0] || null;
-const bookRows = (k, it, row) => { const r = bookRows0(k, it, row); if (fView() || isBkd(k, it)) return r; const sb = sbRows(k, it, row); /* also when no spa was found: Spabreaks is then the way to find one */ if (!sb.length) return r; return st.d.type === 'hen' ? sb.concat(r) : r.concat(sb); };
+/* B267 (Samuel, 23 Dec 08:36: build it now; Awin merchant 86769, 9%, 30-day cookie; its terms of 15 Jul 2024 allow direct
+   links and app traffic and set no rule on click references). Lovetovisit sells UK attraction, show and experience tickets.
+   It has no feed and no town pages: its pages are by kind, UK-wide, and the visitor chooses a location there (checked 23 Dec).
+   So (Samuel's pop-up, 23 Dec): a row only when the thing's own words match one of its kinds exactly, UK trips only, after
+   Viator and Tiqets, "[Kind] on Lovetovisit" with "Choose [town] on their page"; London shows go to West End shows, musicals
+   or plays. Never their wording, listings or prices (their clause 3.3.2), and no price on the row (3.5: our estimate beside
+   their link could read as their price). Never anything suggesting we're official or part of Lovetovisit (1.2.2). The link
+   carries only our publisher ID and a fixed placement word (the affiliate link rule). Booked there, it's never followed up
+   with the supplier (3.1.2): a booked thing shows no contact rows, and Premium never emails it. */
+const LTV_MID = 86769;
+const LTV_PAGE = s => `https://www.lovetovisit.com/things-to-do/attractions/${s}`;
+/* [words in the thing's own name, page, label]; checked on lovetovisit.com 23 Dec. London-only kinds first. */
+const LTVK_LDN = [[/\bmusicals?\b/, 'musicals', 'Musicals'], [/\b(?:a |the )?play\b(?! ?(?:fight|area|park|station|golf))/, 'plays', 'Plays'], [/\bwest end\b|\btheatre\b|\btheater\b|\bshow\b(?! ?(?:jumping|home))/, 'west-end-shows', 'West End shows']];
+const LTVK = [[/\bescape rooms?\b|\bescape game\b/, 'escape-rooms', 'Escape rooms'], [/\bpaintball/, 'paintballing', 'Paintballing'], [/\bzip ?(?:line|wire|world)/, 'zip-world', 'Zip World'],
+ [/\bstadium tour|\bground tour/, 'stadium-tours', 'Stadium tours'], [/\bfood (?:tour|crawl|walk)|\bfood and drink tour|\bfood & drink tour/, 'food-and-drink-tours', 'Food and drink tours'],
+ [/\bboat (?:trip|tour|party|cruise)|\briver (?:cruise|tour|trip)|\bcanal (?:boat|cruise)|\bcruise\b/, 'boat-trips-and-cruises', 'Boat trips and cruises'], [/\bwalking tour|\bghost (?:tour|walk)|\bhistory walk/, 'walking-tours', 'Walking tours'],
+ [/\bbus tour|\bopen[- ]top bus/, 'bus-tours', 'Bus tours'], [/\b(?:crazy|mini|adventure) golf/, 'adventure-golf', 'Adventure golf'], [/\btheme park/, 'theme-parks', 'Theme parks'], [/\bwater ?park/, 'water-parks', 'Water parks'],
+ [/\bindoor climbing\b|\bclimbing wall|\bbouldering\b/, 'indoor-climbing', 'Indoor climbing'], [/\btrampolin/, 'trampolines', 'Trampoline parks'], [/\bimmersive\b/, 'immersive-experiences', 'Immersive experiences'],
+ [/\bcomedy\b|\bstand[- ]?up\b/, 'comedy-events', 'Comedy nights'], [/\bcandlelight concert/, 'candlelight-concerts', 'Candlelight concerts'], [/\bcircus\b/, 'circuses', 'Circuses'],
+ [/\bwater ?sports?\b|\bwakeboard|\bpaddle ?board|\bkayak/, 'watersports', 'Watersports']];
+const ltvLdn = () => /^(?:central )?london$/i.test(String(townOf() || st.d.where || '').trim());
+const ltvKind = (k, it) => { if (!it || it.kitty || it.meal || it.free || it.i === 'bed' || /^(stay|dinner|tapas|brunch|night|club|bars?|lunch|first)/.test(KB(k)) || !isUK()) return null;
+ const t = [it.mm, it.n0, it.ph ? '' : it.n, it.q].filter(Boolean).join(' ').toLowerCase(); if (!t || /strip club|lap danc|stripper|butler/.test(t)) return null;
+ const cm = LTVK.find(K => K[1] === 'comedy-events'); if (cm[0].test(t)) return cm;
+ if (ltvLdn() && !/\bdrag\b|cabaret|burlesque|magic/.test(t)) for (const K of LTVK_LDN) if (K[0].test(t)) return K;
+ for (const K of LTVK) if (K[0].test(t)) return K; return null; };
+const ltvUrl = (K, it) => awinUrl(LTV_MID, LTV_PAGE(K[1]), K[1] === 'west-end-shows' || K[1] === 'musicals' || K[1] === 'plays' || K[1] === 'comedy-events' ? (it.must ? 'show-mustdo' : 'show-idea') : (it.must ? 'attraction-mustdo' : 'attraction-idea'));
+const ltvRows = (k, it, row) => { const K = ltvKind(k, it); if (!K) return []; const town = ucw(String(townOf() || st.d.where || '').trim()); const ldnShow = LTVK_LDN.includes(K);
+ return [row('star', `${K[2]} on Lovetovisit`, ldnShow ? 'Tickets for shows in London’s West End' : `Lovetovisit lists them across the UK. Choose ${esc(town)} on their page`, `href="${esc(ltvUrl(K, it))}" target="_blank" rel="sponsored noopener" data-bkaway="${k}|Lovetovisit"`)]; };
+/* after the partners' rows and before any "Contact" or "Or book with … directly" row */
+const ltvIn = (rows, lt) => { if (!lt.length) return rows; const i = rows.findIndex(x => /data-act="ctOpen"/.test(x)); return i < 0 ? rows.concat(lt) : rows.slice(0, i).concat(lt, rows.slice(i)); };
+const bookRows = (k, it, row) => { const r0 = bookRows0(k, it, row); if (fView() || isBkd(k, it)) return r0; const r = ltvIn(r0, ltvRows(k, it, row)); const sb = sbRows(k, it, row); /* also when no spa was found: Spabreaks is then the way to find one */ if (!sb.length) return r; return st.d.type === 'hen' ? sb.concat(r) : r.concat(sb); };
 const vtView = (k, it, row) => { const c = vtLoad(k, it); const all = c.list || []; const pl = ptPlace(k, it); const bo = bookOn(k, it);
  const m = all.filter(p => ptIsM(k, it, p.g)); const ours = it.aff ? m.filter(p => p.url === it.aff.url).concat(m.filter(p => p.g === 2 && pl && p.url !== it.aff.url)) : m.filter(p => p.g === 2 && pl); const rest = (m.length ? m.filter(p => !ours.includes(p)).concat(all.filter(p => !ptIsM(k, it, p.g))) : all).slice(0, 5 - Math.min(ours.length, 3));
  const pr = p => row('star', esc(p.title), esc([p.from ? `From ${r0(p.from)}` : '', p.rating ? `${(+p.rating).toFixed(1)} stars (${p.reviews} review${p.reviews === 1 ? '' : 's'})` : '', durTxt(p.minutes)].filter(Boolean).join(' · ')), `href="${esc(p.url)}" target="_blank" rel="sponsored noopener" data-bkaway="${k}|Viator" data-bktour="${esc(p.title)}"`);
