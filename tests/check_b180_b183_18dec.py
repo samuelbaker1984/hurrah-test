@@ -37,7 +37,7 @@ with sync_playwright() as p:
     ok(len(r) == len(D['bath']) and all(link_ok(u, ids) for u in hrefs(r)), f"Bath: one row per deal, each with the Deal ID as clickref, the deal page and ito, nothing else ({hrefs(r)[:1]})")
     ok(all('rel="sponsored' in h and 'target="_blank"' in h for h in r), "every Spabreaks link is sponsored (commission line) and opens in the browser on a tap")
     t = re.sub('<[^>]+>', ' ', r[0])
-    ok('Macdonald Bath Spa Hotel' in t and 'Spa day from £49 each' in t and 'guide price, checked 17 Dec' in t and 'The price on Spabreaks.com is the one you pay' in t, f"name and price as Spabreaks shows them, dated, Spabreaks' price is the one you pay ({t[:160]})")
+    ok('Macdonald Bath Spa Hotel' in t and 'Spa day from £49 each' in t and 'guide price, checked 23 Dec' in t and 'The price on Spabreaks.com is the one you pay' in t, f"name and price as Spabreaks shows them, dated, Spabreaks' price is the one you pay ({t[:160]})")
     r = rows_for('York', {'n': 'Spa day', 'mm': 'Spa day', 'must': True})
     ok(any('£50.16 each (was £88)' in h for h in r) and any('In Escrick' in h for h in r), "an offer shows its old price as Spabreaks does; a venue outside the town says where")
     all_ids = {d[0] for v in D.values() for d in v}
@@ -57,15 +57,15 @@ with sync_playwright() as p:
     # B182: Blackpool's own page; Bournemouth (Dorset page) has no deals yet
     r = rows_for('Blackpool', {'n': 'Spa day', 'mm': 'Spa day', 'must': True})
     ok(len(r) >= 2 and all(link_ok(u, {d[0] for d in D['blackpool']}) for u in hrefs(r)), "B182: Blackpool gets its deals")
-    ok(E("__t.SPADEALS.bournemouth") == [], "B182: Bournemouth is a town (Dorset page), deals to come from the research task")
-    # B183: Harrogate uses Leeds (about 20 minutes), named; Liverpool (no deals, nothing within 30 minutes) gets no row
+    ok(len(E("__t.SPADEALS.bournemouth")) == 3, "B182: Bournemouth is a town with its deals (added 23 Dec by the research task)")
+    # B183: Harrogate uses Leeds (about 20 minutes), named; Nottingham (no deals, nothing within 30 minutes; Liverpool got deals on 23 Dec) gets no row
     sent.clear()
     r = rows_for('Harrogate', {'n': 'Spa day', 'mm': 'Spa day', 'must': True})
     ok(len(r) >= 1 and all('In Leeds, about 20 minutes away' in h for h in r) and all(link_ok(u, {d[0] for d in D['leeds']}) for u in hrefs(r)), f"B183: Harrogate uses Leeds and says so ({re.sub('<[^>]+>', ' ', r[0])[:80] if r else ''})")
-    r = rows_for('Liverpool', {'n': 'Spa day', 'mm': 'Spa day', 'must': True}); page.wait_for_timeout(800)
-    ok(r == [], "B183: Liverpool has no deals yet and no town within 30 minutes: no row, never an empty search")
+    r = rows_for('Nottingham', {'n': 'Spa day', 'mm': 'Spa day', 'must': True}); page.wait_for_timeout(800)
+    ok(r == [], "B183: Nottingham has no deals yet and no town within 30 minutes: no row, never an empty search")
     body = [json.loads(x) for x in sent if x]
-    ok({'town': 'Harrogate'} in body and {'town': 'Liverpool'} in body and all(set(x) == {'town'} for x in body), f"B183: only the town's name is sent ({body})")
+    ok({'town': 'Harrogate'} in body and {'town': 'Nottingham'} in body and all(set(x) == {'town'} for x in body), f"B183: only the town's name is sent ({body})")
     r = rows_for('Prague', {'n': 'Spa day', 'mm': 'Spa day', 'must': True})
     E("__t.st.d.uk = false")
     ok(E("__t.sbRows('m0', {n:'Spa day', mm:'Spa day', must:true}, (i,t,s,a)=>a)") == [], "abroad: no Spabreaks row")
