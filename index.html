@@ -2281,7 +2281,7 @@ const pchip = (state, text) => { const c = {done:['#DDF6E7','#08603F','#0E9F55']
 const depDueOff = () => dueOff() - 28;
 const moneyOf = i => { const d = st.dep[i], b = st.bal[i], bal = balOf(); const trip = ['trip','after'].includes(st.stage);
  const its = [[`Deposit`, depOf(), d === 'paid' ? 'paid' : d === 'said' ? 'said' : 'due', depDueOff()], [`Balance`, ['paid','said'].includes(b) ? balPaidOf(i) : bal, b === 'paid' ? 'paid' : b === 'said' ? 'said' : st.balReq ? 'due' : 'later', dueOff()]];
- if (trip) PAYS().filter(p => p.from === i).forEach(p => { const kt = p.how.some(([t]) => /^Kitty/.test(t)), bl = p.how.some(([t]) => !/^Kitty/.test(t)); its.push([`${kt && bl ? 'Bills and kitty' : kt ? 'Kitty money' : 'Bills'}: to ${p.to === youId() ? 'you' : nmP(p.to)}`, p.g, setl(p.id) === 'done' ? 'paid' : 'due', null]); });
+ if (trip) PAYS().filter(p => p.from === i).forEach(p => { const kt = p.how.some(([t]) => /^Kitty/.test(t)), bl = p.how.some(([t]) => !/^Kitty/.test(t)); its.push([`${kt && bl ? 'Bills and kitty' : kt ? 'Kitty money' : 'Bills'}: to ${p.to === youId() ? 'you' : nmP(p.to)}`, p.g, setl(p.id) === 'done' ? 'paid' : 'due', null, p.id]); });
  const paid = p2(its.filter(x => x[2] === 'paid').reduce((a, x) => a + x[1], 0)), due = p2(its.filter(x => ['due','said'].includes(x[2])).reduce((a, x) => a + x[1], 0));
  const dates = its.filter(x => ['due','said'].includes(x[2]) && x[3] != null).map(x => x[3]); const by = dates.length ? Math.min(...dates) : null;
  return { its, paid, due, by, said: d === 'said' }; };
@@ -4256,6 +4256,10 @@ SH.balWhy = () => { const kc = kcOf(); return `${rsHead('How the balance is work
 SH.owedHow = () => { const R_ = owedRows(); const tot = owedToYouG(); return `${rsHead(`You’re owed ${G2(tot)}`, R_.length === 1 ? `From ${esc(PN(R_[0].from))}, one payment.` : `From ${plW(R_.length, 'person', 'people')}, one payment each.`)}<div class="rsstack">${R_.map(p => rsCard(`What ${esc(PN(p.from))} pays you`, p.how.map(([t, e], j) => rsRow(j ? (e < 0 ? '−' : '+') : (e < 0 ? '−' : ''), esc(whoLbl(t)), e)).join('') + rsTot(`${esc(PN(p.from))} pays you`, p.g))).join('')}${R_.length > 1 ? rsCard('In all', R_.map((p, j) => rsRow(j ? '+' : '', esc(PN(p.from)), p.g)).join('') + rsTot('You’re owed', tot)) : ''}</div><button class="btn ghost sm" data-close>Close</button>`; };
 /* B283.6: the kitty, one person at a time; "paid into the kitty, whole trip" (Samuel 18:15: "put in" reads as one payment) */
 SH.kbal = () => `<h2>Each person’s balance</h2><p class="sub">Tap a name to see how it’s worked out.</p><div class="card" style="padding:4px 16px;background:var(--bg)">${kittyIn().map(i => `<button class="row between" style="width:100%;text-align:left;padding:10px 0;border-top:1px solid #EFEDF4" data-sheet="kperson" data-arg="${i}"><span class="row" style="gap:10px">${av(i, 32)}<span class="t" style="font-size:15px">${esc(nmP(i))}</span></span><span class="row" style="gap:6px"><b>${kBal(i) < 0 ? '−' : ''}${E2(Math.abs(kBal(i)))}</b>${I('arrow', 16)}</span></button>`).join('')}</div><button class="btn ghost sm" data-close>Close</button>`;
+/* B286 (financial check, 22 Dec): a friend's "Bills and kitty: to Sam" row opens how it's worked out, as a running sum */
+SH.pPayHow = () => { const p = PAYS().find(x => x.id === st.arg); if (!p) return '<h2>Already settled</h2><button class="btn ghost sm" data-close>Close</button>'; const toMe = p.to === me(); const other = toMe ? p.from : p.to; const on = esc(nmP(other));
+ const lines = p.how.map(([t, v], n) => rsRow(n === 0 ? '' : (v < 0 ? '−' : '+'), esc(t), v)).join('');
+ return `${rsHead(toMe ? `What ${on} pays you` : `What you pay ${on}`, 'Each bill and the kitty, worked out to the penny.')}<div class="rsstack">${rsCard('', lines + rsTot(toMe ? `${on} pays you` : `You pay ${on}`, p.g))}</div><p class="s">One payment covers it all, in Settle up.</p><button class="btn ghost sm" data-close>Close</button>`; };
 SH.kperson = () => { const i = st.arg; const nm = esc(nmP(i)); const sp = kSpends(); const inOn = sp.filter(x => (kWho(x) || []).includes(i)); const out = sp.filter(x => !(kWho(x) || []).includes(i));
  const lines = inOn.map(x => { const n = Math.max(1, (kWho(x) || []).length); return [x.t, p2(x.e / n), `${E0(x.e)} split ${plW(n, 'way', 'ways')}`]; });
  const paid = kPaid(i), bal = p2(kBal(i)); const diff = p2(paid - lines.reduce((a, x) => a + x[1], 0) - bal);
@@ -4284,7 +4288,7 @@ const pShareSum = () => { if (!st.locked || !payIds().includes(me())) return '';
  const trip = ['trip','after'].includes(st.stage); const m = moneyOf(me()); const bills = m.its.filter(x => /^(Bills|Kitty)/.test(x[0]));
  return `<div class="sumblock"><div class="row between" style="align-items:baseline;padding-bottom:6px"><p class="k" style="margin:0">Your share</p><p class="d" style="font-size:20px;margin:0">${G2(share())}</p></div>
 ${row('Deposit', depOf(), st_(dS, depDueOff()))}${row('Remaining balance', ['paid','said'].includes(bS) ? balPaidOf(me()) : balOf(), st_(bS, dueOff(), st.balReq ? '' : `${nm} asks for it nearer the time`))}
-${bills.map(x => row(esc(x[0]), x[1], x[2] === 'paid' ? `<span class="rsok">${I('check', 14)}Paid</span>` : '<span class="muted">Due now · in Settle up</span>')).join('')}
+${bills.map(x => { const pid = x[4]; const r0_ = row(esc(x[0]), x[1], x[2] === 'paid' ? `<span class="rsok">${I('check', 14)}Paid</span>` : '<span class="muted">Due now · in Settle up</span>'); return pid ? r0_.replace('<div class="sumrow">', `<button class="sumrow" style="width:100%;text-align:left" data-sheet="pPayHow" data-arg="${esc(pid)}">`).replace(/<\/div>$/, '</button>') : r0_; }).join('')}
 <button class="sumrow" style="width:100%;text-align:left" data-sheet="moneyHow"><span class="t" style="color:var(--violet);font-size:15px">How ${G2(share())} is made up</span>${I('arrow', 16)}</button>
 <p class="s" style="margin:6px 0 0">${saving() >= 0.5 ? `Costs came in under the plan: ${G2(saving())} less for you. ` : ''}${flPart() ? 'Flights aren’t included: everyone books their own. ' : ''}${trip ? '' : 'Bills and the kitty open here on the trip.'}</p></div>`; };
 R.pmoney = () => { const trip = ['trip','after'].includes(st.stage);
@@ -4302,6 +4306,26 @@ SH.bankPay = () => { const k = st.arg; const d = payDetFor('SB', true) || {}; co
 const sayingPaid = () => payIds().filter(i => i !== 'SB' && (st.dep[i] === 'said' || st.bal[i] === 'said'));
 const supCard = () => { const os = outs(); if (!os.length) return ''; const pd = os.reduce((a, x) => a + (x[2] || 0), 0); return `<button class="card row" style="gap:12px;width:100%;text-align:left" data-sheet="supPaid"><span style="flex:1"><span class="t" style="display:block">Paid to suppliers</span><span class="s" style="display:block;margin:0">${L2(pd)} so far, to ${plW(os.length, 'supplier', 'suppliers')}</span></span>${I('arrow', 18)}</button>`; };
 SH.supPaid = () => `<h2>Paid to suppliers</h2><div class="card" style="padding:2px 16px;background:var(--bg)">${outs().map(([n, g, e, w]) => `<div class="item"><span><span class="t" style="display:block;font-size:15px">${esc(n)} deposit</span><span class="s" style="display:block">${w}</span></span><span style="text-align:right"><span class="price" style="display:block">${L2(e)}</span>${UKd() ? '' : `<span class="s" style="display:block">${G2(g)}</span>`}</span></div>`).join('')}</div><button class="btn ghost sm" data-close>Close</button>`;
+/* Deposits for real (23 Dec; Samuel, 22 Dec): what friends on the do see on their Money page (the app saves it to trips.money).
+   Amounts, due dates, the organiser's pay links (never bank numbers: those go encrypted through window.hurrahBank), the tag
+   for bank references, and the organiser's own confirmations by member: 'paid', or 'no:<claim time>' after Not yet. */
+const moneyPublic = () => { try { if (!st.locked || !realG()) return {}; const me0 = youId(); const d = payDetOf(me0) || {};
+ const links = Object.fromEntries(payLinks(d).filter(x => x.id !== 'other').map(x => [x.id, x.l])); const conf = {};
+ for (const i of payIds()) { const m = memOf(i); if (!m || !m.id) continue; const c = {};
+  for (const k of ['dep', 'bal']) { const s0 = k === 'dep' ? st.dep[i] : st.bal[i]; if (s0 === 'paid') c[k] = 'paid'; else if ((st.payNo || {})[`${i}:${k}`]) c[k] = 'no:' + st.payNo[`${i}:${k}`]; }
+  if (Object.keys(c).length) conf[m.id] = c; }
+ return { v: 1, to: orgN(), asked: { dep: !!depAsked(), bal: !!st.balReq }, dep: { each: p2(depOf()), due: fmtOff(depDueOff()) }, bal: { each: p2(balOf()), due: fmtOff(dueOff()) }, links, bank: hasBank(d), refTag: String(st.d.name || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), conf }; } catch (e) { return {}; } };
+/* a friend's "I've paid" (their own answers.paid, from the web page) shows as Says paid with the day; Not yet keeps that claim out */
+const memPaidSync = () => { if (!realG() || !st.locked) return false; let ch = false; st.paidOn = st.paidOn || {}; st.memClaim = st.memClaim || {};
+ for (const i of payIds()) { const m = memOf(i); if (!m) continue; const cl = m.answers && m.answers.paid;
+  for (const k of ['dep', 'bal']) { const c = cl && cl[k]; const cur = k === 'dep' ? st.dep[i] : st.bal[i]; const key = `${i}:${k}`;
+   if (c && c.at && (st.payNo || {})[key] !== c.at && cur !== 'paid' && cur !== 'said') { if (k === 'dep') st.dep[i] = 'said'; else setBal(i, 'said'); st.paidOn[key] = String(c.on || ''); ch = true; }
+   else if (!c && cur === 'said' && st.memClaim[key]) { if (k === 'dep') delete st.dep[i]; else setBal(i, undefined); ch = true; }
+   if (c && c.at) st.memClaim[key] = c.at; else delete st.memClaim[key]; } }
+ return ch; };
+/* the organiser's bank details go to our server encrypted, only in the app (window.hurrahBank), whenever they change */
+const bankSig = d => { const t = d && d.sort && d.acct ? `${d.name}|${d.sort}|${d.acct}` : ''; let h = 0; for (let n = 0; n < t.length; n++) h = (h * 31 + t.charCodeAt(n)) | 0; return t ? String(h) : 'none'; };
+const bankSync = () => { try { if (typeof window.hurrahBank !== 'function' || !st.tripId) return; const d = payDetOf(youId()); const sg = bankSig(d); if (st.bankSent === `${st.tripId}:${sg}`) return; st.bankSent = `${st.tripId}:${sg}`; window.hurrahBank(st.tripId, d && d.sort && d.acct ? {name: d.name, sort: d.sort, acct: d.acct} : null); } catch (e) {} };
 R.money = () => { const c = C(); const nm = i => i === 'SB' ? 'You' : esc(PN(i));
  const head = `<div class="pad nt">${top('Collect the money')}`;
  /* B285: nobody else paying, so nothing to collect */
@@ -5092,6 +5116,7 @@ const newOne = s => !!(s && s.signed && !s.started && (s.dos || []).length && s.
 try { newsMem(); } catch (e) {} /* B67: note at first opening whether this phone used an earlier version, before anything new is saved */
 const render = () => {
  if (st.locked && !st.example0 && payIds().includes('SB')) { if (depAsked() && st.dep.SB !== 'paid') st.dep.SB = 'paid'; if (st.balReq && st.bal.SB !== 'paid') setBal('SB', 'paid'); } /* the organiser holds the money, so their own share counts as paid (Money tab v4, 22 Dec) */
+ if (!isP() && !st.example) { try { if (memPaidSync()) setTimeout(persist, 0); bankSync(); } catch (e) {} } /* deposits for real (23 Dec): friends' claims in, bank details out (app only) */
  if (rateSt !== st || st.timeAt !== rateT) { rateSt = st; rateT = st.timeAt; } else if (rateSeen === false && st.shared && !st.example && !isP()) rateAsk('invite'); rateSeen = !!st.shared; /* B272: just after the invite is shared, never on opening */
  const v = R[st.screen]();
  app.classList.toggle('hastab', !!tabFor(v));
@@ -5194,7 +5219,7 @@ const ACT = {
  bankDone: k => { st.paidDay = null; sheet('paidQ', k); },
  copyTxt: a => { try { navigator.clipboard.writeText(String(a)); } catch (e) {} toast('Copied.'); },
  okPay: i => { if (st.dep[i] === 'said') st.dep[i] = 'paid'; else if (st.bal[i] === 'said') setBal(i, 'paid'); render(); toast(`Confirmed. ${PN(i)}’s payment is in.`); },
- notYet: i => { if (st.dep[i] === 'said') delete st.dep[i]; else if (st.bal[i] === 'said') setBal(i, undefined); render(); toast(`Back to “to pay”. ${PN(i)} sees it as not arrived yet.`); },
+ notYet: i => { const k = st.dep[i] === 'said' ? 'dep' : 'bal'; const key = `${i}:${k}`; if ((st.memClaim || {})[key]) st.payNo = {...(st.payNo || {}), [key]: st.memClaim[key]}; if (st.dep[i] === 'said') delete st.dep[i]; else if (st.bal[i] === 'said') setBal(i, undefined); render(); toast(`Back to “to pay”. ${PN(i)} sees it as not arrived yet.`); },
  mSeg: a => { st.mSeg = a === 'bal' ? 'bal' : 'dep'; render(); },
  kittyEnd: a => { st.kittyEnd = a === 'spend' ? 'spend' : 'back'; render(); toast(a === 'spend' ? 'Spend it together: no money back in Settle up.' : 'Paid back: it comes off what each person owes.'); },
  pPaidTab: k => { if (k === 'bal') setBal(me(), 'said'); else st.dep[me()] = 'said'; render(); toast('Marked as paid. Sam gets a message to check it’s arrived.'); }, /* B206 */
