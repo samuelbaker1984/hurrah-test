@@ -34,18 +34,17 @@ with sync_playwright() as p:
     tap(page, '#view [data-act="lock"]', wait=400)
     if page.locator('#view [data-act="premNo"]').count():
         tap(page, '#view [data-act="premNo"]', wait=400)
-    ok(page.evaluate("__t.st.dep.SB") != 'paid', "Locking doesn't mark your own deposit as paid")
+    page.evaluate("__t.render()"); page.wait_for_timeout(200)
+    ok(page.evaluate("__t.st.dep.SB") == 'paid', "Locking marks your own deposit as paid (Samuel, 24 Dec: the organiser holds the money)")
     page.evaluate("__t.tabTo('group')"); page.wait_for_timeout(300)
-    ok('I’ve paid my deposit' in page.inner_text('#view'), "Group: 'I've paid my deposit' on your row")
-    tap(page, '#view [data-act="myDep"]', wait=300)
-    ok(page.evaluate("__t.st.dep.SB") == 'paid', "...which marks it paid, with no approval step")
+    ok('I’ve paid my deposit' not in page.inner_text('#view'), "Group: no 'I've paid my deposit' on your own row")
 
     page.evaluate("__t.go('money')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
     # the money page made simple (Samuel, 10 Dec): what each pays, the deposit, the balance, who's paid, how it's worked out
     vl = v.lower()
     # Money tab v4 (Samuel, 22 Dec): who needs checking, then the deposit or balance with everyone's status, then How it's worked out
-    idx = [vl.find(x) for x in ['\ndeposit\n', 'remaining balance', 'each · due', 'how it’s worked out']]
+    idx = [vl.find(x) for x in ['\ndeposit\n', 'remaining balance', 'each · due' if 'each · due' in vl else 'not asked for yet', 'how it’s worked out']]  # 24 Dec: before the deposit is asked, 'Not asked for yet' with the button
     ok(-1 not in idx and idx == sorted(idx), f"Money page in order: deposit and balance switch, then How it's worked out ({idx})")
     ok('Remind anyone who hasn’t paid' not in v and 'Premium' not in v, "No Premium reminder switches on the money page")
     mm = re.search(r'how it’s worked out\s+£([\d,]+)(?:\.\d\d)? each', vl)
