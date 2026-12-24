@@ -4134,7 +4134,7 @@ const linkAttr = t => { if (!t) return ''; const [k, v, a] = t.includes(':') ? t
 /* everything waiting on you, most urgent first */
 const todos = () => { const c = C(); const o = []; const bi = bkItems();
  if (!pOk()) o.push(['receipt', 'Check your plan', `About ${r0(share() + flPart())} each. Change anything, then save it`, 'go:plan', 'Check']);
- else if (!st.pollSaved && st.datesAgreed !== false) o.push(st.datesAgreed === true ? ['cal', 'Pick your dates', 'The day you arrive and the day you leave', 'go:datesQ', 'Pick'] : ['cal', 'Do you have dates agreed?', 'If you do, pick them. If not, your friends vote on weekends', 'go:datesQ', 'Answer']); /* 24 Dec checks on v178, point 1 (recommendation 14): the dates question first, never straight to the vote */
+ else if (!st.pollSaved && st.datesAgreed !== false && !st.d.day) o.push(st.datesAgreed === true ? ['cal', 'Pick your dates', 'The day you arrive and the day you leave', 'go:datesQ', 'Pick'] : ['cal', 'Do you have dates agreed?', 'If you do, pick them. If not, your friends vote on weekends', 'go:datesQ', 'Answer']); /* 24 Dec checks on v178, point 1 (recommendation 14): the dates question first, never straight to the vote */
  else if (!st.pollSaved) o.push(st.d.day ? ['cal', `Check ${st.d.day} ${st.d.month || ''} with the group`, 'Your invite asks everyone if they can make it', 'go:poll', 'Next'] : ['cal', 'Choose some weekends', 'Offer 2 to 4, and your friends pick', 'go:poll', 'Choose']);
  else if (!st.shared) o.push(['share', 'Share the invite link', 'Send it to the group chat', 'go:invite', 'Share']);
  else if (!st.date && answeredN() >= INV() - 2) o.push(['cal', 'Confirm the dates', ansShort(), 'go:results', 'See answers']);

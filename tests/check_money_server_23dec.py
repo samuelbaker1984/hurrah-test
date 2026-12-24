@@ -81,6 +81,7 @@ with sync_playwright() as p:
     if btn.count():
         btn.first.click(); page.wait_for_timeout(300)
         sh = page.inner_text('.sheet')
+        sh = '\n'.join(l for l in sh.split('\n') if ' · ' not in l and not re.match(r'^(tapas|cava|soft drinks|bread) £|^Pay ', l))  # nor the Pay button (24 Dec)  # the items line under a bill (24 Dec) isn't part of the sum
         vals = [float(x.replace(',', '')) * (-1 if s == '−' else 1) for s, x in re.findall(r'(−|\+)?\s?£([\d,]+(?:\.\d\d)?)', sh)]
         ok(re.search(r'What you pay \w+', sh) and len(vals) >= 2 and abs(sum(vals[:-1]) - vals[-1]) < 0.011, f"B286: a running sum that adds up ({vals})")
     ok(not errs, f"no page errors {errs}")
