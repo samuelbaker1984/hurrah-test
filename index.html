@@ -1131,7 +1131,8 @@ const SEASON = {
  'meribel': {open:[12,1,2,3,4,7,8], what:'a ski resort', when:'lifts and most hotels are open from 5 December to 18 April, and in July and August', alt:'Chamonix', src:'https://www.les3vallees.com/en/ski-pass/ski-guarantee/'},
  'val d isere': {open:[11,12,1,2,3,4,5], what:'a ski resort', when:'lifts are open from 28 November to 2 May (2026/27 season)', alt:'Chamonix', src:'https://www.valdisere.com/en/val-disere-in-winter/ski-resort-opening-weekend'},
  'avoriaz': {open:[12,1,2,3,4], what:'a ski resort', when:'lifts are open from 11 December to 18 April (2026/27 season, provisional dates)', alt:'Chamonix', src:'https://en.morzine-avoriaz.com/app/uploads/2026/08/dp-hiver-2027-gb-web.pdf'},
- 'morzine': {open:[12,1,2,3,4], what:'a ski resort', when:'lifts are open from 19 December to 4 April (2026/27 season, provisional dates)', alt:'Chamonix', src:'https://en.morzine-avoriaz.com/app/uploads/2026/08/dp-hiver-2027-gb-web.pdf'}
+ 'morzine': {open:[12,1,2,3,4], what:'a ski resort', when:'lifts are open from 19 December to 4 April (2026/27 season, provisional dates)', alt:'Chamonix', src:'https://en.morzine-avoriaz.com/app/uploads/2026/08/dp-hiver-2027-gb-web.pdf'},
+ 'tignes': {open:[11,12,1,2,3,4,5], what:'a ski resort', when:'the ski area opens in stages from 21 November to 2 May 2027, subject to snow (the link with Val d\'Isère opens 28 November)', alt:'Chamonix', src:'https://en.tignes.net/resort-opening-dates'}
 };
 const seasonOf = () => SEASON[nrm(String(st.d.where || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''))] || null;
 const placeShut = () => { const S = seasonOf(); if (!S || !st.d.month) return null; const m = MONTHS.indexOf(st.d.month) + 1; if (m < 1 || S.open.includes(m)) return null;
