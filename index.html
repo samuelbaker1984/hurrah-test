@@ -4302,7 +4302,7 @@ SH.owedHow = () => { const R_ = owedRows(); const tot = owedToYouG(); return `${
 SH.kbal = () => `<h2>Each person’s balance</h2><p class="sub">Tap a name to see how it’s worked out.</p><div class="card" style="padding:4px 16px;background:var(--bg)">${kittyIn().map(i => `<button class="row between" style="width:100%;text-align:left;padding:10px 0;border-top:1px solid #EFEDF4" data-sheet="kperson" data-arg="${i}"><span class="row" style="gap:10px">${av(i, 32)}<span class="t" style="font-size:15px">${esc(nmP(i))}</span></span><span class="row" style="gap:6px"><b>${kBal(i) < 0 ? '−' : ''}${E2(Math.abs(kBal(i)))}</b>${I('arrow', 16)}</span></button>`).join('')}</div><button class="btn ghost sm" data-close>Close</button>`;
 /* B286 (financial check, 22 Dec): a friend's "Bills and kitty: to Sam" row opens how it's worked out, as a running sum */
 SH.pPayHow = () => { const p = PAYS().find(x => x.id === st.arg); if (!p) return '<h2>Already settled</h2><button class="btn ghost sm" data-close>Close</button>'; const toMe = p.to === me(); const other = toMe ? p.from : p.to; const on = esc(nmP(other));
- const lines = p.how.map(([t, v], n) => rsRow(n === 0 ? '' : (v < 0 ? '−' : '+'), esc(t), v)).join('');
+ const lines = p.how.map(([t, v], n) => rsRow(n === 0 ? '' : (v < 0 ? '−' : '+'), esc(whoLbl(t)), v)).join(''); /* e2e v177 rec 9: names, not ⟪…⟫ placeholders */
  return `${rsHead(toMe ? `What ${on} pays you` : `What you pay ${on}`, 'Each bill and the kitty, worked out to the penny.')}<div class="rsstack">${rsCard('', lines + rsTot(toMe ? `${on} pays you` : `You pay ${on}`, p.g))}</div><p class="s">One payment covers it all, in Settle up.</p><button class="btn ghost sm" data-close>Close</button>`; };
 SH.kperson = () => { const i = st.arg; const nm = esc(nmP(i)); const sp = kSpends(); const inOn = sp.filter(x => (kWho(x) || []).includes(i)); const out = sp.filter(x => !(kWho(x) || []).includes(i));
  const lines = inOn.map(x => { const n = Math.max(1, (kWho(x) || []).length); return [x.t, p2(x.e / n), `${E0(x.e)} split ${plW(n, 'way', 'ways')}`]; });
@@ -5715,6 +5715,8 @@ const ACT = {
   if (del && others.length) { const o = others[others.length - 1]; st = Object.assign(fresh(), o, {dos: others.slice(0, -1), stack: [], sheet: null, viewAs: 'back'}); st.screen = homeScreen(); render(); toast(`Deleted. This is ${doName()}.`); return; }
   const sg = {signed: st.signed, email: st.email}; st = fresh(); st.dos = others; if (del && sg.signed) { Object.assign(st, sg); st.screen = 'brief'; } /* B245 (Samuel, 21 Dec): after deleting the last do, a signed-in organiser starts on the brief, still signed in */ render(); }
 };
+/* e2e v177 rec 3 (24 Dec): a signed-in organiser's new do counts as started on Save, so Home and Group move on (wraps save, so the app's own save patch is kept) */
+{ const save0 = ACT.save; ACT.save = () => { if (st.signed) st.started = true; save0(); }; }
 
 const onClick = e => {
  const t = e.target.closest('[data-go],[data-back],[data-act],[data-sheet],[data-close],[data-tab],[data-toast]');
