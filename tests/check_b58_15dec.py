@@ -38,7 +38,8 @@ with sync_playwright() as p:
     if e:
         it = E("__t.localItem(__t.KNOWN.brighton.find(x => /Pier/.test(x.n)))")
         tag = E("__t.priceTag(__t.localItem(__t.KNOWN.brighton.find(x => /Pier/.test(x.n))))")
-        ok('Pay on the day' not in it['s'] and 'pay on the day' in tag and tag.startswith('£'), f"Brighton Palace Pier: line without 'Pay on the day', price '{tag}' ({it['s'][:80]})")
+        # rec 26 (25 Dec) replaces B59's price: the pier is free to walk on (rides extra), never "£7, book on Viator"
+        ok('Pay on the day' not in it['s'] and tag.startswith('Free') and 'rides' in it['s'], f"Brighton Palace Pier: free to walk on, rides extra, said once ('{tag}'; {it['s'][:80]})")
     else:
         ok(False, "Brighton's list has the pier")
     ok(not errs, f"no page errors {errs[:2]}")
