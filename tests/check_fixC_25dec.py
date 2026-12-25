@@ -20,7 +20,7 @@ with sync_playwright() as p:
     # 1: the dates question's arrival time
     E("(() => { __t.ACT.timeTo(1); __t.st.datesAgreed = null; __t.go('datesQ'); })()"); page.wait_for_timeout(300)
     E("__t.ACT.datesYes()"); page.wait_for_timeout(300)
-    ok(page.locator('#fixArrT').count() == 1 and E("document.getElementById('fixArrT').type") == 'text' and E("document.getElementById('fixArrT').hidden"), "1: the time box is hidden behind the wheels")
+    ok(page.locator('#fixArrT').count() == 1 and E("document.getElementById('fixArrT').type") == 'text' and E("getComputedStyle(document.getElementById('fixArrT')).opacity") == '0', "1: the time box is hidden behind the wheels")
     ok(page.locator('.twheel').count() >= 2 and page.locator('.twheel').first.locator('.twcol').count() == 2, "1: an hour wheel and a minute wheel for each time")
     ok(page.locator('input[type="time"]').count() == 0, "1: no clock-face time box left")
     E("document.querySelector('#fixArrT + .twheel').setWheel('19:30')"); page.wait_for_timeout(200)
