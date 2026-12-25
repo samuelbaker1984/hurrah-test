@@ -69,7 +69,7 @@ with sync_playwright() as p:
     # ---- a friend pays their deposit
     b, page, errs = new_page(p); page.add_init_script("window.__pbbOn = true"); page.evaluate("window.__pbbOn = true")  # pay by bank tests: on for these (off in the app until a provider is signed, 11 Dec)
     page.evaluate("__t.ACT.pTimeTo(3)"); page.wait_for_timeout(400)
-    page.evaluate("delete __t.st.dep[__t.me()]; __t.st.sheet = null; __t.st.arg = 'dep'; __t.st.screen = 'ppay'; __t.render()"); page.wait_for_timeout(300)
+    page.evaluate("delete __t.st.dep[__t.me()]; __t.st.sheet = null; __t.st.arg = 'dep'; __t.st.screen = 'pmoney'; __t.render()"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
     dep = page.evaluate("__t.depOf()")
     # rec 8 (25 Dec): one pay screen, the Money tab's: the old pay screen now shows it
