@@ -3,6 +3,8 @@
 17 "Prague Castle" and "Edinburgh Castle" stay must-dos in the organiser's words; a casino night is an evening, with your own stake;
    "go to a whisky tasting" is "Whisky tasting";
 18 a stadium tour is never treated as a match (no "What day and time is the match?");
+21 accented names aren't cut ("Cefalù", "Cefalù, Sicily");
+20 a partner product replaces a must-do only when it is the thing itself;
 19 named places keep the organiser's words on page 2 ("Old Trafford stadium tour", "Staropramen brewery tour")."""
 import sys
 from common import *
@@ -46,6 +48,17 @@ with sync_playwright() as p:
     d = E("JSON.stringify(__t.mustDef('Casino night').opts.map(o => [o.slot, o.desc]))")
     ok('"night"' in d and 'stake' in d, f"17: a casino night is an evening, with your own stake ({d})")
     ok(E("__t.evOf('Old Trafford stadium tour')") is None and E("__t.evOf('the United match')") is not None, "18: a stadium tour isn't a match; 'the United match' still is")
+    # 21: accented names
+    W = lambda t: E("t => __t.parse(t).where", t)
+    ok(W("Stag in Cefalù in June, 3 nights") == 'Cefalù', f"21: 'Cefalù' isn't cut ({W('Stag in Cefalù in June, 3 nights')})")
+    ok(W("Hen do in Cefalù, Sicily in June") == 'Cefalù', "21: 'Cefalù, Sicily' is Cefalù")
+    ok(W("Tom's stag, Benidorm") == 'Benidorm' and W("Stag in San Antonio in Ibiza") == 'San Antonio', "21: other places read as before")
+    # 20: a partner product only takes a must-do's place when it's the thing itself
+    G = lambda m, t: E("([m, t]) => __t.ptGrade('quad', {must:true, n:m, mm:m, i:'star', p:60}, t, {from:40})", [m, t])
+    ok(G('A West End musical', 'West End Pub and Theatre Walking Tour') == 0, "20: a pub and theatre walking tour isn't a West End musical")
+    ok(G('A West End musical', 'Mamma Mia! West End musical tickets') > 0, "20: musical tickets are")
+    ok(G('Prague Castle', 'Prague Old Town and Castle Walking Tour') == 0 and G('Prague Castle', 'Prague Castle entry ticket with guide') > 0, "20: Prague Castle is a castle ticket, not a walking tour")
+    ok(G('Pub crawl', 'Prague pub crawl with free shots') > 0, "20: a pub crawl must-do can still be a pub crawl")
     b.close()
 
     b, page, errs2 = new_page(p); E = page.evaluate; errs += errs2
