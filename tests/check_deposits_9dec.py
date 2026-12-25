@@ -32,6 +32,7 @@ with sync_playwright() as p:
     ok(len(lines) >= 3 and all(not c for _, _, c in lines) and abs(sum(v for _, v, _ in lines) - dep) < 0.01, f"Before locking: {len(lines)} items, all estimates, adding up to £{dep}")
     ok(dep != 75 and 40 < dep < 200, f"Not a flat £75: £{dep}")
     page.evaluate("__t.go('lock')"); page.wait_for_timeout(300)
+    dep = page.evaluate("(() => { const sv = __t.st.lockedGoing; __t.st.lockedGoing = __t.goingFor(__t.st.date); try { return __t.depOf(); } finally { __t.st.lockedGoing = sv; } })()")  # rec 4 (25 Dec): locking counts only the yeses
     tap(page, '#view [data-act="lock"]', wait=400)
     fixed = page.evaluate("__t.depOf()")
     ok(abs(fixed - dep) < 0.01 and all(c for _, _, c in page.evaluate("__t.depLines()")), f"Locking fixes the deposit (£{fixed}); no 'about' once it's asked for")

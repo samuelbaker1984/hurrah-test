@@ -106,10 +106,12 @@ with sync_playwright() as p:
         ev(page, "__t.go('money')"); money = T(page)
         ev(page, "__t.go('lock')"); lock = T(page)
         g = re.search(r'(\d+) (?:going|went)', home); e = re.search(r'How it’s worked out[\s|]*£([\d,]+(?:\.\d\d)?) each', money, re.I); e = e and str(int(float(e.group(1).replace(',', '')) + 0.5))
-        lk = re.search(r'(\d+) (?:going|went)(?: · \d+ maybe)? · (\d+) paying · about £([\d,]+) each', lock)
+        lk = re.search(r'(\d+) (?:going|went)(?: · \d+ maybe)?(?: · \d+ not answered yet)?(?: · (\d+) paying)? · about £([\d,]+) each', lock)
         org[tk] = (g and g.group(1), e)
         ok(lk is not None and lk.group(1) == org[tk][0] and lk.group(3) == org[tk][1],
            f"Organiser stage {tk + 1}: Home, Money and Lock agree ({org[tk]} vs {lk and lk.groups()})")
+        ln = re.search(r'Locking now counts the (\d+) going[^:]*: about £([\d,]+) each', lock)  # rec 4 (25 Dec): before locking the price is the planned group's; the friend's locked price is what locking counts
+        if ln: org[tk] = (ln.group(1), ln.group(2))
     snaps = walk(page, range(8), ORG, 'timeTo')
     no_bad(snaps, "Sample, organiser")
     ok(not errs, f"No page errors (sample organiser): {errs}")
@@ -134,7 +136,7 @@ with sync_playwright() as p:
     b, page, errs = new_page(p)
     playback, plan = build(page, "Rob's stag, 6 of us, Amsterdam, on 17th Dec for 3 nights, about £1,000 each including flights from London.")
     ok('6 people, including you and Rob' in playback, "Brief read back: 6 people, including you and Rob")
-    ok('17 DECEMBER 2027' in plan.upper(), "Plan header shows 17 December 2027 (a December trip is next December)")
+    ok('17 DECEMBER' in plan.upper() and '17 DECEMBER 2027' not in plan.upper(), "Plan header shows 17 December, this year (on 4 Dec the 17th is still ahead; rec 2, 25 Dec)")
     ev(page, "__t.tabTo('home')"); home = T(page)
     ok('6 people' in home and 'Check 17 December with the group' in home, "Home: 6 people, and a to-do to check 17 December with the group")
     page.evaluate("__t.go('poll')"); page.wait_for_timeout(300); poll = T(page)

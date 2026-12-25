@@ -21,16 +21,18 @@ with sync_playwright() as p:
     page.evaluate("__t.go('lock')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
     ok('What happens next' in v and 'How the money works' not in v, "Lock screen: what happens next, not how the money works")
-    m0 = re.search(r'(\d+) going(?: · \d+ maybe)? · (\d+) paying · about £([\d,]+) each', v)
+    # rec 4 (25 Dec): before locking, Lock shows who's said yes and the planned group's price; "Locking now counts…" what it comes to
+    m0 = re.search(r'· about £([\d,]+) each', v); p0 = page.evaluate("__t.C().pay")
+    n0 = re.search(r'Locking now counts the (\d+) going[^:]*: about £([\d,]+) each', v)
     h0 = page.evaluate("__t.st.honPays")
     tap(page, '#view [data-act="honTog"]', wait=300)
     v1 = page.inner_text('#view')
-    m1 = re.search(r'(\d+) going(?: · \d+ maybe)? · (\d+) paying · about £([\d,]+) each', v1)
+    m1 = re.search(r'· about £([\d,]+) each', v1); p1 = page.evaluate("__t.C().pay")
     ok(page.evaluate("__t.st.honPays") != h0, "The guest of honour toggle switches")
-    ok(m0 and m1 and m0.group(2) != m1.group(2) and m0.group(3) != m1.group(3), f"...and the paying count and price follow ({m0 and m0.groups()} -> {m1 and m1.groups()})")
+    ok(m0 and m1 and p0 != p1 and m0.group(1) != m1.group(1), f"...and the paying count and price follow ({p0}, {m0 and m0.group(1)} -> {p1}, {m1 and m1.group(1)})")
     tap(page, '#view [data-act="honTog"]', wait=300)
     ok(page.evaluate("__t.st.honPays") == h0, "...and switches back")
-    lock_price = m0.group(3) if m0 else None
+    lock_price = n0.group(2) if n0 else (m0.group(1) if m0 else None)
     tap(page, '#view [data-act="lock"]', wait=400)
     if page.locator('#view [data-act="premNo"]').count():
         tap(page, '#view [data-act="premNo"]', wait=400)

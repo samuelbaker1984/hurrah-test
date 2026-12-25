@@ -26,7 +26,7 @@ with sync_playwright() as p:
     ok(E("__t.st.d.nights") == 2 and E("__t.st.times.arr") == '15:30' and E("__t.st.times.dep") == '19:00', f"B254: nights from the two days, and the arrival and leaving times kept ({E('__t.st.d.nights')}, {E('JSON.stringify(__t.st.times)')})")
     t = page.inner_text('#view')
     ok(E("__t.st.screen") == 'invite' and E("!!__t.st.date") and E("__t.st.datesFixed") is True, f"B175: straight to Invite with the dates set ({E('__t.st.screen')}, {E('__t.st.date')})")
-    ok(re.search(r'Arriving \w{3} \d+ \w{3}, leaving \w{3} \d+ \w{3}', t) and 'going, including you' in t and 'no vote' in t, f"B175: Invite shows the exact dates and the number going ({t[:200]})")
+    ok(re.search(r'Arriving \w{3} \d+ \w{3}, leaving \w{3} \d+ \w{3}', t) and 'in the group, including you' in t and 'no vote' in t, f"B175: Invite shows the exact dates and the number in the group ({t[:200]})")
     ok('share with everyone else' in t.lower() and 'own link' in t, "B175: the two links as now")
     ok(E("__t.st.poll.length") == 1, "B175: one weekend only, so friends just say if they're in")
     # page 2's fixed date answers yes already
@@ -73,18 +73,18 @@ with sync_playwright() as p:
     ok(c1['going'] == c0['going'] and c1['pay'] == c0['pay'], f"B196: still {c0['going']} going and {c0['pay']} paying after Yes ({c1})")
     ok(each1 == each0, f"B196: the price each is the same before and after Yes (£{each0} → £{each1})")
     t = page.inner_text('#view')
-    ok('10 going, including you' in t, "B196: Invite shows 10 going, including you")
+    ok('10 in the group, including you' in t and '10 going' not in t, "rec 4 (25 Dec): Invite says 10 in the group, not 10 going (going = said yes)")
     ok('Who’s answered' not in t and 'of them are going' not in t, "B256: Invite has no 'Who's answered' until the list is locked")
     money = f"£{each0:,}"
     for tab, nm in [('home', 'Home'), ('itin', 'Plan'), ('group', 'Group'), ('money', 'Money')]:
         E(f"__t.tabTo('{tab}')"); page.wait_for_timeout(250)
         t = page.inner_text('#view')
-        bad = [x for x in ['2 going', '1 paying', 'Just you pay', '£2,0'] if x in t]
+        bad = [x for x in ['1 paying', 'Just you pay', '£2,0'] if x in t]  # rec 4 (25 Dec): '2 going' is right now (going = said yes); the price stays the plan's
         ok(not bad, f"B196: {nm} doesn't count only the 2 who've said yes ({bad})")
         if tab in ('itin', 'money'):
             ok(money in t, f"B196: {nm} shows about {money} each ({re.findall(r'£[0-9,]+', t)[:6]})")
         if tab in ('itin', 'group'):
-            ok('10 going' in t.replace('\n', ' ') or '10 GOING' in t, f"B196: {nm} says 10 going")
+            tt = t.replace('\n', ' '); ok('10 going' not in tt and (tab != 'group' or '2 going' in tt), f"rec 4: {nm} doesn't say 10 going; Group says 2 going (said yes)")
     pub = E("__t.invitePublic('friend')")
     ok(pub['going'] == 10 and pub['cost']['each'] == each0, f"B196: the friend's page has the same figures ({pub['going']} going, £{pub['cost']['each']} each)")
     # someone who can't make it comes off; people who haven't answered stay on
@@ -94,13 +94,13 @@ with sync_playwright() as p:
     E("(() => { __t.st.joined = 0; __t.st.shared = true; })()"); E("__t.go('lock')"); page.wait_for_timeout(300)
     t = page.inner_text('#view')
     real = E("__t.goingIds().length")
-    ok(real < 10 and 'Most of the group hasn’t answered yet' in t, f"B196: the lock screen uses the real answers ({real} going) and explains it")
+    ok(real == 10 and int(re.sub(r'\D', '', E("__t.lockEach()"))) > each0 and page.locator('#lockNow').count() == 1 and 'Most of the group hasn’t answered yet' in t, f"rec 4: Lock shows the plan's price and what locking now comes to, and explains it ({real} planned, £{E('__t.lockEach()')} now)")
     E("__t.back()"); page.wait_for_timeout(200)
     ok(E("__t.C().going") == 10 - E("__t.asked().filter(i => __t.ansOf(__t.st.date, i) === 'no').length"), "B196: back from the lock screen, the plan's figures again")
     # the vote route is unchanged: once a weekend is confirmed, the yeses count
     E("(() => { __t.st.datesAgreed = false; __t.st.datesFixed = false; })()")
     yes = E("__t.asked().filter(i => i === 'TS' || __t.ansOf(__t.st.date, i) === 'yes').length + 1")
-    ok(E("__t.goingIds().length") == yes and yes < 10, f"B196: the vote route still counts the yeses once a weekend is confirmed ({yes})")
+    ok(E("__t.yesIds().length") == yes and yes < 10, f"B196: the vote route counts the yeses as going once a weekend is confirmed ({yes})")
     ok(not errs, f"no page errors {errs[:2]}")
     b.close()
 print('ALL PASSED' if not FAILS else f'{len(FAILS)} FAILED')

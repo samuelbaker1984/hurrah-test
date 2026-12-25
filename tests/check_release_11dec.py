@@ -37,12 +37,12 @@ with sync_playwright() as p:
     ok('Sarah' not in nl, f"435 Lock: Sarah isn't under Not on the list ({nl!r})")
     ok('Sarah goes free' in v and 'Sarah hasn’t said which weekends work yet' in v, "435 Lock: Sarah goes free, and hasn't said which weekends work yet")
     ok(re.search(r'Priya[^;]*can’t make it', nl) is not None, "Lock: Priya is still under Not on the list")
-    ok(f"{page.evaluate('__t.C().pay')} paying" in v and page.evaluate('__t.C().pay') == 2, "434 Lock: 2 paying, the same count")
+    ok(page.evaluate('__t.payN(__t.yesIds())') == 2 and (page.evaluate('__t.yesIds().length') == page.evaluate('__t.C().going') or 'Locking now counts the' in v), "434 Lock: 2 paying once locked, and Lock says what locking now counts (rec 4, 25 Dec)")
 
     # photos preview: only Sarah and the people going, once each, no one made up
     page.evaluate("__t.ACT.lock ? 0 : 0; __t.st.pass = false; __t.tabTo('photos')"); page.wait_for_timeout(300)
     prev = page.evaluate("__t.phPrev().filter(x => !x.noFace).map(x => x.by)")
-    gi = set(page.evaluate("__t.goingIds()")) | {'TS'}
+    gi = set(page.evaluate("__t.yesIds()")) | {"TS"}
     ok(len(prev) == len(set(prev)) and set(prev) <= gi and 'TS' in prev, f"433 Photos preview: Sarah and the people going, once each ({prev})")
     html = page.inner_html('#view')
     ok('>LH<' not in html and '>PR<' not in html and '>DA<' not in html and '>RK<' not in html, "433 No made-up or not-going faces (LH, PR, DA)")

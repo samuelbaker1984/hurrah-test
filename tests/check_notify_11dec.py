@@ -40,7 +40,7 @@ with sync_playwright() as p:
     names = sorted(info['names']) if info else []
     due = page.evaluate("(() => { const [y,m,d] = __t.depRemInfo().due.split('-').map(Number); const t = new Date(y, m-1, d); return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][t.getDay()] + ' ' + t.getDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][t.getMonth()]; })()")
     ok(f"due {due}" in page.evaluate("__t.remindMsg('deposit')"), f"The reminder's date is the deposit's due date in the app's own messages ({due})")
-    page.evaluate("(() => { const ids = __t.goingIds().filter(i => i !== 'SB' && i !== 'TS'); __t.st.dep[ids[0]] = 'paid'; __t.render(); })()"); page.wait_for_timeout(200)
+    page.evaluate("(() => { const ids = __t.goingIds().filter(i => i !== 'SB' && i !== 'TS' && __t.memAt(i)); __t.st.dep[ids[0]] = 'paid'; __t.render(); })()"); page.wait_for_timeout(200)
     ok(len(page.evaluate("__t.depRemInfo()")['names']) == 1 and len(page.evaluate("window.__rem")) >= 1, "Marking one paid: the reminder lists one, and the app is told")
     page.evaluate("__t.st.notif = 'no'; __t.render()"); page.wait_for_timeout(150)
     ok(page.evaluate("__t.depRemInfo()") is None and page.evaluate("window.__rem[window.__rem.length - 1]") is None, "Notifications off: no reminder (cancelled)")

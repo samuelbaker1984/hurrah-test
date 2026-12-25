@@ -68,7 +68,7 @@ with sync_playwright() as p:
     v = page.inner_text('#view')
     print('   plan header:', v[:200].replace('\n', ' | '))
     ok(screen(page) == 'plan' and '4 PEOPLE' in v.upper() and '6 PEOPLE' not in v.upper(), "Plan header: 4 people")
-    ok('17 DECEMBER 2027, 3 NIGHTS' in v.upper() and 'DATES TO BE AGREED' not in v.upper(), "Plan header: 17 December 2027, 3 nights")
+    ok('17 DECEMBER' in v.upper() and '17 DECEMBER 2027' not in v.upper() and '3 NIGHTS' in v.upper() and 'DATES TO BE AGREED' not in v.upper(), "Plan header: 17 December, 3 nights (this year: on 4 Dec the 17th is still ahead; rec 2, 25 Dec)")
     # small groups at every stage, organiser
     page.locator('[data-act="save"]').first.click(); page.wait_for_timeout(300)
     page.locator('[data-act="signin"]').first.click(); page.wait_for_timeout(400)
