@@ -78,19 +78,23 @@ with sync_playwright() as p:
     tap(page, '#view [data-go="flights"]', wait=500)
     tap(page, '[data-act="useFlight"]', wait=600)
     sheet = page.inner_text(".sheet") if page.locator(".sheet").count() else ""
-    ok("Flights added" in sheet and "Make it cheaper" in sheet and "Keep my plan" in sheet and "Change my budget" in sheet, "adding flights asks first: cheaper / keep / budget")
-    ok("never changed" in sheet, "says must-dos and own picks never change")
-    shot(page, "3_choice")
     prop = page.evaluate("__t.st.flProp")
     n = len(prop["ch"]) if prop else 0
-    ok(n >= 1, f"proposes {n} change(s)")
-    ok(all(not x["from"].get("must") for x in (prop or {"ch": []})["ch"]), "never proposes changing a must-do")
-    before = page.evaluate("Math.round(__t.st && (function(){ return 0 })())")
-    tap(page, '[data-act="cheapApply"]', wait=500)
-    t = view(page)
-    ok(f"{n} thing" in t and "Put " in t, "note says what changed, with Put them back")
-    ok("All in, with flights" in t, "price card now all in")
-    ok("changed" in t, "changed items are marked in the itinerary")
+    ok("Flights added" in sheet and "Keep my plan" in sheet and "Change my budget" in sheet, "adding flights asks first: keep / budget")
+    ok("never changed" in sheet, "says must-dos and own picks never change")
+    shot(page, "3_choice")
+    # 25 Dec: with the plan already fitted with room for the kitty (rec 29) and no hostel nobody asked for (rec 27), there may be nothing cheaper to offer
+    if n == 0:
+        ok("Make it cheaper" not in sheet and "couldn’t find cheaper choices" in sheet, "nothing cheaper to offer: says so, with no 'Make it cheaper'")
+        tap(page, '.sheet [data-act="flKeep"]', wait=500)
+    else:
+        ok("Make it cheaper" in sheet, "adding flights offers to make it cheaper")
+        ok(all(not x["from"].get("must") for x in prop["ch"]), "never proposes changing a must-do")
+        tap(page, '[data-act="cheapApply"]', wait=500)
+        t = view(page)
+        ok(f"{n} thing" in t and "Put " in t, "note says what changed, with Put them back")
+        ok("All in, with flights" in t, "price card now all in")
+        ok("changed" in t, "changed items are marked in the itinerary")
     shot(page, "4_cheaper", True)
     if not page.locator('[data-act="flRemove"]').count():
         tap(page, '[data-act="secTog"][data-arg="costs"]')
