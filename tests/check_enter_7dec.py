@@ -101,7 +101,8 @@ with sync_playwright() as p:
     ok(len(calls) > n1, f"the keyboard's Search key searches when adding something ({calls[n1:]})")
     ok(re.search(r"Found \d+ places?", page.inner_text(".sheet"), re.I) is not None, "added-thing results come under a 'Found' heading")
     # 3. the on-screen button still works
-    page.evaluate("__t.sheet('pedit', 'aft')")
+    k2 = page.evaluate("['aft', 'free', 'quad'].find(k => __t.item(k) && !(__t.st.removed || {})[k]) || __t.allItems().find(([k, it]) => it && ['bolt', 'star', 'spark'].includes(it.i))[0]")  # rec 29 (25 Dec): with the kitty counted, fitting the budget can take the afternoon out
+    page.evaluate(f"__t.sheet('pedit', {k2!r})")
     page.wait_for_timeout(500)
     if not page.locator("#psQ").count():
         page.locator(".sheet button", has_text=re.compile("Find another (place|thing to do|event)")).first.click()  # item 497 (13 Dec): activities say "Find another thing to do"
