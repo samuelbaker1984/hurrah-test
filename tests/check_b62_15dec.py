@@ -57,22 +57,22 @@ with sync_playwright() as p:
     # B64: no asking which they meant; our reading with Change and Remove, their own words kept
     ok('Which do you mean' not in v and 'Best guess' not in v and 'Is this right?' not in v, "no 'Which do you mean?' or 'Best guess' on page 2")
     ok(page.locator('#view [role="radio"]').count() == 0, f"no option lists open ({page.locator('#view [role=radio]').count()} radios)")
-    ok('Medieval old town dinner' in v, "the medieval dinner keeps their words")
+    ok('Medieval Old Town dinner' in v, "the medieval dinner keeps their words")
     ok(v.count('Dinner out') == 1, f"'Dinner out' once, for the good dinner ({v.count('Dinner out')})")
     ok(page.locator('#view [data-act="mustOpen"]').count() == 4 and page.locator('#view [data-act="mustDrop"]').count() == 4, "each of the 4 must-dos has Change and Remove")
     ok(E("__t.unconfirmed().length") == 0 and not E("__t.missingBits()"), f"nothing left to confirm ({E('__t.missingBits()')})")
     ok(page.locator('#view [data-act="toPlan"]').count() == 1 and page.locator('#view button.btn[disabled]').count() == 0, "Build the plan is ready")
     # Change still offers the other options, without asking
-    tap(page, '#view [data-act="mustOpen"][data-arg="Medieval old town dinner"]', wait=300)
+    tap(page, '#view [data-act="mustOpen"][data-arg="Medieval Old Town dinner"]', wait=300)
     v2 = page.inner_text('#view')
     ok('Tap another option to change it.' in v2 and 'Private chef' in v2 and 'Which do you mean' not in v2, "Change lists the other options without asking")
-    tap(page, '#view [data-act="mustSel"][data-arg="Medieval old town dinner|chef"]', wait=300)
+    tap(page, '#view [data-act="mustSel"][data-arg="Medieval Old Town dinner|chef"]', wait=300)
     ok('Private chef' in page.inner_text('#view') and page.locator('#view [role="radio"]').count() == 0, "picking one closes the list and shows it")
     # same page whatever the reader: an AI answer only fills in the description
     E("__t.st.d.mustSel = {}")
     o = E("JSON.stringify(__t.mustOpt('Dinner'))")
     ok('Dinner out' in o, f"a plain 'Dinner' reads as Dinner out ({o[:80]})")
-    ok(not E("__t.mustSaysMore('Good dinner', 'Dinner out')") and E("__t.mustSaysMore('Medieval old town dinner', 'Dinner out')"), "only extra words of their own keep their wording")
+    ok(not E("__t.mustSaysMore('Good dinner', 'Dinner out')") and E("__t.mustSaysMore('Medieval Old Town dinner', 'Dinner out')"), "only extra words of their own keep their wording")
     ok('cannabis' in E("JSON.stringify(__t.mustOpt('Cannabis cafe'))"), "blocked must-dos still say we don't plan them")
     # B63 over a chat: "before flights" typed in the notes is kept
     E("__t.st.chatD = __t.parse('Stag in Prague in May, 10 of us, 3 nights'); __t.st.notes = 'Budget £400 each before flights'; __t.st.ov = {}")

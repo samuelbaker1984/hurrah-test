@@ -1,5 +1,5 @@
 """End to end test v177, recommendations 16 to 19 (25 Dec):
-16 every night but the last has a dinner and an evening (the third night was empty);
+16 B117 kept (dinner on nights 1 and 2 only); later evenings are a free evening from 19:00, or an evening partner event when the budget has room (Samuel, 25 Dec 11:33);
 17 "Prague Castle" and "Edinburgh Castle" stay must-dos in the organiser's words; a casino night is an evening, with your own stake;
    "go to a whisky tasting" is "Whisky tasting";
 18 a stadium tour is never treated as a match (no "What day and time is the match?");
@@ -72,11 +72,22 @@ with sync_playwright() as p:
     build(page, "Tom's stag, 8 of us, Lisbon in May, 3 nights, £500 each not including flights. Go karting.")
     to_plan(page)
     D = json.loads(E(DAYJ))
-    mid = D[1:-1]
     ok(len(D) == 4, f"16: a 3-night trip has 4 days ({[d[0] for d in D]})")
-    for name, its in mid:
-        ok(any(i == 'fork' and t >= '18:00' for t, n, i, mu in its), f"16: {name} has a dinner ({[(t, n) for t, n, i, mu in its]})")
-        ok(any(i == 'moon' for t, n, i, mu in its), f"16: {name} has an evening out")
+    ok(not any(i == 'fork' and t >= '18:00' for t, n, i, mu in D[2][1]), f"16: B117 kept: no dinner on Sunday ({[(t, n) for t, n, i, mu in D[2][1]]})")
+    ok(E("__t.eveDays()") == [2] and not E("__t.eveHas(2)"), "16: Sunday's evening is free")
+    E("__t.st.open = {2: true}; __t.render()"); page.wait_for_timeout(200)
+    v = page.inner_text('#view')
+    ok(page.locator('[data-freeeve]').count() == 1 and 'Free evening' in v and '0 things' not in v, "16: Sunday shows 'Free evening', nothing to pay, and never '0 things'")
+    L = [{'title':'Lisbon Fado Show with Dinner','url':'https://x/1','from':45,'rating':4.8,'reviews':300,'minutes':150},{'title':'Kayak tour on the Tagus','url':'https://x/3','from':40,'rating':4.8,'reviews':200,'minutes':120}]
+    E("L => { __t.st.d.hi = 2000; __t.partnerFill(L); __t.render(); }", L)
+    D = json.loads(E(DAYJ))
+    ok(any(n == 'Lisbon Fado Show with Dinner' and t >= '19:00' for t, n, i, mu in D[2][1]), f"16 (Samuel, 11:33): with budget, the free evening takes an evening partner event ({D[2][1]})")
+    ok(not any(n == 'Kayak tour on the Tagus' and t >= '18:00' for d in D for t, n, i, mu in d[1]), "16: a daytime activity never fills the evening")
+    ok(page.locator('[data-freeeve]').count() == 0, "16: …and the free evening line goes")
+    E("(() => { const d = __t.st.added[2] || []; __t.st.added[2] = d.filter(x => !x.eveEv); __t.st.d.hi = Math.round(__t.share() + __t.kittyPlan()) + 1; })()")
+    E("L => { __t.partnerFill(L); __t.render(); }", L)
+    D = json.loads(E(DAYJ))
+    ok(not any(n == 'Lisbon Fado Show with Dinner' for t, n, i, mu in D[2][1]), "16: with no budget left, the evening stays free (B117's reason)")
     b.close()
 
     b, page, errs2 = new_page(p); E = page.evaluate; errs += errs2
