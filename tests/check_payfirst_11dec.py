@@ -20,8 +20,7 @@ with sync_playwright() as p:
     ok('Hi all' not in t, "The message doesn't show until there are details")
     tap(page, '.sheet [data-act="pdSave"]', wait=250)
     ok('Add your bank details' in page.inner_text('.toast'), "It can't go on without bank details")
-    page.fill('#pd_paypal', 'paypal.me/briansmith'); tap(page, '.sheet [data-act="pdSave"]', wait=250)
-    ok('Add your bank details' in page.inner_text('.toast') and 'Hi all' not in page.inner_text('.sheet'), "A link alone isn't enough: bank details are required (11 Dec, 420)")
+    # rec 11 (25 Dec) replaces 420: a payment link alone can be saved; checked in check_recs10_15_25dec. Here bank details are added as well
     page.fill('#pdName', 'Brian Smith'); page.fill('#pdSort', '040004'); page.fill('#pdAcct', '12345678')
     page.fill('#pd_revolut', 'revolut.me/briansmith'); page.fill('#pd_paypal', 'paypal.me/briansmith')
     tap(page, '.sheet [data-act="pdSave"]', wait=400)
