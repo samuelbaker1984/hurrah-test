@@ -6,6 +6,8 @@
 35/39 the share to-do says who to send it to (everyone except the guest of honour; just them in a group of 2);
 37 "Next up" on the trip is never a place we couldn't find;
 38 no kitty top-up or "Running low" after the trip;
+32 "Next: the dates" is a fixed bar for signed-in organisers too;
+45 pay buttons stay on one line at 360 px;
 42 logging out logs out straight away, with no "log back in with your email" after a Google sign-in, and one "Your account" heading;
 43 no "About : our estimate" line when a thing has no time;
 44 "an escape room" and "paintball" (no article), and "1 night" not "1 nights"."""
@@ -76,6 +78,20 @@ with sync_playwright() as p:
     v = page.inner_text('#view')
     i = v.find('Next up')
     ok(i < 0 or 'Couldnt find test' not in v[i:i + 120], f"37: 'Next up' skips a place we couldn't find ({v[i:i+90]!r})")
+    b.close()
+    # 32: the next step stays on screen for a signed-in organiser
+    b, page, errs2 = new_page(p, 360, 800); E = page.evaluate; errs += errs2
+    E("__t.ACT.timeTo(1); __t.st.datesAgreed = null; __t.tabTo('itin')"); page.wait_for_timeout(400)
+    bar = page.locator('[data-nextbar]')
+    ok(bar.count() == 1 and 'Next' in bar.inner_text() and bar.bounding_box()['y'] + bar.bounding_box()['height'] <= 800, "32: 'Next: the dates' is a fixed bar, on screen without scrolling")
+    # 45: pay buttons on one line at 360 px
+    E("__t.ACT.pTimeTo(3); __t.tabTo('money')"); page.wait_for_timeout(400)
+    hs = E("[...document.querySelectorAll('.paybtns > *')].map(e => [e.innerText, Math.round(e.getBoundingClientRect().height)])")
+    ok(hs and all(h <= 52 for t, h in hs), f"45: each pay button is one line at 360 px ({hs})")
+    # 44: a friend sees the organiser's budget, not "your budget"
+    E("__t.st.d.hi = 350")
+    bl = E("__t.budgetLine()")
+    ok('your £' not in bl, f"44: a friend's budget line names the organiser's budget ({bl})")
     b.close()
     ok(not errs, f"no page errors {errs[:3]}")
 print('\nALL PASSED' if not FAILS else f'FAILED: {FAILS}')
