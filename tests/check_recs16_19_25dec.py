@@ -1,5 +1,5 @@
 """End to end test v177, recommendations 16 to 19 (25 Dec):
-16 B117 kept (dinner on nights 1 and 2 only); later evenings are a free evening from 19:00, filled with a partner's evening event, the best within budget or else the cheapest (Samuel, 25 Dec 12:28), and a free evening only when no partner has one;
+16 B117 kept (dinner on nights 1 and 2 only); later evenings are a free evening from 19:00, filled with a partner's evening event, the best within budget or else the cheapest (Samuel, 25 Dec 12:28), then a free evening thing from our list (Samuel, 12:42), and "Free evening" only when neither has one;
 17 "Prague Castle" and "Edinburgh Castle" stay must-dos in the organiser's words; a casino night is an evening, with your own stake;
    "go to a whisky tasting" is "Whisky tasting";
 18 a stadium tour is never treated as a match (no "What day and time is the match?");
@@ -74,10 +74,14 @@ with sync_playwright() as p:
     D = json.loads(E(DAYJ))
     ok(len(D) == 4, f"16: a 3-night trip has 4 days ({[d[0] for d in D]})")
     ok(not any(i == 'fork' and t >= '18:00' for t, n, i, mu in D[2][1]), f"16: B117 kept: no dinner on Sunday ({[(t, n) for t, n, i, mu in D[2][1]]})")
-    ok(E("__t.eveDays()") == [2] and not E("__t.eveHas(2)"), "16: Sunday's evening is free")
+    ok(E("__t.eveDays()") == [2], "16: Sunday is the later night")
+    # Samuel, 12:42: with no partner evening event, a free evening thing from our list comes first (Lisbon: the sunset viewpoint)
+    ok(any(n == 'Miradouro da Senhora do Monte' and t >= '18:00' for t, n, i, mu in D[2][1]), f"16 (Samuel, 12:42): Sunday evening takes our free sunset viewpoint ({[(t, n) for t, n, i, mu in D[2][1]]})")
     E("__t.st.open = {2: true}; __t.render()"); page.wait_for_timeout(200)
     v = page.inner_text('#view')
-    ok(page.locator('[data-freeeve]').count() == 1 and 'Free evening' in v and '0 things' not in v, "16: Sunday shows 'Free evening', nothing to pay, and never '0 things'")
+    ok(page.locator('[data-freeeve]').count() == 0 and '0 things' not in v, "16: …so no 'Free evening' line, and never '0 things'")
+    E("(() => { __t.st.added[2] = (__t.st.added[2] || []).filter(x => !x.eveEv); __t.st.localNo = ['Miradouro da Senhora do Monte']; __t.render(); })()"); page.wait_for_timeout(200)
+    ok(page.locator('[data-freeeve]').count() == 1 and 'Free evening' in page.inner_text('#view'), "16: with nothing for the evening, it says 'Free evening', nothing to pay")
     L = [{'title':'Lisbon Fado Show with Dinner','url':'https://x/1','from':45,'rating':4.8,'reviews':300,'minutes':150},{'title':'Kayak tour on the Tagus','url':'https://x/3','from':40,'rating':4.8,'reviews':200,'minutes':120},{'title':'Stand-up comedy night in English','url':'https://x/4','from':18,'rating':4.7,'reviews':150,'minutes':90}]
     E("L => { __t.st.d.hi = 2000; __t.partnerFill(L); __t.render(); }", L)
     D = json.loads(E(DAYJ))
@@ -88,9 +92,12 @@ with sync_playwright() as p:
     E("L => { __t.partnerFill(L); __t.render(); }", L)
     D = json.loads(E(DAYJ))
     ok(any(n == 'Stand-up comedy night in English' and t >= '18:00' for t, n, i, mu in D[2][1]) and not any(n == 'Lisbon Fado Show with Dinner' for t, n, i, mu in D[2][1]), f"16 (Samuel, 12:28): with no budget left, the evening still gets an evening event, the cheapest ({D[2][1]})")
-    E("(() => { __t.st.added[2] = (__t.st.added[2] || []).filter(x => !x.eveEv); })()")
+    E("(() => { Object.keys(__t.st.added).forEach(d => { __t.st.added[d] = (__t.st.added[d] || []).filter(x => !x.eveEv && !/comedy|fado/i.test(x.n || '')); }); })()")
     E("L => { __t.partnerFill(L.filter(x => !/comedy|fado/i.test(x.title))); __t.render(); }", L)
-    ok(page.locator('[data-freeeve]').count() == 1, "16: with no evening event from a partner, it stays a free evening")
+    ok(page.locator('[data-freeeve]').count() == 1, "16: with no evening event from a partner and nothing free on our list, it stays a free evening")
+    E("(() => { __t.st.localNo = []; __t.eveFree(); __t.render(); })()"); page.wait_for_timeout(200)
+    D = json.loads(E(DAYJ))
+    ok(any(n == 'Miradouro da Senhora do Monte' for t, n, i, mu in D[2][1]) and page.locator('[data-freeeve]').count() == 0, "16 (Samuel, 12:42): our free evening list is tried before 'Free evening'")
     b.close()
 
     b, page, errs2 = new_page(p); E = page.evaluate; errs += errs2
