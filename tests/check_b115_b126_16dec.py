@@ -55,14 +55,14 @@ with sync_playwright() as p:
     dup = [n for n in set(names) if names.count(n) > 1]
     ok(not dup, f"B118.5: never the same place twice ({dup})")
     # B118: extras only within the budget
-    E("__t.st.d.hi = Math.round(__t.share()) + 5; const L = (Object.values(__t.ALTC).find(c => !c.busy) || {list: []}).list; Object.keys(__t.st.added).forEach(d => { __t.st.added[d] = __t.st.added[d].filter(x => !x.partner); }); __t.partnerFill(L)")
+    E("__t.st.d.hi = Math.round(__t.share() + __t.kittyPlan()) + 5; const L = (Object.values(__t.ALTC).find(c => !c.busy) || {list: []}).list; Object.keys(__t.st.added).forEach(d => { __t.st.added[d] = __t.st.added[d].filter(x => !x.partner); }); __t.partnerFill(L)")
     ok(E("__t.share() <= __t.planBudget() + 1 || __t.st.partnerAdded.length === 0"), f"B118: extras only where the budget has room ({E('Math.round(__t.share())')} of {E('__t.planBudget()')})")
 
     # B124: picks kept up to 10% over; beyond, the newest goes first and comes back if it fits after the fit
     E("""(() => { const pk = {n:'Test pick', sup:'Test pick', p:30, i:'bolt', h:2, found:true, partner:true, pAt: 1}; Object.keys(__t.st.added).forEach(d => { __t.st.added[d] = __t.st.added[d].filter(x => !x.partner); }); __t.st.added[2] = (__t.st.added[2] || []).concat([pk]); __t.st.partnerDropped = []; })()""")
-    s0 = E("__t.share()"); E(f"__t.st.d.hi = {s0} / 1.05; __t.st.d.total = false; __t.st.autoFit = null; __t.autoFit()")
+    s0 = E("__t.share()"); E(f"__t.st.d.hi = {s0} / 1.05 + __t.kittyPlan(); __t.st.d.total = false; __t.st.autoFit = null; __t.autoFit()")
     ok(E("__t.allItems().some(([k, it]) => it.n === 'Test pick')"), "B124: a plan 5% over keeps its Viator pick")
-    s1 = E("__t.share()"); E(f"__t.st.d.hi = {s1} / 1.3; __t.st.autoFit = null; __t.autoFit()")
+    s1 = E("__t.share()"); E(f"__t.st.d.hi = {s1} / 1.3 + __t.kittyPlan(); __t.st.autoFit = null; __t.autoFit()")
     ok('Test pick' in (E("__t.st.partnerDropped") or []) or E("__t.share() <= __t.planBudget() * 1.1 + 1"), f"B124: 30% over, the Viator pick comes out first ({E('__t.st.partnerDropped')})")
 
     # B125: an over-full day that can't be fixed loses its newest extra
