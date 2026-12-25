@@ -1,5 +1,7 @@
 """End to end test v177, recommendations from 16 to 45 built on 25 Dec (worst first):
 22 Christmas Day, Boxing Day and New Year's Day are flagged as closed days;
+25 two versions at the same price show once (no "Pricier · £67 more" and "Priciest · £67 more");
+29 the budget check counts the kitty (in check_budget_7dec);
 33 "Check your bank" sits on the organiser's Money tab when someone says they've paid;
 35/39 the share to-do says who to send it to (everyone except the guest of honour; just them in a group of 2);
 37 "Next up" on the trip is never a place we couldn't find;
@@ -24,6 +26,8 @@ with sync_playwright() as p:
     ok(E("__t.artOf('Paintball')") == 'paintball', "44: 'paintball', with no 'a'")
     ok(E("__t.artOf('Cocktail class')") == 'a cocktail class', "44: 'a cocktail class'")
     ok(E("__t.plW(1, 'night', 'nights')") == '1 night' and E("__t.plW(2, 'night', 'nights')") == '2 nights', "44: '1 night', '2 nights'")
+    # 25: two versions at the same price are one choice
+    ok(E("__t.uniqCost([{cost:67.2}, {cost:67.4}, {cost:80}]).length") == 2, "25: versions at the same price show once")
     # 22: closed days
     E("__t.st.d.month = 'December'; delete __t.st.d.day")
     lab = E("(() => { const w = __t.WKALL().find(x => __t.busyOf(x[0]).includes('Christmas Day')); return w ? w[0] : null; })()")
