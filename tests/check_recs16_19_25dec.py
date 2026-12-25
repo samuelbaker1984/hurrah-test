@@ -1,0 +1,80 @@
+"""End to end test v177, recommendations 16 to 19 (25 Dec):
+16 every night but the last has a dinner and an evening (the third night was empty);
+17 "Prague Castle" and "Edinburgh Castle" stay must-dos in the organiser's words; a casino night is an evening, with your own stake;
+   "go to a whisky tasting" is "Whisky tasting";
+18 a stadium tour is never treated as a match (no "What day and time is the match?");
+19 named places keep the organiser's words on page 2 ("Old Trafford stadium tour", "Staropramen brewery tour")."""
+import sys
+from common import *
+FAILS = []
+def ok(c, m):
+    print(('PASS ' if c else 'FAIL ') + m)
+    if not c: FAILS.append(m)
+from playwright.sync_api import sync_playwright
+
+def build(page, brief):
+    page.click('[data-go="brief"]'); page.fill('#notes', brief); page.wait_for_timeout(300)
+    tap(page, '#buildBtn', wait=900)
+
+def to_plan(page):
+    for _ in range(4):
+        sel = page.locator('[data-act="mustSel"]')
+        if not sel.count(): break
+        sel.first.click(); page.wait_for_timeout(200)
+    if page.locator('[data-act="honPick"]').count(): page.locator('[data-act="honPick"]').first.click(); page.wait_for_timeout(200)
+    page.click('[data-act="toPlan"]'); page.wait_for_timeout(500)
+    if screen(page) == 'flights': page.locator('[data-act="flLater"]').first.click(); page.wait_for_timeout(600)
+    for _ in range(80):
+        if screen(page) == 'plan': break
+        page.wait_for_timeout(500)
+
+DAYJ = "JSON.stringify(__t.DAYS().map((d, i) => [d[0], __t.dayItems(i).map(([k, x]) => [__t.itTime(k, x), x.n, x.i, !!x.must])]))"
+import json
+with sync_playwright() as p:
+    b, page, errs = new_page(p); E = page.evaluate
+    P = lambda t: E("t => __t.parse(t).must", t)
+    ok(P("Stag in Prague in May. We want to see Prague Castle.") == ['Prague Castle'], "17: 'Prague Castle' is a must-do")
+    m = P("Hen do in Edinburgh. We want to visit Edinburgh Castle and go to a whisky tasting.")
+    ok(m == ['Edinburgh Castle', 'Whisky tasting'], f"17: 'Edinburgh Castle' and 'Whisky tasting' ({m})")
+    ok(P("Stag in Prague. Just Prague please.") == [], "17: the town on its own is still not a must-do")
+    m = P("Stag in Manchester, we want to do the Old Trafford stadium tour")
+    ok(m == ['Old Trafford stadium tour'], f"19: 'Old Trafford stadium tour' keeps its words ({m})")
+    m = P("Stag in Prague, we want to do the Staropramen brewery tour and a beer bike")
+    ok('Staropramen brewery tour' in m, f"19: 'Staropramen brewery tour' keeps its words ({m})")
+    m = P("Stag in Prague. We want a boozy brunch and a strip club")
+    ok('Strip club' in m and not any(x.startswith('A ') for x in m), f"19: ordinary must-dos are unchanged ({m})")
+    d = E("JSON.stringify(__t.mustDef('Casino night').opts.map(o => [o.slot, o.desc]))")
+    ok('"night"' in d and 'stake' in d, f"17: a casino night is an evening, with your own stake ({d})")
+    ok(E("__t.evOf('Old Trafford stadium tour')") is None and E("__t.evOf('the United match')") is not None, "18: a stadium tour isn't a match; 'the United match' still is")
+    b.close()
+
+    b, page, errs2 = new_page(p); E = page.evaluate; errs += errs2
+    build(page, "Stag do, 8 of us, Manchester in May, 2 nights, £300 each. We want to do the Old Trafford stadium tour and go karting.")
+    v = page.inner_text('#view')
+    ok('What day and time is the match' not in v, "18: no match question for a stadium tour")
+    ok('Old Trafford stadium tour' in v, "19: page 2 shows 'Old Trafford stadium tour'")
+    b.close()
+
+    b, page, errs2 = new_page(p); E = page.evaluate; errs += errs2
+    build(page, "Tom's stag, 8 of us, Lisbon in May, 3 nights, £500 each not including flights. Go karting.")
+    to_plan(page)
+    D = json.loads(E(DAYJ))
+    mid = D[1:-1]
+    ok(len(D) == 4, f"16: a 3-night trip has 4 days ({[d[0] for d in D]})")
+    for name, its in mid:
+        ok(any(i == 'fork' and t >= '18:00' for t, n, i, mu in its), f"16: {name} has a dinner ({[(t, n) for t, n, i, mu in its]})")
+        ok(any(i == 'moon' for t, n, i, mu in its), f"16: {name} has an evening out")
+    b.close()
+
+    b, page, errs2 = new_page(p); E = page.evaluate; errs += errs2
+    build(page, "Tom's stag, 8 of us, Prague in May, 2 nights, £400 each not including flights. We want to see Prague Castle and have a casino night.")
+    to_plan(page)
+    D = json.loads(E(DAYJ))
+    flat = [x for d in D for x in d[1]]
+    ok(any(n == 'Prague Castle' and mu for t, n, i, mu in flat), "17: Prague Castle is in the plan")
+    cas = [t for t, n, i, mu in flat if n == 'Casino night']
+    ok(cas and cas[0] >= '19:00', f"17: the casino night is in the evening ({cas})")
+    b.close()
+    ok(not errs, f"no page errors {errs[:3]}")
+print('\nALL PASSED' if not FAILS else f'FAILED: {FAILS}')
+sys.exit(1 if FAILS else 0)
