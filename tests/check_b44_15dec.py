@@ -80,8 +80,9 @@ with sync_playwright() as p:
     E("__t.st.d.where = 'Brighton'; __t.st.d.month = 'July'; __t.st.d.uk = true; __t.st.fromIdea = false; __t.st.notes = 'Stag do in Brighton for 10 of us in July'; __t.st.screen = 'plan'; __t.render(); __t.st.localDone = false; __t.addLocal(); __t.render()")
     pier = E("__t.allItems().filter(([k, it]) => it && /Pier/.test(it.n)).map(([k, it]) => __t.priceTag(it))")
     rows = E("__t.allItems().filter(([k, it]) => it && /Pier/.test(it.n)).map(([k, it, d]) => { const x = document.createElement('div'); x.innerHTML = __t.prow(k, it, d); return x.innerText; })")
-    ok(pier and pier[0].startswith('£') and 'pay on the day' in pier[0], f"the pier's price is a figure with 'pay on the day' ({pier})")
-    ok(rows and 'Pay on the night' not in rows[0] and 'pay on the day' in rows[0], f"the plan row doesn't say 'Pay on the night' for the pier ({rows})")
+    # rec 26 (25 Dec) replaces the pier's price: free to walk on, rides extra
+    ok(pier and pier[0].startswith('Free'), f"the pier is free to walk on ({pier})")
+    ok(rows and 'Pay on the night' not in rows[0] and 'rides and arcades are extra' in rows[0], f"the plan row doesn't say 'Pay on the night' for the pier, and says rides are extra ({rows})")
     nights = E("__t.allItems().filter(([k, it]) => it && it.kitty && !it.local).map(([k, it]) => [it.i, __t.priceTag(it)])")
     ok(all((i == 'moon') == ('night' in t) for i, t in nights if not t.startswith('Paid')), f"'Pay on the night' only for nights out ({nights})")
     # B54, amended by B115 (Samuel, R14, 16 Dec): on the last day only free things of 2 hours or less
