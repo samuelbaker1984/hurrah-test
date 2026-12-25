@@ -70,7 +70,7 @@ with sync_playwright() as p:
     msg = E("__t.remindMsg('balance')")
     bal, sh, dep = E("__t.balOf()"), E("__t.share()"), E("__t.depOf()")
     want = f"The balance for {E('__t.doName ? __t.doName() : null') or ''}"
-    ok(msg.startswith('The balance for ') and f"is £{bal:,.2f} each, due " in msg and f": your share of £{sh:,.2f}, less your £{dep:,.0f} deposit." in msg.replace(f'£{dep:,.2f}', f'£{dep:,.0f}'), f"first balance message says what it is ({msg[:170]})")
+    ok(msg.startswith('The balance for ') and f"is £{bal:,.2f} each, due " in msg and f": your share of £{sh:,.2f}, less the £{dep:,.0f} deposit." in msg.replace(f'£{dep:,.2f}', f'£{dep:,.0f}'), f"first balance message says what it is ({msg[:170]})")
     fl = E("__t.flPart()")
     ok(('Flights are booked separately.' in msg) == bool(fl), f"flights line only when flights are in the plan (flights {fl})")
     ok('a quick reminder' in E("__t.remindMsg('balrem')"), "a later reminder to everyone still says 'a quick reminder'")

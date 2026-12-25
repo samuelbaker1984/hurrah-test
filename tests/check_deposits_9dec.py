@@ -72,12 +72,13 @@ with sync_playwright() as p:
     page.evaluate("delete __t.st.dep[__t.me()]; __t.st.sheet = null; __t.st.arg = 'dep'; __t.st.screen = 'ppay'; __t.render()"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
     dep = page.evaluate("__t.depOf()")
-    amt = re.search(r'Amount\s+£([\d,]+(?:\.\d\d)?)\b', v)
-    ok(amt is not None and abs(money(amt.group(1)) - dep) < 0.01, f"Friend's deposit is the worked-out amount (£{dep})")
-    ok('how your deposit is worked out' in v.lower() and 'about 30%' in v, "Friend sees how their deposit is worked out")
-    names = [n for n, _, _ in page.evaluate("__t.depLines()")]
-    ok(all(n in v for n in names), f"...item by item ({len(names)})")
-    ok(('Pay £%s from your banking app' % (('%d' % dep) if dep == int(dep) else '%.2f' % dep)) in v, "The pay button asks for the deposit")
+    # rec 8 (25 Dec): one pay screen, the Money tab's: the old pay screen now shows it
+    page.evaluate("__t.st.depAsked = true; __t.render()"); page.wait_for_timeout(200)
+    v = page.inner_text('#view')
+    due = page.inner_text('#pDue') if page.locator('#pDue').count() else ''
+    lbl = ('£%d' % dep) if dep == int(dep) else '£%.2f' % dep
+    ok(lbl in due or ('£%.2f' % dep) in due, f"Friend's deposit is the worked-out amount (£{dep}; {due[:80]!r})")
+    ok('Holds the bookings' in due and 'part of your share' in due, "Friend sees what the deposit is for")
     # the friend's web page
     page.evaluate("__t.ACT.timeTo(4)"); page.wait_for_timeout(400)
     page.evaluate("__t.st.locked = true; __t.st.gPaid = false; __t.go('guest')"); page.wait_for_timeout(300)
@@ -121,10 +122,10 @@ with sync_playwright() as p:
     # ---- friends: how the deposit is worked out, and where a saving went
     b, page, errs = new_page(p); page.add_init_script("window.__pbbOn = true"); page.evaluate("window.__pbbOn = true")  # pay by bank tests: on for these (off in the app until a provider is signed, 11 Dec)
     page.evaluate("__t.ACT.pTimeTo(3)"); page.wait_for_timeout(400)
-    page.evaluate("delete __t.st.dep[__t.me()]; __t.st.sheet = null; __t.st.arg = 'dep'; __t.st.screen = 'ppay'; __t.render()"); page.wait_for_timeout(300)
-    v = page.inner_text('#view')
-    ok('how your deposit is worked out' in v.lower() and 'Suppliers usually want about 30% to hold a booking' in v, "Deposit: how it's worked out")
-    ok('paid before anything is booked' in v and 'part of your share, not extra' in v and 'If costs come in lower, Sam takes the difference off your balance or puts it in the kitty' in v, "Deposit: paid before booking, part of the share, and what happens if costs come in lower")
+    page.evaluate("delete __t.st.dep[__t.me()]; __t.st.arg = 'dep'; __t.st.screen = 'ppay'; __t.st.sheet = 'depOrg'; __t.render()"); page.wait_for_timeout(300)  # rec 8 (25 Dec): one pay screen; the workings are its sheet
+    v = page.inner_text('.sheet')
+    ok('how the deposit is worked out' in v.lower() and 'Suppliers usually want about 30% to hold a booking' in v, "Deposit: how it's worked out")
+    ok('before anything is booked' in v and 'part of each person’s share, not extra' in v and 'If costs come in lower, Sam takes the difference off your balance or puts it in the kitty' in v, "Deposit: paid before booking, part of the share, and what happens if costs come in lower")
     page.evaluate("__t.ACT.pTimeTo(5)"); page.wait_for_timeout(400)
     if page.evaluate("__t.saving()") >= 0.5:
         page.evaluate("__t.st.credit = 'kitty'; __t.st.screen = 'pcost'; __t.render()"); page.wait_for_timeout(300)

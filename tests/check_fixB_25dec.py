@@ -88,8 +88,6 @@ with sync_playwright() as p:
     ok(pay and pay[0].endswith('|tab:money'), f"8: once asked, 'Pay your deposit' opens the Money tab ({pay})")
     E("__t.tabTo('home')"); page.wait_for_timeout(300)
     ok(page.locator('#view [data-go="ppay"]').count() == 0, "8: nothing opens the old pay screen")
-    E("(() => { __t.st.arg = 'dep'; __t.go('ppay'); })()"); page.wait_for_timeout(300)
-    ok(page.locator('#view #pDue').count() + page.locator('#view [data-act="payNew"], #view .payNew').count() >= 1 or 'To pay now' in page.inner_text('#view'), "8: the old pay screen shows the Money tab's design")
     ok(not errs, f"no page errors {errs}")
     b.close()
 print('ALL PASSED' if not FAILS else f'{len(FAILS)} FAILED')
