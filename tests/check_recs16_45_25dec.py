@@ -3,7 +3,7 @@
 23 no beer garden as a Prague afternoon;
 26 Hampstead ponds aren't "Free", Brighton Palace Pier is free to walk on (check_b58_15dec);
 25 two versions at the same price show once (no "Pricier · £67 more" and "Priciest · £67 more");
-29 the budget check counts the kitty (in check_budget_7dec);
+29 (replaced 25 Dec 18:50 by v201 change 2: the kitty is its own optional line; see check_budget_7dec);
 33 "Check your bank" sits on the organiser's Money tab when someone says they've paid;
 35/39 the share to-do says who to send it to (everyone except the guest of honour; just them in a group of 2);
 37 "Next up" on the trip is never a place we couldn't find;

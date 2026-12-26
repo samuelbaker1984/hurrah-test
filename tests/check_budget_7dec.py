@@ -43,7 +43,8 @@ with sync_playwright() as p:
     # current position (B34, item 535, 15 Dec): a big budget is used on first show, and one line says how the plan was built
     # 16 Dec (B122): the first plan can already use the budget (a named 4-star stay), in which case nothing is changed and the line says it's within budget
     ok("built this plan to fit your £700 budget" in t.replace("’", "'") or ("Within your £700 budget" in t and page.evaluate("__t.share()") >= 490), "the plan says it was built to fit the £700 budget, or is already within it")
-    ok('for the kitty' in t and page.evaluate("__t.share() + __t.kittyPlan()") <= 701, "rec 29 (25 Dec): the plan leaves room for the kitty, and says so")
+    kp = page.evaluate("Math.round(__t.kittyPlan())")
+    ok(page.evaluate("__t.share()") <= 701 and (kp == 0 or ('optional kitty' in t and 'With the kitty' in t)), "v201 change 2 (25 Dec, replacing rec 29): the plan fits the budget without the kitty, which is its own optional line")
     sh = page.evaluate("__t.share()")
     ok(sh >= 700 * 0.5, f"spare budget goes on a nicer plan (about £{sh:.0f} each of £700)")
     # 16 Dec (B118, B124): spare budget goes on partner activities first; with partners offline (as here), the one-line question
