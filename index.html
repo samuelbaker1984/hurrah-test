@@ -1154,8 +1154,7 @@ const unclearAlt = m => { const q = ((st.d || {}).unclear || []).find(x => x.m =
 const aChip = (label, attrs) => `<button class="alink" ${attrs}>${label}</button><span class="sep"> · </span>`;
 /* B172 (Samuel, 16 Dec 22:15: confirm): places that close between seasons. Months the lifts and most hotels are open,
    from the resort's own pages (checked 17 Dec 2026); the research task adds more (ski resorts, summer-only party towns).
-   23 Dec 2026: Val d'Isère (valdisere.com), Avoriaz and Morzine (Morzine-Avoriaz tourist office winter 2026/27 press kit). Not yet: Tignes,
-   Bansko, Borovets, Pamporovo and the summer resorts (no official page with dates could be read). */
+   23 Dec 2026: Val d'Isère (valdisere.com), Avoriaz and Morzine (Morzine-Avoriaz tourist office winter 2026/27 press kit). Not yet: Borovets, Pamporovo and the summer resorts (no official page with dates could be read). */
 const SEASON = {
  'val thorens': {open:[11,12,1,2,3,4,5,7,8], what:'a ski resort', when:'lifts and most hotels are open from 21 November to 2 May, and 4 July to 28 August', alt:'Chamonix', src:'https://www.les3vallees.com/en/live/slopes-opening-val-thorens'},
  'courchevel': {open:[12,1,2,3,4,7,8], what:'a ski resort', when:'lifts and most hotels are open from 4 December to 18 April, and in July and August', alt:'Chamonix', src:'https://www.les3vallees.com/en/ski-pass/ski-guarantee/'},
@@ -1163,7 +1162,8 @@ const SEASON = {
  'val d isere': {open:[11,12,1,2,3,4,5], what:'a ski resort', when:'lifts are open from 28 November to 2 May (2026/27 season)', alt:'Chamonix', src:'https://www.valdisere.com/en/val-disere-in-winter/ski-resort-opening-weekend'},
  'avoriaz': {open:[12,1,2,3,4], what:'a ski resort', when:'lifts are open from 11 December to 18 April (2026/27 season, provisional dates)', alt:'Chamonix', src:'https://en.morzine-avoriaz.com/app/uploads/2026/08/dp-hiver-2027-gb-web.pdf'},
  'morzine': {open:[12,1,2,3,4], what:'a ski resort', when:'lifts are open from 19 December to 4 April (2026/27 season, provisional dates)', alt:'Chamonix', src:'https://en.morzine-avoriaz.com/app/uploads/2026/08/dp-hiver-2027-gb-web.pdf'},
- 'tignes': {open:[11,12,1,2,3,4,5], what:'a ski resort', when:'the ski area opens in stages from 21 November to 2 May 2027, subject to snow (the link with Val d\'Isère opens 28 November)', alt:'Chamonix', src:'https://en.tignes.net/resort-opening-dates'}
+ 'tignes': {open:[11,12,1,2,3,4,5], what:'a ski resort', when:'the ski area opens in stages from 21 November to 2 May 2027, subject to snow (the link with Val d\'Isère opens 28 November)', alt:'Chamonix', src:'https://en.tignes.net/resort-opening-dates'},
+ 'bansko': {open:[12,1,2,3,4], what:'a ski resort', when:'the lifts open from 19 December 2026 and the lift company\'s winter price season runs to 11 April 2027, subject to snow', alt:'Chamonix', src:'https://www.banskoski.com/en/page/prices'}
 };
 const seasonOf = () => SEASON[nrm(String(st.d.where || '').normalize('NFD').replace(/[\u0300-\u036f]/g, ''))] || null;
 const placeShut = () => { const S = seasonOf(); if (!S || !st.d.month) return null; const m = MONTHS.indexOf(st.d.month) + 1; if (m < 1 || S.open.includes(m)) return null;
