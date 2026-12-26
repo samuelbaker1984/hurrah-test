@@ -156,7 +156,7 @@ OPTION: Krakow (7 votes)
         "title": "Hen, Ibiza or Mallorca, iPhone: destination still a tie, number words",
         "key": {"type": "hen", "name": "Chloe", "n": 12, "where": ["Ibiza", "Mallorca", "Majorca"], "undecided": True,
                 "month": "July", "nights": 3, "hi": 600, "total": False, "incl": True, "from": "Birmingham",
-                "must": [["villa", "pool"], ["beach club"]], "diet": ["coeliac", "gluten"]},
+                "must": [["beach club"]], "stay": ["villa"], "diet": ["coeliac", "gluten"]},  # v201 change 4 (25 Dec): a villa is the stay, not a must-do
         "chat": f"""[01/12/2026, 21:05:33] Chloe's Hen 🌴: {LRM}Messages and calls are end-to-end encrypted. No one outside of this chat, not even WhatsApp, can read or listen to them.
 [01/12/2026, 21:06:10] Gemma: Chloe's hen!!! Somewhere hot in July ☀️
 [01/12/2026, 21:06:58] Gemma: Ibiza or Mallorca? Vote below

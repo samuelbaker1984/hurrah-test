@@ -1,6 +1,6 @@
 """10 Dec (Samuel): the prototype always opens on the welcome screen, and an FAQ for testers explains how to get around.
 Run from the repo root with the local server on 8765."""
-import sys
+import sys, re
 from common import new_page, sync_playwright, tap
 
 fails = []
@@ -54,7 +54,7 @@ with sync_playwright() as p:
     tap(page, '[data-go="brief"]')
     page.fill("#notes", "Sophie's hen, 8 of us, Brighton in July, 2 nights, £250 each.")
     page.goto(page.url); page.wait_for_timeout(800)
-    ok("Carry on with your plan" in page.inner_text('#app'), "once past the welcome screen, the tester's own plan is kept")
+    ok(re.search(r"Carry on with (?:your (?:stag or hen do|hen do|stag do|plan)|Sophie’s hen do)", page.inner_text('#app')), "once past the welcome screen, the tester's own plan is kept (v201 change 6: \"Carry on with your stag or hen do\")")
     tap(page, '[data-act="resumeGo"]', wait=400)
     ok(page.evaluate("__t.st.screen") == 'brief' and "Brighton" in page.input_value('#notes'), "Carry on goes back to the brief with what they typed")
     tap(page, "#buildBtn", wait=1500)

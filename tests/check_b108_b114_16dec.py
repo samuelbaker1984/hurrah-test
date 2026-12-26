@@ -124,8 +124,8 @@ with sync_playwright() as p:
     ok('about 15:00' in page.inner_text('#view'), "Not sure yet says it goes on Saturday at about 15:00")
     ms = E("['Watch the Liverpool match', 'the United game', 'drinking games', 'a game of pool', 'escape game'].map(x => !!(__t.evOf(x) && ['football'].includes(__t.evOf(x)[1])))")
     ok(ms == [True, True, False, False, False], f"named clubs' matches are matches; drinking games and pool aren't ({ms})")
-    ms = E("['Stag in Blackpool, villa with a pool and a night out'].map(t => __t.parse(t).must.map(m => __t.mustOpt(m).slot))")
-    ok(ms == [['stay', 'night']], f"a villa with a pool is still the stay; Blackpool isn't a pool ({ms})")
+    ms = E("['Stag in Blackpool, villa with a pool and a night out'].map(t => [__t.parse(t).must.map(m => __t.mustOpt(m).slot), __t.parse(t).stayWant])")
+    ok(ms == [[['night'], 'Villa with a pool']], f"a villa with a pool is the stay, not a must-do (v201 change 4); Blackpool isn't a pool ({ms})")
 
     # B112: brunch must-dos
     D = build(page, "Hen do in Brighton, 8 of us, July, 1 night, £200 each. Cocktail class and a drag brunch")

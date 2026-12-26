@@ -1,7 +1,7 @@
 """Tuesday 15 Dec batch: B22 (no raw Google place code on Home or anywhere; the Home card says the dates once;
 How it's worked out inside Your plan), B23 (free things are "Free · our pick", every known-for and free thing has an
 address and source, item pages say where it is), B26 (one grey commission line directly under every partner link)."""
-import sys
+import sys, re
 from common import new_page, sync_playwright
 fails = []
 def ok(c, m):
@@ -96,7 +96,7 @@ with sync_playwright() as p:
     ok('Whisky tasting' not in last and not any(E(f"__t.boozy({{n:{x!r}}})") for x in last), f"B15.3: nothing alcoholic on the last day ({last})")
     E("__t.st.d.hi = 200; __t.st.d.total = false; __t.st.d.incl = false; /* B85: a budget that includes flights isn't compared before flights */ __t.st.autoFit = {was:420, now:380, b:200, rows:[['Took out','Bowling']]}; __t.st.swaps.x1 = {n:'Bowling', auto:true, was:'Bath Bowling Club'}; __t.st.autoMoved = {a1_0: 2}")
     fl = E("__t.fitLine()")
-    ok('built this plan to keep close to your £200 budget' in fl and 'Put my plan back' not in fl and 'Took out' not in fl and 'See what else you could take out' in fl, f"B14.1: one plain line, no list, no Put my plan back")
+    ok('£198 more than your £200' in fl or '£180 more than your £200' in fl and 'Here’s what you could take out' in fl and 'Put my plan back' not in fl and 'Took out' not in fl and 'See what you could take out' in fl, f"B14.1 with v201 change 1: far over the budget, one plain line saying so, no list, no Put my plan back ({re.sub('<[^>]+>', ' ', fl)[:160]})")
     E("__t.firstShow()")
     ok(E("!__t.st.swaps.x1.auto && !__t.st.swaps.x1.was && !Object.keys(__t.st.autoMoved).length"), "B14.2/B15.2: no changed or moved labels when the plan first shows")
     E("__t.st.ideaQ = null; __t.sheet('ideaAsk')"); page.wait_for_timeout(200)

@@ -99,7 +99,7 @@ with sync_playwright() as p:
     k = must('musical|west end')
     it = E(f"__t.item({k!r})") if k else {}
     ok(k and 'Ticketmaster' not in (it.get('s') or ''), f"53a: the show's plan row doesn't say Ticketmaster ({it.get('s')})")
-    ok(k and 'Lovetovisit' in (it.get('s') or ''), f"53a: it names where you'd book it ({it.get('s')})")
+    ok(k and re.search(r'Lovetovisit|On Viator|On Tiqets', it.get('s') or ''), f"53a: it names where you'd book it: Lovetovisit, or the partner once one has it (23 Dec rule; since rec 28 a show is searched with Viator and Tiqets) ({it.get('s')})")
     rs = rows(k) if k else []
     ok(any('viator.com' in r['attr'] for r in rs), f"53b: Book it has a Viator row for the show ({[r['t'] for r in rs]})")
     ok(any('Lovetovisit' in r['t'] for r in rs), "53: and the Lovetovisit row")

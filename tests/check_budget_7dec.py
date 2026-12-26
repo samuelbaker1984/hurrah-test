@@ -64,7 +64,7 @@ with sync_playwright() as p:
         t = page.inner_text("#view")
         if "built this plan" in t: break
         page.wait_for_timeout(300)
-    ok("keep close to your £150 budget" in t and "See what else you could take out" in t, "over-budget plan says so in one line, with what else could come out (B14.1)")
+    ok("more than your £150. Here’s what you could take out." in t and "See what you could take out" in t, "over-budget plan says so plainly in one line, with what could come out (B14.1; v201 change 1: far over)")
     link = page.locator('#view [data-sheet="versions"]').first
     page.evaluate("__t.sheet('versions', 'less')"); page.wait_for_timeout(400)  # (15 Dec) open by state: the plan re-renders while partner activities arrive
     if SHOTS:

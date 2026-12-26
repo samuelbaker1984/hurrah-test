@@ -28,7 +28,7 @@ with sync_playwright() as p:
     # B172: Val Thorens in October
     E("(() => { __t.st.d.where = 'Val Thorens'; __t.st.d.month = 'October'; __t.st.d.type = 'sten'; })()")
     h = E("__t.pbNeed('when')"); tx = re.sub('<[^>]+>', ' ', h)
-    ok('Val Thorens is a ski resort: most hotels and lifts are closed in October' in tx and 'Go in November' in tx and 'Try Chamonix instead' in tx, f"B172: page 2 says it's closed in October, with the open months and a place that's open ({tx[:200]})")
+    ok('Val Thorens is a ski resort: most hotels and lifts are closed in October' in tx and 'Go in December' in tx and 'Try Chamonix instead' in tx, f"B172 (rec 28: lifts open 21 Nov, so December): page 2 says it's closed in October, with the open months and a place that's open ({tx[:200]})")
     E("__t.ACT.seasonMonth('November')"); ok(E("__t.pbNeed('when')").count('closed in') == 0, "B172: picking an open month clears it")
     E("(() => { __t.st.d.where = 'Méribel'; __t.st.d.month = 'June'; })()"); ok('closed in June' in E("__t.pbNeed('when')"), "B172: Méribel (with its accent) in June is flagged too")
     E("(() => { __t.st.d.where = 'Prague'; __t.st.d.month = 'October'; })()"); ok('closed in' not in E("__t.pbNeed('when')"), "B172: a city is never flagged")

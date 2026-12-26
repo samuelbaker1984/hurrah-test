@@ -66,6 +66,8 @@ def score(key, d):
     extra = [m for m in (d.get("must") or []) if not any(a in m.lower() for alts in key.get("must", []) for a in alts)
              or any(x in m.lower() for x in key.get("not_must", []))]
     add("no wrong must-dos", not extra, ", ".join(extra))
+    for w in key.get("stay", [])[:1]:  # v201 change 4: the stay they asked for
+        add("stay: " + w, any(x in (d.get("stayWant") or "").lower() for x in key["stay"]), d.get("stayWant"))
     for w in key.get("diet", [])[:1]:
         add("dietary", any(x in text for x in key["diet"]), d.get("diet"))
     for w in key.get("notes", []):
@@ -116,7 +118,7 @@ def main():
             if bad:
                 print(f"  {sc['id']} {form:6}: " + "; ".join(f"{f} → {g!r}" for f, g in bad))
             if detail:
-                print("      read:", json.dumps({k: d.get(k) for k in ('type', 'name', 'n', 'where', 'month', 'day', 'nights', 'days', 'hi', 'total', 'incl', 'from', 'must', 'diet', 'notes', 'bring', 'qs', 'worry')}, ensure_ascii=False))
+                print("      read:", json.dumps({k: d.get(k) for k in ('type', 'name', 'n', 'where', 'month', 'day', 'nights', 'days', 'hi', 'total', 'incl', 'from', 'must', 'stayWant', 'diet', 'notes', 'bring', 'qs', 'worry')}, ensure_ascii=False))
     out = {f"{k[0]}-{k[1]}": {"score": [[f, o, g] for f, o, g in v[0]]} for k, v in results.items()}
     json.dump(out, open("/tmp/read_results.json", "w"), ensure_ascii=False, indent=1, default=str)
 
