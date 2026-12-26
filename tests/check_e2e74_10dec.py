@@ -107,7 +107,7 @@ with sync_playwright() as p:
     page.evaluate("(() => { const i = Object.keys(__t.st.dep).find(k => k !== 'SB' && __t.st.dep[k] !== 'paid') || 'LH'; __t.st.dep[i] = 'said'; __t.st.arg = i; })()")
     page.evaluate("__t.go('money')"); page.wait_for_timeout(300)
     m = V(page)
-    ok("CHECK YOUR BANK" in m.upper() and page.locator('[data-act="okPay"]').count() >= 1, "397 (Money tab v4): Check your bank lists who says they've paid, with It's in")
+    ok("CHECK YOUR BANK" in m.upper() and page.locator('[data-act="okPay"], [data-act="bTick"]').count() >= 1, "397 (Money tab v4): Check your bank lists who says they've paid, with It's in")
     # 389 no prices for the guest of honour when the group covers his share
     page.evaluate("__t.st.honPays = false; __t.st.asHon = true; __t.st.open = {0:true,1:true,2:true,3:true}; __t.tabTo('itin')"); page.wait_for_timeout(300)
     ok("£" not in V(page), "389: no prices in the guest of honour's view when the group covers his share")

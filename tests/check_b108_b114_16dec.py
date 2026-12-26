@@ -116,7 +116,7 @@ with sync_playwright() as p:
     ok('What day and time is the match?' in v and 'Not sure yet' in v, "page 2 asks once for the match's day and time")
     ok(page.locator('[data-act="matchDay"]').count() == E("__t.DAYS().length") + 1, "one tap for each day of the trip, and Not sure yet")
     tap(page, '[data-act="matchDay"][data-arg="Liverpool match|1"]', wait=300)
-    page.select_option('select[data-mt]', '17:30'); page.wait_for_timeout(200)
+    page.fill('[data-mt]', '17:30'); page.dispatch_event('[data-mt]', 'change'); page.wait_for_timeout(200)  # 26 Dec (test sheet 16): a time wheel
     ok(E("__t.st.d.matchWhen['Liverpool match']") == {'day': 1, 'time': '17:30'}, f"the day and kick-off time are kept ({E('__t.st.d.matchWhen')})")
     ok('What day and time is the match?' not in page.inner_text('#view'), "asked once: answered, it shows the day and time with Change day")
     tap(page, '[data-act="matchDay"][data-arg="Liverpool match|reset"]', wait=300)

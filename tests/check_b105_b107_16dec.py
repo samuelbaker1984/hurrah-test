@@ -55,7 +55,7 @@ with sync_playwright() as p:
     E("__t.st.sheet = 'times'; __t.render()"); page.wait_for_timeout(300)
     sh = page.inner_text('.sheet')
     ok('Arrival and departure times' in sh and page.locator('#tArr').count() and page.locator('#tDep').count(), "the times sheet opens with both times")
-    page.select_option('#tArr', '17:00'); page.select_option('#tDep', '11:00')
+    page.fill('#tArr', '17:00'); page.dispatch_event('#tArr', 'change'); page.fill('#tDep', '11:00'); page.dispatch_event('#tDep', 'change')  # 26 Dec (test sheet 16): time boxes are wheels now
     tap(page, '[data-act="timesSave"]', wait=500)
     sh = page.inner_text('.sheet')
     ok('Your first and last day' in sh and 'Ready from' in sh, f"saving opens the first and last day check ({sh[:80]!r})")

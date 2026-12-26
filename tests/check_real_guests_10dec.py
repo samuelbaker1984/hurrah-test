@@ -1,5 +1,6 @@
 """Samuel, 10 Dec: the app shows only real friends and their real answers, nothing made up. The app fills st.members from
 the database; the prototype keeps its sample people for testing. Here st.members is set by hand to check both."""
+import re
 from common import new_page, sync_playwright, tap
 
 fails = []
@@ -42,7 +43,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(200)
     page.evaluate("__t.st.locked = true; __t.go('invite')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
-    ok(("2 answered · " in v and WAIT(n - 3, v)) and 'Chris Evans' in v and 'Priya' in v, "Invite after locking: the two real names and 2 answered")
+    ok((re.search(r"\b2 (?:of \d+ )?answered · ", v) and WAIT(n - 3, v)) and 'Chris Evans' in v and 'Priya' in v, "Invite after locking: the two real names and 2 answered")
     ok(page.evaluate("__t.R.invite().h.includes('>CE<')"), "Their initials, not slot codes")
     page.evaluate("__t.st.locked = false; __t.render()")
     page.evaluate("__t.go('group')"); page.wait_for_timeout(300)

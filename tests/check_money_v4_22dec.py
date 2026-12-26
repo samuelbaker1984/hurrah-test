@@ -107,9 +107,12 @@ with sync_playwright() as p:
     v = page.inner_text('#view')
     said = E("__t.sayingPaid()")
     if said:
-        ok('CHECK YOUR BANK' in v.upper() and page.locator('#view [data-act="okPay"]').count() == len(said), "organiser: Check your bank lists everyone who says they've paid")
+        one = len(said) == 1  # 26 Dec (D11): two or more get a tick box each and one Confirm
+        ok('CHECK YOUR BANK' in v.upper() and page.locator('#view [data-act="okPay"]' if one else '#view [data-act="bTick"]').count() == len(said), "organiser: Check your bank lists everyone who says they've paid")
         i = said[0]
-        page.click(f'#view [data-act="okPay"][data-arg="{i}"]'); page.wait_for_timeout(300)
+        if one: page.click(f'#view [data-act="okPay"][data-arg="{i}"]')
+        else: page.click(f'#view [data-act="bTick"][data-arg="{i}"]'); page.wait_for_timeout(200); page.click('#view [data-act="bTickOk"]')
+        page.wait_for_timeout(300)
         ok(E(f"__t.st.dep['{i}'] === 'paid' || __t.st.bal['{i}'] === 'paid'"), "It's in confirms it")
     ok(page.locator('#view .seg').count() == 2, "organiser: Deposit and Remaining balance as a switch")
     ok(page.locator('#view .nudge').count() >= 1 and page.locator('#view .nudge.btn').count() == 0, "organiser: Nudge is its own small button")

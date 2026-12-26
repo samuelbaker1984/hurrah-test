@@ -44,7 +44,7 @@ with sync_playwright() as p:
     # we ask suppliers for the time, so their yes agrees it
     page.evaluate("__t.st.pass = true; __t.render(); __t.sheet('askAll')"); page.wait_for_timeout(300)
     sh = page.inner_text('.sheet')
-    ok(re.search(r'Sun 13 June, at about 13:00\. Are you free then', sh) is not None and 'Are you free then' in sh, "The message to suppliers asks for the time")
+    ok(re.search(r'Sun 13 June(?: \d{4})?, at about 13:00\. Are you free then', sh) is not None and 'Are you free then' in sh, "The message to suppliers asks for the time")  # 26 Dec (D12): the full date, with the year
     ok('3 nights' not in sh and 'Santa Ponsa Quad Tours' not in sh, "Things a partner books (the stay on Booking.com, quad biking on Viator) aren't emailed")
     page.evaluate("__t.st.sheet = null; __t.ACT.timeTo(4)"); page.wait_for_timeout(500)
     page.evaluate("__t.tabTo('itin')"); page.wait_for_timeout(300)

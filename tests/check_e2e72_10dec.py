@@ -49,7 +49,7 @@ with sync_playwright() as p:
     ok(v.count(f"{going} going · {len(mb)} maybe") >= 1, f"Home: '{going} going · {len(mb)} maybe…'")
     page.evaluate("__t.go('lock')"); page.wait_for_timeout(250)
     v = T(page)
-    m0 = re.search(r'(\d+) going · (\d+) maybe(?: · \d+ not answered yet)? · about £([\d,]+) each', v)
+    m0 = re.search(r'(\d+) going · (\d+) maybe(?: · \d+ not answered yet)?(?: · \d+ paying)? · about £([\d,]+) each', v)  # 26 Dec (personas 8): Lock says who's paying too
     ok(m0 is not None and int(m0.group(1)) == going, f"Lock: '{going} going, {len(mb)} maybe' ({m0 and m0.group(0)})")
     n0 = re.search(r'Locking now counts the (\d+) going[^:]*: about £([\d,]+) each', v)
     ok(n0 is not None and int(n0.group(1)) == going, f"Lock: what locking now counts ({n0 and n0.group(0)})")

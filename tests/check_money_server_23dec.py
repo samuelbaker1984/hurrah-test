@@ -40,7 +40,9 @@ with sync_playwright() as p:
     E("__t.go('money')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
     ok('CHECK YOUR BANK' in v.upper() and 'Raj' in v and 'Wed 23 Dec' in v, "organiser: Check your bank lists Raj with the day he paid")
-    page.click('#view [data-act="okPay"][data-arg="RK"]'); page.wait_for_timeout(300)
+    if page.locator('#view [data-act="okPay"][data-arg="RK"]').count(): page.click('#view [data-act="okPay"][data-arg="RK"]')
+    else: page.click('#view [data-act="bTick"][data-arg="RK"]'); page.wait_for_timeout(200); page.click('#view [data-act="bTickOk"]')  # 26 Dec (D11): with more than one, tick then Confirm
+    page.wait_for_timeout(300)
     ok(E("__t.st.dep.RK") == 'paid' and E("__t.moneyPublic().conf['11111111-1111-1111-1111-111111111111']") == {'dep': 'paid'}, "It's in: confirmed, and the friend's page sees it")
     E("__t.render()"); ok(E("__t.st.dep.RK") == 'paid', "a confirmed payment stays confirmed")
     # Dan says he paid; it hasn't arrived

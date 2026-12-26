@@ -52,7 +52,7 @@ with sync_playwright() as p:
     E("(() => { __t.st.sheet = 'moneyHow'; __t.render(); })()"); page.wait_for_timeout(200)
     sh = page.inner_text('.sheet')
     d, bl = E("__t.depOf()"), E("__t.balOf()")
-    tot = re.findall(r'Each person pays\s*£([\d,.]+)', sh)
+    tot = re.findall(r'Each person pays(?:, with the kitty part)?\s*£([\d,.]+)', sh)  # 26 Dec (test sheet 5): the last total says it includes the kitty part
     ok(tot and abs(float(tot[-1].replace(',', '')) - round(d + bl, 2)) < 0.02 and '− £' + f"{E('__t.saving()'):.2f}" not in sh, f"6: How it's worked out adds up: deposit + balance, the kitty part inside it ({tot}, £{d} + £{bl})")
     E("(() => { __t.st.sheet = null; __t.render(); })()")
     # 7: asking for the balance

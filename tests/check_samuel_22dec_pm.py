@@ -98,6 +98,7 @@ with sync_playwright() as p:
     ok(bf and bf[0]['t'] <= '10:00' and not any('then home' in x['n'] for x in ld), f"C: Breakfast before a last-day match, no ', then home' ({ld})")
     ok(not errs, f"no page errors {errs[:2]}")
     # A3: "Ask for it" opens the message to read, change and send
+    E("__t.st.payDet = {...(__t.st.payDet || {}), SB: {name: 'Sam Test', sort: '11-22-33', acct: '12345678'}}")  # 26 Dec (D8): no money message until your own payment details are saved
     E("__t.st.balReq = false"); E("__t.ACT.reqBal()"); page.wait_for_timeout(300)
     ok(E("__t.st.sheet") == 'remindFree' and E("!!document.querySelector('[contenteditable=true]')"), f"A3: Ask for it opens the message to change and send ({E('__t.st.sheet')})")
     E("__t.st.sheet = null; __t.render()")

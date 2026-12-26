@@ -108,7 +108,8 @@ with sync_playwright() as p:
         g = re.search(r'(\d+) (?:going|went)', home); e = re.search(r'How it’s worked out[\s|]*£([\d,]+(?:\.\d\d)?) each', money, re.I); e = e and str(int(float(e.group(1).replace(',', '')) + 0.5))
         lk = re.search(r'(\d+) (?:going|went)(?: · \d+ maybe)?(?: · \d+ not answered yet)?(?: · (\d+) paying)? · about £([\d,]+) each', lock)
         org[tk] = (g and g.group(1), e)
-        ok(lk is not None and lk.group(1) == org[tk][0] and lk.group(3) == org[tk][1],
+        lkAll = re.search(r'If all \d+ came: about £([\d,]+) each', lock)  # 26 Dec (personas 8): Lock prices the yeses, with "if all N came" as its own line
+        ok(lk is not None and lk.group(1) == org[tk][0] and (lk.group(3) == org[tk][1] or (lkAll is not None and lkAll.group(1).replace(',', '') == org[tk][1])),
            f"Organiser stage {tk + 1}: Home, Money and Lock agree ({org[tk]} vs {lk and lk.groups()})")
         ln = re.search(r'Locking now counts the (\d+) going[^:]*: about £([\d,]+) each', lock)  # rec 4 (25 Dec): before locking the price is the planned group's; the friend's locked price is what locking counts
         if ln: org[tk] = (ln.group(1), ln.group(2))

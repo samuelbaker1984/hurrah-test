@@ -56,8 +56,8 @@ with sync_playwright() as p:
     tap(page, '[data-act="pOpen"]', wait=400)
     v = page.inner_text('#view')
     ok('Nothing to do yet' in v and 'What you need to do' not in v, "Friend's Home before dates: Nothing to do yet")
-    nums = re.findall(r'(\d+) of (\d+) have answered', v)
-    ok(nums and all(t == str(page.evaluate('__t.st.d.n || 14')) for _, t in nums) and len(set(nums)) == 1, f"One headcount everywhere ({nums})")
+    nums = re.findall(r'(\d+) of the (\d+) invited have answered', v)  # 26 Dec (personas 10): the friend counts the invited, like the organiser
+    ok(nums and all(t == str(page.evaluate('__t.INV()')) for _, t in nums) and len(set(nums)) == 1, f"One headcount everywhere ({nums})")
     tap(page, '[data-sheet="pgoing"]', wait=300)
     ok('Sam (organising)' in page.inner_text('.sheet'), "Who's answered includes Sam, to match the count")
     ok(not errs, f"No page errors ({errs[:3]})")
