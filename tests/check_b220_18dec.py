@@ -22,7 +22,7 @@ with sync_playwright() as p:
     show = E("__t.flShow()")
     ok(show, f"dates agreed on a trip abroad: the flights card shows (date {E('__t.st.date')})")
     v = page.inner_text('#view')
-    ok('your flights' in v.lower() and 'Add your outbound flight' in v and 'Add your return flight' in v, "Home: 'Your flights' with Outbound and Return to add")
+    ok('your flights' in v.lower() and 'Add your flights' in v and page.locator('[data-flrow]').count() == 1, "Home: one 'Your flights' row, flights to add (night run 26 Dec, L4)")
     page.click('[data-sheet="myFl"][data-arg="out"]'); page.wait_for_timeout(300)
     sh = page.inner_text('.sheet')
     ok('Your outbound flight' in sh and all(x in sh.lower() for x in ('date', 'takes off', 'lands', 'from airport', 'to airport', 'terminal', 'flight number')), "the form asks date, times, airports, terminals and flight number")
@@ -40,17 +40,21 @@ with sync_playwright() as p:
     ok(E("(__t.st.times || {}).dep") == '18:05', "the organiser's take-off time sets the last day's leaving time")
     page.click('[data-sheet="myFl"][data-arg="back"]'); page.wait_for_timeout(300)
     page.click('[data-act="flDel"]'); page.wait_for_timeout(300)
-    ok('Add your return flight' in page.inner_text('#view'), "a flight can be removed")
+    ok('Back:' not in page.locator('[data-flrow]').inner_text() and E("!(__t.st.myFl.SB || {}).back"), "a flight can be removed")
     # a friend adds theirs; the organiser sees it
     E("__t.st.myFl = Object.assign({}, __t.st.myFl, {RK: {out: {date: __t.tripDates().out, dep: '09:00', arr: '12:20', from: 'Bristol', to: 'Lisbon'}}}); __t.render()"); page.wait_for_timeout(300)
-    v = page.inner_text('#view')
-    ok("friends’ flights" in v.lower() and 'Bristol' in v, "the organiser sees friends' flights")
+    page.click('[data-flrow]'); page.wait_for_timeout(300)
+    v = page.inner_text('.sheet') if page.locator('.sheet').count() else ''
+    ok("friends’ flights" in v.lower() and 'Bristol' in v, "the organiser sees friends' flights (from the Your flights row)")
+    E("__t.st.sheet = null; __t.render()")
     E("__t.ACT.pTimeTo(3)"); page.wait_for_timeout(300)
     E("__t.st.screen = 'phome'; __t.render()"); page.wait_for_timeout(300)
     who = E("__t.flWho()")
     if E("__t.flShow()") and 'your flights' in page.inner_text('#view').lower():
         v = page.inner_text('#view')
-        ok('can see them' in v and "friends’ flights" not in v.lower(), f"a friend sees their own card, and that the organiser can see it ({who})")
+        page.click('[data-flrow]'); page.wait_for_timeout(300)
+        ok(page.locator('.sheet').count() == 1 and "friends’ flights" not in v.lower(), f"a friend sees their own flights row, which opens their own form ({who})")
+        E("__t.st.sheet = null; __t.render()")
     else:
         ok(who != 'SB', f"friend view: flights are kept under the friend's own id ({who})")
     # UK trip with no flying: no card

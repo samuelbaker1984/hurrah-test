@@ -23,9 +23,9 @@ with sync_playwright() as p:
     page.evaluate("__t.ACT.timeTo(6)"); page.wait_for_timeout(400)
     page.evaluate("__t.tabTo ? __t.tabTo('money') : null; __t.st.screen = 'moneyTab'; __t.render()"); page.wait_for_timeout(300)
     v = page.inner_text("#view")
-    order = [v.find(s) for s in ("What everyone pays", "Bills", "Kitty", "Settle up", "How people pay you")]
+    order = [v.find(s) for s in ("What everyone pays", "Bills", "Kitty", "How people pay you", "Settle up")]  # night run 26 Dec (L8): parts not open yet are one line each, at the end
     print("   order:", order)
-    ok(all(x >= 0 for x in order) and order == sorted(order), "Money tab: what everyone pays, Bills, Kitty, Settle up, then How people pay you")
+    ok(all(x >= 0 for x in order) and order == sorted(order), "Money tab: what everyone pays, Bills, Kitty, How people pay you, then what opens later (Settle up)")
     # add a typed bill without the extra step
     page.evaluate("__t.st.screen = 'bills'; __t.render()"); page.wait_for_timeout(300)
     tap(page, '[data-act="openAdd"]', wait=400)

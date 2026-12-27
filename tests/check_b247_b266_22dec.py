@@ -71,8 +71,11 @@ with sync_playwright() as p:
     E("(() => { const s = __t.allItems().find(([k]) => k === 'stay'); if (s) { s[1].stype = 'apt'; } })()")
     f = E("__t.fewerOf()")
     E("__t.go('lock')"); page.wait_for_timeout(300); v = page.inner_text('#view')
-    ok('What locking means' in v and 'the app does' in v.lower() and 'you do' in v.lower(), "B257: what locking means, then what the app does and what you do")
-    ok("Who's coming?" in v or 'Who’s coming?' in v, "B256: the names list is on the lock step")
+    ok('What locking means' in v and page.locator('[data-sheet="lockMeans"]').count() == 1, "B257/L3: what locking means behind one link")
+    E("__t.st.sheet = 'lockMeans'; __t.render()"); page.wait_for_timeout(200); sv = page.inner_text('.sheet').lower(); E("__t.st.sheet = null; __t.render()")
+    ok('the app does' in sv and 'you do' in sv, "B257: the link shows what the app does and what you do")
+    E("__t.tabTo('group')"); page.wait_for_timeout(200); gv0 = page.inner_text('#view'); E("__t.go('lock')"); page.wait_for_timeout(200)
+    ok("Who's coming?" in gv0 or 'Who’s coming?' in gv0, "B256/L3: the names list is on the Group tab")
     if f: ok(f"With {f['n']} going: about £" in v, f"B264: what each pays with fewer going ({f})")
     E("__t.go('invite')"); page.wait_for_timeout(300)
     ok('Who’s answered' not in page.inner_text('#view'), "B256: Invite has no 'Who's answered' before locking")
@@ -90,7 +93,7 @@ with sync_playwright() as p:
     ok(re.search(r'Are you \w+\?', gv) is not None, "B255: the one link asks the stag or hen if it's them")
     E("__t.st.viewAs = 'back'; __t.st.honMode = 'all'; __t.st.honSees = 'dates'; __t.go('invite')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
-    ok('link is different' in v and 'share with everyone else' in v.lower() and page.locator('#invHon').count() == 1, "B255: a surprise: the warning, then two boxes")
+    ok('own link' in v and 'share with everyone else' in v.lower() and page.locator('#invHon').count() == 1, "B255: a surprise: the warning (in the group's box, L8), then two boxes")
 
     # B263: Premium screen and offers
     E("__t.ACT.timeTo(4)"); page.wait_for_timeout(300)

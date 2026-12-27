@@ -26,7 +26,7 @@ with sync_playwright() as p:
     ok(gaps and max(gaps) <= 8, f"Account menu: every arrow sits on the right ({gaps})")
     order = page.evaluate("""(() => { const t = document.querySelector('.sheet').innerText; return [t.indexOf('Delete your'), t.indexOf('Help and privacy'.toUpperCase()) >= 0 ? t.indexOf('HELP AND PRIVACY') : t.indexOf('Help and privacy'), t.lastIndexOf('Delete your account')]; })()""")
     cards = page.evaluate("""(() => { const c = [...document.querySelectorAll('.sheet .card')]; const a = c.findIndex(x => x.innerText.includes('Delete your stag do')); const b = c.findIndex(x => x.innerText.includes('Delete your account')); return [a, b]; })()""")
-    ok(cards[0] >= 0 and cards[1] >= 0 and cards[0] != cards[1] and order[0] < order[1] < order[2], f"Account menu: the two deletes are in separate boxes, with Help and privacy between ({cards}, {order})")
+    ok(cards[0] >= 0 and cards[1] >= 0 and cards[0] != cards[1] and order[1] < order[0] < order[2], f"Account menu: the two deletes are in separate boxes, both below Help and privacy (night run 26 Dec, L8) ({cards}, {order})")
 
     # 2. initials on every page once signed in
     page.evaluate("__t.st.sheet = null; __t.go('brief')"); page.wait_for_timeout(300)

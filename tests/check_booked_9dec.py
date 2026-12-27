@@ -53,7 +53,9 @@ with sync_playwright() as p:
     page.wait_for_timeout(200)
     card = page.locator(f'[data-sheet="itItem"][data-arg="{k}"]')
     ct = card.inner_text() if card.count() else ""
-    ok("10:30" in ct and "Ref SGF-VIP" in ct and "Booked" in ct, f"the itinerary shows the time, reference and Booked ({ct[:120]!r})")
+    ok("10:30" in ct and "Booked" in ct, f"the itinerary shows the time and Booked, one line (L2) ({ct[:120]!r})")
+    page.click(f'[data-sheet="itItem"][data-arg="{k}"]'); page.wait_for_timeout(200)
+    ok("SGF-VIP" in page.inner_text(".sheet"), "the reference is on the item's page"); page.evaluate("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(150)
     # someone else paid: the bill is theirs
     page.evaluate("__t.st.sheet = null; __t.render()")
     keys2 = [x for x in keys if x[0] != k]
@@ -92,7 +94,7 @@ with sync_playwright() as p:
         ok(page.locator('[data-act="bkSplit"]').count() == 0 and page.locator('[data-act="bkPay"]').count() == 1, "nothing to split yet; 'Mark it as paid' instead")
         page.evaluate("__t.st.sheet = null; __t.render()")
         card = page.locator(f'[data-sheet="itItem"][data-arg="{k3}"]').inner_text()
-        ok("Booked · to pay" in card, "the itinerary says Booked · to pay")
+        ok("To pay" in card, "the itinerary says To pay (one line, L2)")
         todo = page.evaluate("__t.todos ? __t.todos().map(t => t[1]).join(' | ') : ''")
         if todo:
             ok(f"Pay for {name3}" in todo, f"it's on the organiser's to-do list ({todo[:120]})")

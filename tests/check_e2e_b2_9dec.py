@@ -29,12 +29,12 @@ with sync_playwright() as p:
     v = page.inner_text('#view')
     m = re.search(r'About £(\d+) each, all in', v)
     ok(m is not None, f"Invite: the cost all in, first ({v[:200]!r})")
-    ok(re.search(r'£\d+ for the weekend, paid to Sam, plus about £\d+ for flights, which you book yourself\.', v) is not None, "Flights: everyone books their own, and the flight cost is an estimate (9 Dec, 22:19: one line, quicker to read)")
-    ok(re.search(r'You pay Sam: about £\d+ as a deposit once the guest list is locked, then about £\d+ six weeks before the trip\.', v) is not None, "What you pay Sam, and when (the weekend only, not flights)")
+    ok(re.search(r'Plus about £\d+ for flights, which you book\.', v) is not None, "Flights: everyone books their own, and the flight cost is an estimate (9 Dec, 22:19: one line, quicker to read)")
+    ok(re.search(r'You pay Sam: about £\d+ as a deposit once the guest list is locked, then about £\d+ four weeks before the trip\.', v) is not None, "What you pay Sam, and when (the weekend only, not flights)")
     ok('\nTravel\n' not in v and '\nCost\n' not in v, "No separate Travel or Cost rows")
-    pos = page.evaluate("""(() => { const c = [...document.querySelectorAll('#view .card')].find(e => /your cost/i.test(e.innerText)); const s = document.querySelector('#gname').closest('div[style*="sticky"]');
+    pos = page.evaluate("""(() => { const c = [...document.querySelectorAll('#view .card')].find(e => /When/i.test(e.innerText) && /Where/i.test(e.innerText)); const s = document.querySelector('#gname').closest('div[style*="sticky"]');
       return [c.getBoundingClientRect().bottom, s.getBoundingClientRect().top]; })()""")
-    ok(pos[0] < pos[1], f"The cost card sits above the Are you in? panel without scrolling ({pos})")
+    ok(pos[0] < pos[1], f"The dates (When and Where) sit above the Are you in? panel without scrolling (night run 26 Dec, L8) ({pos})")
     page.fill('#gname', 'Alex'); page.wait_for_timeout(100)
     tap(page, '[data-act="gJoin"]', wait=300)
     v = page.inner_text('#view')

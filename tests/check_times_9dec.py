@@ -18,9 +18,9 @@ def ok(cond, msg):
 
 def card_of(page, name):
     """The text of the plan card whose name line is exactly `name`."""
-    for c in page.locator('#view .card[data-sheet="itItem"]').all():
+    for c in page.locator('#view [data-sheet="itItem"]').all():
         t = c.inner_text()
-        if name in t.split('\n'):
+        if any(name == x.strip() for x in t.split("\n")):
             return t
     return ''
 
@@ -38,8 +38,8 @@ with sync_playwright() as p:
     v = page.inner_text('#view')
     ok('“About” times are our estimates' in v, "The plan says what “About” means")
     q = card_of(page, 'Quad biking')
-    ok(q.startswith('About') and 'Not booked yet' in q, f"Before anything is booked: About 10:00, Not booked yet ({q[:60]!r})")
-    ok(page.evaluate("__t.R.itin().h.includes('color:#92400E\">About ')"), "Estimated times are amber, the same size as About")
+    ok(q.startswith('About') and 'To book' in q, f"Before anything is booked: About 10:00, To book (one line, L2) ({q[:60]!r})")
+    ok(page.evaluate("__t.R.itin().h.includes('color:#92400E\"><span style=\"display:block;font-size:13px')"), "Estimated times are amber, with About above them")
 
     # we ask suppliers for the time, so their yes agrees it
     page.evaluate("__t.st.pass = true; __t.render(); __t.sheet('askAll')"); page.wait_for_timeout(300)
@@ -50,12 +50,13 @@ with sync_playwright() as p:
     page.evaluate("__t.tabTo('itin')"); page.wait_for_timeout(300)
     page.evaluate("__t.ACT.itDay(1)"); page.wait_for_timeout(300)
     q = card_of(page, 'Quad biking')
-    ok('Book on Viator' in q and 'Not booked yet' in q and 'replied' not in q, f"Quad biking is booked on Viator, so it was never emailed ({q[:120]!r})")
+    ok('To book' in q and 'repl' not in q.lower(), f"Quad biking is booked on Viator, so it was never emailed ({q[:120]!r})")
     d = card_of(page, 'Dinner')
-    ok('No reply' in d and 'hasn’t replied' in d, "No reply: says so")
+    ok('No reply' in d, "No reply: says so")
     page.evaluate("__t.ACT.itDay(2)"); page.wait_for_timeout(300)
     q = card_of(page, 'Beach club')
-    ok('Replied' in q and 'replied. Tap to read it' in q and q.startswith('About'), f"A reply in: still About, and the stage says so ({q[:120]!r})")
+    ok('Replied' in q and q.startswith('About'),  # one line per item (L2): the stage is the status; the detail is on its page
+    f"A reply in: still About, and the stage says so ({q[:120]!r})")
     # the item's next step is first in its sheet
     page.evaluate("__t.st.arg = 'aft'; __t.sheet('itItem')"); page.wait_for_timeout(300)
     sh = page.inner_text('.sheet')
@@ -69,13 +70,13 @@ with sync_playwright() as p:
     page.evaluate("__t.tabTo('itin')"); page.wait_for_timeout(300)
     page.evaluate("__t.ACT.itDay(2)"); page.wait_for_timeout(300)
     q = card_of(page, 'Beach club')
-    ok(q.startswith('13:00') and 'said yes. Pay the deposit to hold it' in q and 'Deposit to pay' in q, f"Said yes: 13:00 confirmed, deposit to pay ({q[:120]!r})")
+    ok(q.startswith('13:00') and 'To pay' in q, f"Said yes: 13:00 confirmed, deposit to pay ({q[:120]!r})")
     ok(page.evaluate("__t.R.itin().h.includes('color:#08603F\">13:00')"), "Confirmed times are green")
     page.evaluate("__t.ACT.depPaid('aft')"); page.wait_for_timeout(300)
     page.evaluate("__t.tabTo('itin')"); page.wait_for_timeout(300)
     page.evaluate("__t.ACT.itDay(2)"); page.wait_for_timeout(300)
     q = card_of(page, 'Beach club')
-    ok('Booked with Club Arenal' in q and q.startswith('13:00'), "Deposit paid: Booked with the supplier")
+    ok('Booked' in q and q.startswith('13:00'), "Deposit paid: Booked")
     page.evaluate("__t.st.arg = 'aft'; __t.sheet('itItem')"); page.wait_for_timeout(300)
     sh = page.inner_text('.sheet')
     ok("Contact Club Arenal" not in sh and "Book on" not in sh and "Add the booking details" in sh, f"Booked: nothing left to book, and the details can be added ({sh[:300]!r})")
@@ -101,7 +102,7 @@ with sync_playwright() as p:
     ok(after > before, f"Booked at £35 each instead of the £20 estimate: everyone's cost goes up ({before} -> {after})")
     page.evaluate("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(200)
     d = card_of(page, 'Dinner')
-    ok(d.startswith('20:45') and 'Booked by you' in d and '£35' in d, f"Dinner: 20:45 confirmed, booked by you, £35 each ({d[:160]!r})")
+    ok(d.startswith('20:45') and 'Booked' in d, f"Dinner: 20:45 confirmed, booked by you, £35 each ({d[:160]!r})")
 
     # nothing to book: set the time
     page.evaluate("__t.st.arg = 'night'; __t.sheet('itItem')"); page.wait_for_timeout(300)

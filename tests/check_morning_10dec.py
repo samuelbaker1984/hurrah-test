@@ -113,7 +113,7 @@ with sync_playwright() as p:
     ok(f"waiting on {n}" in view(page).lower() or f"waiting on {hon} and {n - 1} more".lower() in view(page).lower(), "Home: answered · waiting on Tom and N more")
     gc = page.evaluate("__t.R.guest().h")
     going = page.evaluate("__t.C().going")
-    ok(f"Based on {going} people going. If more or fewer go, it can change. Brian will confirm your final cost when the guest list is locked." in gc.replace('&#39;', "'"), "Friends' preview: what the cost is based on, and Brian confirms it")
+    ok(f"If all {going} come." in gc and "Brian confirms your final cost when the guest list is locked." in gc.replace('&#39;', "'"), "Friends' preview: what the cost is based on, and Brian confirms it")
     each = page.evaluate("__t.invitePublic().cost.each")
     ok(f"£{each}" in gc or f"£{each:,}" in gc, f"The preview shows the same figure as the friends' page (£{each})")
     ok("Sam" not in re.sub(r'<[^>]+>', '', page.evaluate("__t.SH.gplan()")), "No hard-coded Sam in the friends' plan sheet")

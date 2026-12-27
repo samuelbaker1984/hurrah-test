@@ -39,14 +39,14 @@ with sync_playwright() as p:
 
     # reminders carry them
     m = page.evaluate("__t.remindMsg('deposit')")
-    ok('Monzo: https://monzo.me/briansmith/' in m and 'sort code' in m and '12345678' in m and 'reference your name' in m, f"Group reminder: real ways to pay ({m})")
+    ok('Monzo: https://monzo.me/briansmith/' in m and 'sort code' in m and '12345678' in m and 'reference your first name, then DEP' in m, f"Group reminder: real ways to pay ({m})")
     # Revolut (11 Dec): the link can't carry the amount, so the reminder says what to type
     page.evaluate("__t.st.payDet.SB = {...__t.st.payDet.SB, links: {revolut: 'revolut.me/briansmith'}}")
     mr = page.evaluate("__t.remindMsg('deposit')")
     ok('Revolut: https://revolut.me/briansmith (type £' in mr, f"Revolut in a reminder: the link and the amount to type ({mr})")
     page.evaluate("__t.st.payDet.SB = {...__t.st.payDet.SB, links: {monzo: 'monzo.me/briansmith'}}")
     m1 = page.evaluate(f"__t.remindMsg('p:{friend}')")
-    ok('reference ' in m1 and 'DEPOSIT' in m1, f"One person's reminder: their own reference ({m1})")
+    ok('reference ' in m1 and ' DEP ' in m1, f"One person's reminder: their own reference ({m1})")
     page.evaluate("__t.st.payDet = {}; __t.sheet('remindFree', 'deposit')"); page.wait_for_timeout(200)
     t = page.inner_text('.sheet')
     ok('Pay me' not in t, "No details yet: the reminder has no payment line (the 'Add how people pay you' link shows only for a real signed-in group; B75)")

@@ -54,7 +54,7 @@ with sync_playwright() as p:
     ok('Do Jonny and Chloe pay their own share?' in t, "lock: 'Do Jonny and Chloe pay their own share?'")
     g, pay = E("[__t.goingIds().length, __t.C().pay]")  # rec 4 (25 Dec): before locking Lock shows who's said yes; the paying count is in the price basis
     ok(pay == g - 2, f"lock counts both: {g} in the plan, {pay} paying")
-    m2 = re.search(r'[Yy]ou, Jonny and Chloe and (\d+) friends?', t)
+    m2 = re.search(r'[Yy]ou, Jonny, Chloe and (\d+) friends?', t)
     gy = E("__t.goingFor(__t.st.date).length")  # 26 Dec (personas 8): Lock counts the people who said yes, the same on every line
     ok(m2 and 3 + int(m2.group(1)) == gy and f'{gy} going' in t, f"lock lists everyone going ({m2.group(0) if m2 else ''}, {gy} going)")
     E("__t.ACT.honTog()"); page.wait_for_timeout(200)

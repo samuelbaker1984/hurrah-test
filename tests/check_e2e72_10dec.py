@@ -49,15 +49,15 @@ with sync_playwright() as p:
     ok(v.count(f"{going} going · {len(mb)} maybe") >= 1, f"Home: '{going} going · {len(mb)} maybe…'")
     page.evaluate("__t.go('lock')"); page.wait_for_timeout(250)
     v = T(page)
-    m0 = re.search(r'(\d+) going · (\d+) maybe(?: · \d+ not answered yet)?(?: · \d+ paying)? · about £([\d,]+) each', v)  # 26 Dec (personas 8): Lock says who's paying too
+    m0 = re.search(r'(\d+) going · about £([\d,]+) each', v)  # night run 26 Dec (L3): Lock leads with "12 going · about £X each · deposit …"
     ok(m0 is not None and int(m0.group(1)) == going, f"Lock: '{going} going, {len(mb)} maybe' ({m0 and m0.group(0)})")
-    n0 = re.search(r'Locking now counts the (\d+) going[^:]*: about £([\d,]+) each', v)
-    ok(n0 is not None and int(n0.group(1)) == going, f"Lock: what locking now counts ({n0 and n0.group(0)})")
+    n0 = m0
+    ok(n0 is not None and 'deposit £' in v, f"Lock: what locking now counts, with the deposit ({n0 and n0.group(0)})")
     ok('Said maybe · ' in v and page.locator('#view [data-act="inclMaybe"]').count() == len(mb), "Lock: the maybes, each with a tick box")
     price0 = money(n0.group(2)) if n0 else None
     tap(page, '#view [data-act="inclMaybe"]', wait=300)
     v = T(page)
-    n1 = re.search(r'Locking now counts the (\d+) going[^:]*: about £([\d,]+) each', v)
+    n1 = re.search(r'(\d+) going · about £([\d,]+) each', v)
     ok(page.evaluate("__t.yesIds().length") == going + 1 and (n1 is None or int(n1.group(1)) == going + 1), f"Ticking a maybe counts them in ({n1 and n1.group(0)})")
     ok(price0 is not None and (n1 is None or money(n1.group(2)) < price0), "...and the share for locking now goes down")
     tap(page, '#view [data-act="inclMaybe"]', wait=300)
@@ -224,8 +224,8 @@ with sync_playwright() as p:
 
     # ---- 5, 6, 8, 13 on the plan
     b, page, errs = new_page(p)
-    page.evaluate("__t.ACT.timeTo(1)"); page.wait_for_timeout(600)
-    page.evaluate("__t.tabTo('itin')"); page.wait_for_timeout(400)
+    page.evaluate("__t.ACT.timeTo(4)"); page.wait_for_timeout(600)
+    page.evaluate("__t.go('plan')"); page.wait_for_timeout(400)  # night run 26 Dec (L1): the Costs block is on Plan and costs once locked
     page.evaluate("__t.st.secOpen = Object.assign({}, __t.st.secOpen, {costs:true}); __t.render()"); page.wait_for_timeout(200)
     v = T(page)
     c = page.evaluate("__t.C()")
@@ -236,6 +236,7 @@ with sync_playwright() as p:
     rows = [money(x) for x in re.findall(r'(?:Where you’re staying|Activities and meals|Share of Tom’s costs)[\s\S]*?\n£([\d,]+)\n', v)]
     tot = re.search(r'Each person, without flights\n+£([\d,]+)', v)
     ok(len(rows) == 3 and tot and sum(rows) == money(tot.group(1)), f"Costs rows add up ({rows} vs {tot and tot.group(1)})")
+    page.evaluate("__t.ACT.timeTo(1)"); page.wait_for_timeout(500); page.evaluate("__t.tabTo('itin')"); page.wait_for_timeout(300)
     names_bad = []
     for mode in ['less', 'more']:
         for flex in [0, 1, 2, 3]:

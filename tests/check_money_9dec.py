@@ -20,7 +20,9 @@ with sync_playwright() as p:
     page.evaluate("__t.ACT.timeTo(3)"); page.wait_for_timeout(400)
     page.evaluate("__t.go('lock')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
-    ok('What happens next' in v and 'How the money works' not in v, "Lock screen: what happens next, not how the money works")
+    ok(page.locator('#view [data-sheet="lockMeans"]').count() == 1 and 'How the money works' not in v, "Lock screen: what happens next behind 'What locking means' (L3), not how the money works")
+    page.evaluate("__t.st.sheet = 'lockMeans'; __t.render()"); page.wait_for_timeout(200)
+    ok('what happens next' in page.inner_text('.sheet').lower(), "...which says what happens next"); page.evaluate("__t.st.sheet = null; __t.render()")
     # rec 4 (25 Dec): before locking, Lock shows who's said yes and the planned group's price; "Locking now counts…" what it comes to
     m0 = re.search(r'· about £([\d,]+) each', v); p0 = page.evaluate("__t.C().pay")
     n0 = re.search(r'Locking now counts the (\d+) going[^:]*: about £([\d,]+) each', v)

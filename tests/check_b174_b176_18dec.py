@@ -33,7 +33,7 @@ with sync_playwright() as p:
     E("(() => { __t.st.date = null; __t.st.datesFixed = true; __t.st.d.day = 11; __t.st.d.month = 'June'; })()")
     ok(E("__t.datesNext()") == 'invite', "B174: page 2's fixed date skips the question")
     # B176
-    E("(() => { __t.st.whoList = []; })()"); E("__t.go('lock')"); page.wait_for_timeout(200)
+    E("(() => { __t.st.whoList = []; })()"); E("__t.st.locked = false; __t.tabTo('group')"); page.wait_for_timeout(200)  # night run 26 Dec (L3): "Who's coming?" is on the Group tab
     for n in ['Tom', 'jack', 'Sam']:
         page.fill('#whoName', n); E("__t.ACT.whoAdd()"); page.wait_for_timeout(100)
     ok(E("__t.st.whoList") == ['Tom', 'Jack', 'Sam'], f"B176: typed first names, capitalised ({E('__t.st.whoList')})")

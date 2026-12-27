@@ -104,9 +104,10 @@ with sync_playwright() as p:
     E("__t.st.sheet = null; __t.render()")
     # F2: a map card at the top of the Plan, with the plan's stops as pins; F1: "See it as Tom sees it" on Invite too
     build(page, "Stag do for Tom in Barcelona, 8 of us, June, 2 nights, £500 each. Go-karting and a boat party.")
-    ok(page.locator('#view [data-mapprev]').count() == 1 and page.locator('#view [data-mapprev] circle').count() >= 2, "F2: the Plan opens with the weekend map card, pins shown")
-    ok(page.locator('#view [data-mapprev]').bounding_box()['height'] <= 96, "F2: the map card is one compact row (Samuel 22 Dec 22:05)")
-    page.locator('#view [data-mapprev]').click(); page.wait_for_timeout(400)
+    ml = page.locator('#view button[data-act="wmOpen"]', has_text='See the weekend on a map')
+    ok(ml.count() == 1, "F2: the Plan opens with the weekend map link (one line since the night run, 26 Dec L1)")
+    ok(ml.bounding_box()['height'] <= 48, "F2: the map link is one compact row")
+    ml.click(); page.wait_for_timeout(400)
     ok(E("__t.st.screen") == 'wmap', f"F2: tapping it opens the weekend map ({E('__t.st.screen')})")
     E("__t.go('invite')"); page.wait_for_timeout(400)
     ok(page.locator('#view [data-act="seeHon"]').count() == 1, "F1: See it as Tom sees it on Invite")

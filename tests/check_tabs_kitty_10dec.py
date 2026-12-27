@@ -26,7 +26,7 @@ with sync_playwright() as p:
     tap(page, '.tabbar [data-tab="money"]', wait=300)
     v = page.inner_text('#view')
     ok(page.evaluate("__t.st.screen") == 'moneyTab' and all(x in v for x in ['What everyone pays', 'Bills', 'Kitty', 'Settle up']), "Money: what everyone pays, Bills, Kitty and Settle up")
-    ok("Opens a few days before the trip" in v and "Opens after the trip" in v, "parts not open yet say when they open")
+    ok("Open on the trip" in v and "Opens after the trip" in v, "parts not open yet say when they open")
     ok(page.locator('.tabbar [data-tab="photos"] [aria-label="Premium"]').count() == 1, "the Photos tab is marked as Premium")
     # kitty set-up
     page.evaluate("__t.st.kittySet = false; __t.st.kitty = {keeper:'SB', amt:40}; __t.render()")

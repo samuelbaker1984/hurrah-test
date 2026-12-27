@@ -83,7 +83,9 @@ with sync_playwright() as p:
         ok('under our estimate' in page.inner_text('#view') or 'over our estimate' in page.inner_text('#view'), "Reply: still compares with our own estimate")
         page.evaluate("__t.tabTo('itin')"); page.wait_for_timeout(300)
         page.evaluate(f"(() => {{ const di = __t.allItems().find(x => x[0] === '{k}'); if (di) {{ __t.st.itDay = di[2]; __t.render(); }} }})()"); page.wait_for_timeout(200)
-        ok(re.search(r'£[\d,]+\.\d\d', page.inner_text('#view')) is not None, "Itinerary shows the supplier's price in pounds and pence")
+        page.evaluate(f"__t.sheet('itItem', '{k}')"); page.wait_for_timeout(250)
+        ok(re.search(r'£[\d,]+\.\d\d', page.inner_text('.sheet')) is not None, "The item's page shows the supplier's price in pounds and pence (the Plan tab is one line per item, L2)")
+        page.evaluate("__t.st.sheet = null; __t.render()")
     ok(not errs, f"No page errors ({errs[:3]})")
     b.close()
 

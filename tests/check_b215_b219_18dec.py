@@ -90,9 +90,9 @@ with sync_playwright() as p:
     names = [[x['n'] for x in d] for d in D]
     print('PLAN', json.dumps(names))
     ok(len(D) == 4, f"Friday to Monday ({len(D)} days)")
-    gd = [i for i, d in enumerate(D) for x in d if x['mm'] == 'Gambling']
+    gd = [i for i, d in enumerate(D) for x in d if (x['mm'] == 'Gambling' or x['n'] == 'Gambling')]
     ok(gd == [1], f"B215: gambling, the first-named must-do, is on Saturday, the first full day ({gd})")
-    gt = [x['t'] for x in D[1] if x['mm'] == 'Gambling']
+    gt = [x['t'] for x in D[1] if (x['mm'] == 'Gambling' or x['n'] == 'Gambling')]
     ok(gt and gt[0] and h(gt[0]) >= 13, f"B215: gambling in the afternoon ({gt})")
     md = {i: sum(1 for x in D[i] if x['must'] and x['i'] not in ('fork', 'moon', 'bed')) for i in (1, 2)}
     ok(abs(md[1] - md[2]) <= 1, f"B215: must-do activities spread evenly over Saturday and Sunday ({md})")

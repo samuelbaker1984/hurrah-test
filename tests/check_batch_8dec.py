@@ -63,15 +63,10 @@ with sync_playwright() as p:
         page.wait_for_timeout(400)
     ok(page.evaluate("__t.st.screen") == 'plan', "The plan is built")
 
-    # Costs: 'Activities and meals' opens the itinerary
-    page.evaluate("__t.st.secOpen = {costs: true, itin: false}; __t.render()")
-    page.wait_for_timeout(200)
-    row = page.locator('[data-act="toItin"]')
-    ok(row.count() == 1 and "Activities and meals" in row.first.inner_text() and "See it" in row.first.inner_text(), "Costs: 'Activities and meals' is a tappable row that says 'See it'")
-    tap(page, '[data-act="toItin"]', wait=700)
-    ok(page.evaluate("(__t.st.secOpen || {}).itin === true"), "Tapping it opens the itinerary")
-    top = page.evaluate("(() => { const el = document.getElementById('sec-itin'); return el ? Math.round(el.getBoundingClientRect().top) : null; })()")
-    ok(top is not None and 0 <= top < 600, f"...and scrolls it into view (top at {top}px)")
+    # night run 26 Dec (L1, Samuel's pop-up): before saving, one price block and the days straight after it; the costs row is on Plan and costs once locked
+    ok(page.locator('[data-act="toItin"]').count() == 0 and page.locator('#sec-itin').count() == 1, "L1: no second Costs block before saving; the itinerary follows the price")
+    top = page.evaluate("(() => { const el = document.getElementById('sec-itin'); return el ? Math.round(el.getBoundingClientRect().top + document.querySelector('#view').scrollTop) : null; })()")
+    ok(top is not None and top < 800, f"...and the days start near the top (top at {top}px)")
 
     # the flights screen opened from the plan shows the plan total with each flight
     page.evaluate("__t.go('flights')")

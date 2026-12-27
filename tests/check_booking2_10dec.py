@@ -36,9 +36,9 @@ def fake_viator(route):
 
 
 def card_of(page, name):
-    for c in page.locator('#view .card[data-sheet="itItem"]').all():
+    for c in page.locator('#view [data-sheet="itItem"]').all():
         t = c.inner_text()
-        if name in t.split('\n'):
+        if any(name in x for x in t.split('\n')):
             return t
     return ''
 
@@ -106,15 +106,15 @@ with sync_playwright() as p:
     page.evaluate("__t.tabTo('itin'); __t.ACT.itDay(1)"); page.wait_for_timeout(400)
     q = card_of(page, 'Quad biking')
     d = card_of(page, 'Dinner')
-    ok('Book on Viator' in q and 'replied' not in q, f"Quad biking's card: Book on Viator ({q[:100]!r})")
-    ok('Casa Paloma hasn’t replied' in d, "Dinner's card: the supplier hasn't replied")
-    fs = page.evaluate("""(() => { const c = [...document.querySelectorAll('#view .card[data-sheet="itItem"]')].find(e => e.innerText.includes('Quad biking')); const t = c && c.querySelector('p.d'); return t ? [t.innerText, getComputedStyle(t).fontSize, t.innerHTML.includes('<span')] : null; })()""")
-    ok(fs and fs[0].startswith('About 10:00') and fs[1] == '15px' and not fs[2], f"The time is the same size as About ({fs})")
+    ok(q and 'replied' not in q.lower() and 'No reply' not in q, f"Quad biking's row: nothing about replies ({q[:100]!r})")  # night run 26 Dec (L2): one line per item; how it's booked is on its page
+    ok('No reply' in (d or ''), f"Dinner's row: No reply ({(d or '')[:80]!r})")
+    fs = page.evaluate("""(() => { const c = [...document.querySelectorAll('#view [data-sheet="itItem"]')].find(e => e.innerText.includes('Quad biking')); const t = c && c.querySelector('.d'); return t ? t.innerText.replace(/\\n/g, ' ') : null; })()""")
+    ok(fs and fs.startswith('About 10:00'), f"The row starts with the time, About 10:00 ({fs})")
     page.evaluate("__t.ACT.itDay(0)"); page.wait_for_timeout(300)
     s0 = card_of(page, 'Villa Sa Roca') or card_of(page, page.evaluate("__t.item('stay').n"))
-    ok('Book on Booking.com' in s0, f"The stay's card: Book on Booking.com ({s0[:100]!r})")
+    ok(s0 and 'To book' in s0, f"The stay's row: To book ({(s0 or '')[:100]!r})")
     tp = card_of(page, 'Tapas night')
-    ok('Asked Bar Lonja' in tp or 'Waiting for a reply' in tp, f"Tapas: asked, waiting ({tp[:100]!r})")
+    ok('Asked' in (tp or ''), f"Tapas: asked ({(tp or '')[:100]!r})")
     # the itinerary sheet: the same sections
     page.evaluate("__t.sheet('itItem', 'quad')"); page.wait_for_timeout(500)
     t = page.inner_text('.sheet'); low = t.lower()

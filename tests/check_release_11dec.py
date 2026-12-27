@@ -37,7 +37,7 @@ with sync_playwright() as p:
     ok('Sarah' not in nl, f"435 Lock: Sarah isn't under Not on the list ({nl!r})")
     ok('Sarah goes free' in v and 'Sarah hasn’t said which weekends work yet' in v, "435 Lock: Sarah goes free, and hasn't said which weekends work yet")
     ok(re.search(r'Priya[^;]*can’t make it', nl) is not None, "Lock: Priya is still under Not on the list")
-    ok(page.evaluate('__t.payN(__t.yesIds())') == 2 and (page.evaluate('__t.yesIds().length') == page.evaluate('__t.C().going') or 'Locking now counts the' in v), "434 Lock: 2 paying once locked, and Lock says what locking now counts (rec 4, 25 Dec)")
+    ok(page.evaluate('__t.payN(__t.yesIds())') == 2 and (page.evaluate('__t.yesIds().length') == page.evaluate('__t.C().going') or re.search(r'\d+ going · ', v) is not None), "434 Lock: 2 paying once locked, and Lock says what locking now counts (rec 4, 25 Dec)")
 
     # photos preview: only Sarah and the people going, once each, no one made up
     page.evaluate("__t.ACT.lock ? 0 : 0; __t.st.pass = false; __t.tabTo('photos')"); page.wait_for_timeout(300)
