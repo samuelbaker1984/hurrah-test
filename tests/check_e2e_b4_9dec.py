@@ -61,8 +61,8 @@ with sync_playwright() as p:
     ok(all(abs(r['g'] - round(sum(h[1] for h in r['how']), 2)) < 0.001 and all(abs(h[1] - round(h[1], 2)) < 1e-9 for h in r['how']) for r in rows), "Each total is the sum of its lines, rounded once")
     v = page.inner_text('#view')
     if mine and mine[0]['from'] == page.evaluate("__t.me()"):
-        ok(re.search(r'Pay back Sam: £[\d.]+\n?Bills on the trip, less your kitty money', v) is not None, "Friend's Home: one amount to pay Sam, with the kitty taken off")
-    ok('in your settling up' in v, "The kitty row says it's part of settling up")
+        ok(re.search(r'Pay Sam £[\d.]+', v) is not None and 'Kitty money coming back to you' in v, "Friend's Home: one amount to pay Sam, with the kitty taken off (one NEXT card, 27 Dec)")
+    ok('Kitty money' in v, "The kitty money is part of settling up")
     ok(not errs, f"No page errors ({errs[:3]})")
     b.close()
 

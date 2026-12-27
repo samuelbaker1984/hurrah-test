@@ -131,6 +131,7 @@ with sync_playwright() as p:
 
     # D. Bookings page: Viator opens its tours
     page.evaluate("__t.go('bookings')"); page.wait_for_timeout(400)
+    tap(page, '#view [data-act="bkRow"][data-arg="quad"]', wait=250)  # 27 Dec: tap the row for its ways to book
     vb = page.locator('#view [data-act="vtOpen"][data-arg="quad"]')
     ok(vb.count() == 1, "Bookings: Book on Viator for quad biking")
     vb.first.click(); page.wait_for_timeout(400)

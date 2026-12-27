@@ -39,14 +39,14 @@ with sync_playwright() as p:
     v = page.inner_text("#view")
     ok("Drinks" in v and "Bar Abaco" not in v, "the bill keeps the name typed: Drinks")
     # tapping a bill with money owed
-    row = page.locator('#view button.card', has_text="Drinks").first
+    row = page.locator('#view button', has_text="Drinks").last  # screens review (27 Dec): bills are rows in one card
     row.click(); page.wait_for_timeout(500)
     sh = page.inner_text('.sheet') if page.locator('.sheet').count() else ''
     toast = page.locator('.toast').inner_text() if page.locator('.toast').count() else ''
     ok("still owed" in sh and "settled" not in (sh + toast).lower(), f"the new bill opens what's paid and owed, not 'settled' ({sh[:120]!r} {toast!r})")
     tap(page, '[data-act="closeSh"]', wait=300)
     ok(not page.evaluate("__t.st.sheet"), "Close shuts it")
-    taxi = page.locator('#view button.card', has_text="Airport taxis").first
+    taxi = page.locator('#view button', has_text="Airport taxis").last
     taxi.click(); page.wait_for_timeout(500)
     sh = page.inner_text('.sheet') if page.locator('.sheet').count() else ''
     ok("still owed" in sh, "Airport taxis (money still owed) opens the same, not 'settled'")

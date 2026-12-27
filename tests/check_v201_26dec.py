@@ -58,7 +58,7 @@ with sync_playwright() as p:
     m = re.search(r"This comes to about £(\d+) each before flights\. With flights of about £(\d+), that’s £(\d+) more than your £180\. Here’s what you could take out\.", plan)
     ok(bool(m) and int(m.group(1)) + int(m.group(2)) - 180 == int(m.group(3)), f"Change 1: far over the budget is said plainly, and the gap adds up ({m.group(0) if m else plan[:240]!r})")
     ok('keep close to' not in plan, "Change 1: no 'keep close to' when it's far over")
-    pays = re.search(r'EACH PERSON PAYS\s+About £(\d+)', plan)
+    pays = re.search(r'(?:EACH PERSON PAYS\s+)?About £(\d+) each', plan)  # 27 Dec: "About £X each", said once
     sh = E("Math.round(__t.share())"); kp = E("Math.round(__t.kittyPlan())")
     ok(bool(pays) and int(pays.group(1)) == sh, f"Change 2: 'each person pays' is the share without the kitty ({pays.group(1) if pays else None} vs {sh})")
     km = re.search(r'Plus an optional kitty of about £(\d+) each for drinks and nights out\. With the kitty: about £(\d+)\.', plan)
@@ -78,7 +78,7 @@ with sync_playwright() as p:
     b, page, errs = new_page(p); E = page.evaluate
     page.goto(BASE + '?invite'); page.wait_for_timeout(700)
     v = page.inner_text('#view')
-    m = re.search(r'YOUR COST\s+About £(\d+) each', v)
+    m = re.search(r'About £(\d+) each', v)  # 27 Dec: the price once, on the poster
     exp = E("Math.round(__t.share() + (__t.flPart ? __t.flPart() : 0))")
     ok(bool(m) and abs(int(m.group(1)) - exp) <= 1, f"Change 2: the friend's cost leaves out the kitty ({m.group(1) if m else None} vs {exp})")
     w = E("""(() => { const g = document.querySelector('#gname'); const s = g && g.closest('div[style*="sticky"]'); if (!s) return null; const r = s.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), innerWidth, document.getElementById('view').scrollWidth]; })()""")

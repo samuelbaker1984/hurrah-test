@@ -28,14 +28,14 @@ with sync_playwright() as p:
     tap(page, '#view [data-act="lock"]', wait=400)
     ok(page.evaluate("__t.st.screen") == 'premium', "Locking opens the Premium screen")
     v = page.inner_text('#view')
-    ok('What Premium does on' in v, "B263: heading: what Premium does on this stag or hen do")
+    ok('Premium\n' in v and '£9.99 once for' in v and 'Not a subscription' in v, "Premium, then the price once for this stag or hen do (27 Dec)")
     ok(v.find('We chase anyone late paying') < v.find('We read your receipts') < v.find('One photo album for everyone'), "B263: Premium's points, each with its own numbers")
-    ok(v.count('See it in the example') >= 3, "B263: each point has 'See it in the example'")
+    ok(v.count('See it in the example') == 0 and page.locator('#view [data-act="exSee"]').count() == 1, "One 'See an example' link (27 Dec)")
     ok('Free either way' in v and 'the kitty' not in v and 'PayPal, Monzo, Revolut and bank transfer' in v, "B263 A and B258: what's free in plain words, no 'the kitty', the pay buttons free")
     bb = page.locator('#view [data-sheet="gpay"]').bounding_box()
     ok(bb and bb['y'] + bb['height'] <= page.viewport_size['height'], f"B263 B: the main button is on screen without scrolling ({bb})")
-    ok('linear-gradient' in page.evaluate("getComputedStyle(document.querySelector('#view .pad > div[style*=gradient]')).backgroundImage"), "B263 D: the Premium header stands out (violet)")
-    m = re.search(r'Adds £(\d+\.\d\d) to each person', v) or re.search(r'Each person’s share goes up by £(\d+\.\d\d)', v)  # (B57) the split note
+    ok(page.locator('#view .card').count() >= 1, "(27 Dec: the violet header gave way to a plain title and one card of ticks)")
+    m = re.search(r'£(\d+\.\d\d) each across the \d+ paying', v)  # the split note (27 Dec wording)
     each = m.group(1) if m else ''
     s0 = page.evaluate("__t.share()")
     tap(page, '#view [data-act="split"]', wait=250)

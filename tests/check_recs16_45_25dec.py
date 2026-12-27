@@ -51,7 +51,7 @@ with sync_playwright() as p:
     E("__t.ACT.timeTo(4)"); page.wait_for_timeout(400)
     E("(() => { const id = __t.payIds().find(i => i !== 'SB'); __t.st.depAsked = true; __t.st.dep[id] = 'said'; __t.tabTo('money'); })()"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
-    ok('check your bank' in v.lower() and 'paid you' in v, "33: 'Check your bank · 1 to confirm' is on the Money tab")
+    ok('check your bank' in v.lower() and 'ACTION NEEDED' in v.upper() and page.locator('#view [data-act="okPay"]').count() >= 1, "33: someone who says they've paid is on the Money tab, with Confirm (27 Dec)")
     E("__t.st.dep = {}; __t.render()"); page.wait_for_timeout(200)
     ok('check your bank' not in page.inner_text('#view').lower(), "33: …and goes when nobody is waiting to be checked")
     # 43: no empty time line

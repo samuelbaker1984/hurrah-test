@@ -105,6 +105,8 @@ with sync_playwright() as p:
     rm = re.search(r'the reference ([A-Z0-9 ]+) filled in', approve)
     ok(rm is not None and fits(rm.group(1)), f"Pay by bank: amount and reference filled in ({rm.group(1) if rm else None})")
     v = view(page)
+    if not page.locator('#view [data-sheet="payPerson"]', has_text='Sam').count():  # screens review (27 Dec): paid ones fold into one row; open it
+        page.locator('#view [data-act="pdrill"][data-arg="setDone"]').first.click(); page.wait_for_timeout(250)
     row = page.locator('#view [data-sheet="payPerson"]', has_text='Sam').first.inner_text()
     ok('Paid from your banking app' in row, f"Bills: Sam's row says Paid from your banking app ({row.strip()[:60]!r})")
 
@@ -231,7 +233,8 @@ with sync_playwright() as p:
         ok(lu is not None and lu.path == f"/samtest/{who.group(2).replace(',', '')}" and fits(parse_qs(lu.query).get('d', [''])[0]), f"Reminder: the link with their amount and reference ({lm.group(1) if lm else None})")
         tap(page, '.sheet [data-close]', wait=300)
     page.evaluate("__t.st.remD = {}; __t.st.sheet = null; __t.render()"); page.wait_for_timeout(150)
-    tap(page, '#view [data-act="remindAll"]', wait=300)
+    if page.locator('#view [data-act="remindAll"]').count(): tap(page, '#view [data-act="remindAll"]', wait=300)
+    else: page.evaluate("__t.ACT.remindAll()"); page.wait_for_timeout(300)  # the link shows with two or more owing (27 Dec); the message is the same
     rem = sheet(page)
     ok('Monzo: https://monzo.me/samtest' in rem and 'monzo.me/samtest/' not in rem, "Group reminder: the link without an amount")
     page.evaluate("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(150)
@@ -243,6 +246,8 @@ with sync_playwright() as p:
     if re.search(r'You owe \w+ £', sh):
         nm = re.search(r'You owe (\w+) £', sh).group(1)
         pay_by_bank(page, 'NatWest')
+        if not page.locator('#view [data-sheet="payPerson"]', has_text=nm).count():  # paid ones fold into one row (27 Dec)
+            page.locator('#view [data-act="pdrill"][data-arg="setDone"]').first.click(); page.wait_for_timeout(250)
         ok(re.search(r'Paid from your banking app', page.locator('#view [data-sheet="payPerson"]', has_text=nm).first.inner_text()) is not None, f"Sam paid {nm} by bank: ticked off on the list")
     else:
         ok(False, f"The first person on Settle up should be someone Sam owes ({sh[:60]!r})")

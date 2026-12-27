@@ -31,7 +31,7 @@ with sync_playwright() as p:
     v = page.inner_text('#view'); due = E("__t.fmtOff(__t.dueOff())")
     ok(f'Due {due}' in v and 'The balance' in v, f"3: the friend's Home shows the balance's due date ({due})")
     E("__t.tabTo('money')"); page.wait_for_timeout(200)
-    ok(f'Due {due}' in page.inner_text('#view'), "3: …and Money")
+    ok(f'due {due}' in page.inner_text('#view').lower().replace(due.lower(), due), "3: …and Money (Balance · due …, screens review 27 Dec)")
     b.close()
     # 4: a late arrival moves must-dos off Friday night; brunch ends by the leave-by time
     b, page, errs2 = new_page(p, 390, 844); E = page.evaluate; errs += errs2

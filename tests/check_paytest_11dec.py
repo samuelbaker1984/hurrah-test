@@ -16,9 +16,9 @@ with sync_playwright() as p:
     page.evaluate("__t.tabTo('money')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
     ok('How people pay you' in v and page.locator('#view [data-sheet="payDet"]').count() >= 1, "419 Money tab: a 'How people pay you' card with Change")
-    tab = re.search(r'(\d+) of (\d+) deposits paid', v)
+    tab = re.search(r'· (\d+) of (\d+) paid', v)  # screens review (27 Dec): the Money tab is Collect the money
     page.evaluate("__t.go('money')"); page.wait_for_timeout(300)
-    pg = re.search(r'· (\d+) of (\d+) paid', page.inner_text('#view'))  # Money tab v4, 22 Dec
+    pg = re.search(r'· (\d+) of (\d+) paid', page.inner_text('#view'))
     c = page.evaluate("__t.C().pay")
     ok(tab and pg and tab.groups() == pg.groups() and int(tab.group(2)) == c, f"427 Money tab and money page show the same count, the organiser included ({tab and tab.group(0)} / {pg and pg.group(0)}, {c} paying)")
     page.evaluate("__t.sheet('acct')"); page.wait_for_timeout(300)
@@ -37,7 +37,7 @@ with sync_playwright() as p:
     page.set_viewport_size({"width": 360, "height": 800})
     page.evaluate("__t.ACT.timeTo(4); __t.st.pass = false; __t.go('premium')"); page.wait_for_timeout(400)
     v = page.inner_text('#view')
-    ok('What Premium does on' in v and 'Want everyone to pay you in the app?' not in v, "422/B263 Premium heading")
+    ok('Premium\n' in v and '£9.99 once for' in v and 'Want everyone to pay you in the app?' not in v, "422/B263 Premium heading (27 Dec: Premium, then the price once)")
     ok('PayPal, Monzo, Revolut and bank transfer' in v and 'Free either way' in v, "422/B258: the pay buttons are free either way")
     page.evaluate("document.querySelector('.view').scrollTop = 1e6"); page.wait_for_timeout(300)
     last = page.locator('#view button', has_text='Continue with free').last

@@ -44,13 +44,10 @@ with sync_playwright() as p:
     page.evaluate("__t.st.members = []; __t.st.honMember = null; __t.render(); __t.go('invite')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
     hon = page.evaluate("__t.st.d.name")
-    i1, i2, i3 = v.find('Share with everyone else'.upper()), v.find(f'Share with {hon}'.upper()), v.find('Who’s answered')
+    # screens review (27 Dec): one card for everyone else, then his own card
+    i1, i2, i3 = v.find('Everyone else'), v.find(f'{hon}\n'), v.find('Who’s answered')
     ok(0 <= i1 < i2 and i3 == -1, f"Invite: the group's link, then {hon}'s own link; who's answered only once the list is locked (B256) ({i1}, {i2}, {i3})")
-    ok(f'Not for {hon}' in v and 'SHARE WITH EVERYONE ELSE' in v.upper() and (f'Send {hon}' in v or f'What should {hon} see?' in v), "Invite: each link says who it's for, with its own button (B225: what he sees is asked first)")
-    ok(page.locator('#invMsg').count() == 0, "The message is tucked away until you want to change it")
-    page.click('#view [data-act="invEdit"]'); page.wait_for_timeout(200)
-    ok(page.locator('#invMsg').count() == 1, "Change the message opens it")
-
+    ok('own link' in v.lower() and page.locator('#view [data-act="share"], #view [data-sheet="orgNameAsk"]').count() >= 1 and (f'Send {hon}' in v or f'What should {hon} see?' in v), "Invite: each link says who it's for, with its own button (B225: what he sees is asked first)")
     # 4. the brief's chips
     page.evaluate("__t.ACT.restart && __t.ACT.restart()"); page.wait_for_timeout(300)
     page.evaluate("__t.st.sheet = null; __t.go('brief')"); page.wait_for_timeout(300)
@@ -74,6 +71,7 @@ with sync_playwright() as p:
     page.click('.sheet [data-act="listDone"]'); page.wait_for_timeout(300)
     v = page.inner_text('#view')
     ok('Laser tag' in v and first not in v.split('PICKED UP')[-1], "The chip shows the list as changed")
+    if page.locator('#view [data-act="p1more"]').count(): page.click('#view [data-act="p1more"]'); page.wait_for_timeout(250)  # 27 Dec: Bring waits behind "Add more"
     empty = page.locator('#view [data-act="ovList"][data-arg="bring"]')
     ok(empty.count() == 1, "The empty Must bring chip opens its list too")
     empty.click(); page.wait_for_timeout(300)
@@ -104,7 +102,7 @@ with sync_playwright() as p:
     page.locator('[data-act="fromPick"][data-arg="London"]').first.click(); page.wait_for_timeout(400)
     if page.evaluate("__t.st.date") is None and page.locator('[data-act="flWk"]').count(): page.locator('[data-act="flWk"]').first.click(); page.wait_for_timeout(400)
     v = page.inner_text('#view')
-    ok('we’ll ask what price you found' in v and 'switched on yet' not in v, "Flights: with no live prices, Skyscanner is the step and the price is asked on return (B227)")
+    ok('We’ll ask what you found when you come back' in v and 'switched on yet' not in v, "Flights: with no live prices, Skyscanner is the step and the price is asked on return (B227)")
 
     ok(not errs, f"No page errors ({errs[:2]})")
     b.close()

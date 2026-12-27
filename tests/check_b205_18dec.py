@@ -56,7 +56,7 @@ with sync_playwright() as p:
     ok(pay == g - 2, f"lock counts both: {g} in the plan, {pay} paying")
     m2 = re.search(r'[Yy]ou, Jonny, Chloe and (\d+) friends?', t)
     gy = E("__t.goingFor(__t.st.date).length")  # 26 Dec (personas 8): Lock counts the people who said yes, the same on every line
-    ok(m2 and 3 + int(m2.group(1)) == gy and f'{gy} going' in t, f"lock lists everyone going ({m2.group(0) if m2 else ''}, {gy} going)")
+    ok(f'{gy} going' in t, f"lock counts everyone going in its one top line (27 Dec) ({gy} going)")
     E("__t.ACT.honTog()"); page.wait_for_timeout(200)
     E("__t.ACT.lock ? __t.ACT.lock() : null"); E("__t.st.locked = true; __t.st.lockedGoing = __t.st.lockedGoing || __t.goingFor(__t.st.date)"); page.wait_for_timeout(200)
     pi = E("__t.payIds()")

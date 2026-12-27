@@ -52,8 +52,8 @@ with sync_playwright() as p:
     m0 = re.search(r'(\d+) going · about £([\d,]+) each', v)  # night run 26 Dec (L3): Lock leads with "12 going · about £X each · deposit …"
     ok(m0 is not None and int(m0.group(1)) == going, f"Lock: '{going} going, {len(mb)} maybe' ({m0 and m0.group(0)})")
     n0 = m0
-    ok(n0 is not None and 'deposit £' in v, f"Lock: what locking now counts, with the deposit ({n0 and n0.group(0)})")
-    ok('Said maybe · ' in v and page.locator('#view [data-act="inclMaybe"]').count() == len(mb), "Lock: the maybes, each with a tick box")
+    ok(n0 is not None and 'deposit £' in v.lower(), f"Lock: what locking now counts, with the deposit ({n0 and n0.group(0)})")
+    ok(v.count(' said maybe') == len(mb) and page.locator('#view [data-act="inclMaybe"]').count() == len(mb), "Lock: the maybes, a row each with a tick box (27 Dec)")
     price0 = money(n0.group(2)) if n0 else None
     tap(page, '#view [data-act="inclMaybe"]', wait=300)
     v = T(page)
@@ -110,17 +110,18 @@ with sync_playwright() as p:
     s = re.search(r'How it’s worked out\s+£([\d,]+(?:\.\d\d)?) each', v)
     sv = re.search(r'£([\d,]+(?:\.\d\d)?) less each than when you locked the guest list \(£([\d,]+(?:\.\d\d)?) in total\)', v)
     page.evaluate("(() => { __t.st.mSeg = 'dep'; __t.render(); })()"); page.wait_for_timeout(200)
-    d = re.search(r'£([\d,]+(?:\.\d\d)?) each · due', T(page))
+    d = re.search(r'£([\d,]+(?:\.\d\d)?) each · \d+ of \d+ paid', T(page))  # screens review (27 Dec): one card, amount · how many paid
     page.evaluate("(() => { __t.st.mSeg = 'bal'; __t.render(); })()"); page.wait_for_timeout(200)
     vb = T(page)
-    bal = re.search(r'£([\d,]+(?:\.\d\d)?) each · due', vb)
+    bal = re.search(r'£([\d,]+(?:\.\d\d)?) each · \d+ of \d+ paid', vb)
     ok(s and d and bal and abs(money(s.group(1)) - money(d.group(1)) - money(bal.group(1))) < 0.001, f"Money page: what each pays = deposit + balance, to the penny ({s and s.group(1)}, {d and d.group(1)}, {bal and bal.group(1)})")
     lock_each = page.evaluate("(() => { const c = __t.C(); return Math.round(__t.st.totLock * c.going / c.pay * 100) / 100; })()")
     ok(sv and s and abs(lock_each - money(sv.group(1)) - money(s.group(1))) < 0.001, f"Share at locking − the saving = the share now ({lock_each} − {sv and sv.group(1)} vs {s and s.group(1)})")
     pay = page.evaluate("__t.C().pay")
     ok(sv and abs(money(sv.group(1)) * pay - money(sv.group(2))) < 0.001, f"The saving's total is the rounded saving × {pay} ({sv and sv.groups()})")
-    col = re.search(r'£([\d,]+(?:\.\d\d)?) in of £([\d,]+(?:\.\d\d)?)', vb)
-    ok(col and bal and abs(money(col.group(2)) - money(bal.group(1)) * pay) < 0.001, f"Balance due = the balance each × {pay} ({col and col.groups()})")
+    come = re.search(r'STILL TO COME IN\s+(?:Action needed\s+)?£([\d,]+(?:\.\d\d)?)', vb, re.I); pdn = re.search(r'\d+ paid · £([\d,]+(?:\.\d\d)?)', vb)
+    tot_due = (money(come.group(1)) if come else 0) + (money(pdn.group(1)) if pdn else 0)
+    ok(bal and (come or pdn) and abs(tot_due - money(bal.group(1)) * pay) < 0.011, f"Balance due (still to come in + paid) = the balance each × {pay} ({tot_due})")
     page.evaluate("(() => { __t.st.mSeg = null; __t.sheet('balWhy'); })()"); page.wait_for_timeout(300)
     sh = page.inner_text('.sheet')
     lines = [money(x) for x in re.findall(r'£([\d,]+(?:\.\d\d)?)', sh)]
@@ -129,12 +130,12 @@ with sync_playwright() as p:
     page.evaluate("__t.st.sheet = null; __t.ACT.timeTo(6)"); page.wait_for_timeout(500)
     page.evaluate("__t.tabTo('bills')"); page.wait_for_timeout(300)
     v = T(page)
-    yo = re.search(r'You’re owed\s+£([\d,]+(?:\.\d\d)?)', v, re.I)
+    yo = re.search(r'You’re owed\s+(?:Action needed\s+)?£([\d,]+(?:\.\d\d)?)', v, re.I)
     tp = re.search(r'Friday tapas[\s\S]*?£([\d,]+(?:\.\d\d)?) owed', v)
     ok(yo and tp and abs(money(yo.group(1)) - money(tp.group(1))) < 0.001, f"Bills: 'You’re owed' matches the tapas still owed ({yo and yo.group(1)} vs {tp and tp.group(1)})")
     page.evaluate("__t.go('bill')"); page.wait_for_timeout(300)
     v = T(page)
-    owers = [money(x) for x in re.findall(r'(?:Tapas, cava, bread|Tapas, soft drink, bread|Tapas, bread)[^£]*£([\d,]+(?:\.\d\d)?)', v)]
+    owers = [money(x.replace('£', '')) for x in re.findall(r'£[\d,]+(?:\.\d\d)?', ' '.join(page.locator('#view [data-billowers] .owa').all_inner_texts()))]  # one row each (27 Dec)
     still = re.search(r'£([\d,]+(?:\.\d\d)?) still owed', v)
     ok(owers and still and abs(sum(owers) - money(still.group(1))) < 0.001, f"The tapas bill: 'still owed' = the people's lines ({owers} vs {still and still.group(1)})")
     # whole pounds: no ".00" on any organiser screen
@@ -194,8 +195,11 @@ with sync_playwright() as p:
     page.evaluate("__t.ACT.timeTo(4)"); page.wait_for_timeout(500)
     page.evaluate("__t.go('bookings')"); page.wait_for_timeout(300)
     rows = page.evaluate("__t.allItems().filter(([, it]) => it.p > 0 && !it.kitty && !it.placeholder && !it.nf && !it.ph).length")
-    marks = page.locator('#view [data-act="bkMark"]').count()
-    ok(rows > 0 and marks == rows, f"Bookings: 'Already booked? Add the details' on every row ({marks} of {rows})")
+    # screens review (27 Dec): one row each; a row to book opens its links and "Already booked? Add the details"
+    marks = page.locator('#view [data-act="bkRow"], #view [data-go="reply"], #view [data-go="alt"], #view [data-go="deposit"]').count()
+    ok(rows > 0 and marks == rows, f"Bookings: one row for every booking ({marks} of {rows})")
+    page.locator('#view [data-act="bkRow"]').first.click(); page.wait_for_timeout(250)
+    ok(page.locator('#view [data-act="bkMark"]').count() == 1, "Bookings: an opened row has 'Already booked? Add the details'")
     page.evaluate("(() => { const it = __t.item('aft'); __t.st.surp = {aft:{n: it.n0 || it.n, note:'Wear trainers'}}; })()")
     page.evaluate("__t.tabTo('itin')"); page.wait_for_timeout(300)
     page.evaluate("__t.ACT.asHon()"); page.wait_for_timeout(300)

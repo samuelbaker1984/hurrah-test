@@ -29,6 +29,8 @@ with sync_playwright() as p:
     v = page.inner_text('#view')
     m = re.search(r'About £(\d+) each, all in', v)
     ok(m is not None, f"Invite: the cost all in, first ({v[:200]!r})")
+    page.click('#view [data-sheet="gCost"]'); page.wait_for_timeout(300); v = v + '\n' + page.inner_text('.sheet')  # 27 Dec: the price once on the poster, How it's made up opens the rest
+    page.evaluate("__t.st.sheet = null; __t.render()")
     ok(re.search(r'Plus about £\d+ for flights, which you book\.', v) is not None, "Flights: everyone books their own, and the flight cost is an estimate (9 Dec, 22:19: one line, quicker to read)")
     ok(re.search(r'You pay Sam: about £\d+ as a deposit once the guest list is locked, then about £\d+ four weeks before the trip\.', v) is not None, "What you pay Sam, and when (the weekend only, not flights)")
     ok('\nTravel\n' not in v and '\nCost\n' not in v, "No separate Travel or Cost rows")

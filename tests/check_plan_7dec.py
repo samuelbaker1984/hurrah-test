@@ -1,3 +1,4 @@
+import re
 """7 Dec plan screen and flights choice (Samuel's review of the first real-app test).
 Krakow stag do with a £300 budget that includes flights: build without flights, then add them,
 make it cheaper, take them out again; Home with one Next card and three tabs; grouped account menu.
@@ -41,17 +42,17 @@ with sync_playwright() as p:
     ok("Who pays" not in t and page.locator('[data-act="toPlan"]').count() == 1 and "The group covers" in view(page), "the group covers the stag's share by default, and Build the plan is enabled (v62 test)")
     tap(page, '[data-act="toPlan"]', wait=600)
     t = view(page)
-    ok("builds the plan without flights" in t, "flights step explains Decide later without an estimate")
+    ok("Add flights later" in t and "We’re not flying" in t, "flights step: Add flights later and We're not flying as small links (27 Dec: no footnote)")
     tap(page, '[data-act="flLater"]', wait=600)
     for _ in range(40):
         if page.locator('[data-act="save"]').count():
             break
         page.wait_for_timeout(300)
     t = view(page)
-    ok("each person pays" in t.lower() and "Without flights" in t, "price card: each person pays, without flights")
-    ok("Flights aren’t in this price" in t and page.locator('#view [data-go="flights"]').count() >= 1, "amber box with Add flights")
+    ok(re.search(r'About £[\d,]+ each', t) is not None, "price card: about £X each (27 Dec: said once)")
+    ok("Flights not added yet" in t and page.locator('#view [data-go="flights"]').count() >= 1, "one amber row with Add flights (27 Dec)")
     ok("over your" not in t, "no guessed over-budget figure before flights")
-    ok("Itinerary" in t and "How it’s worked out" in t, "Itinerary, and How it's worked out from the price (one price block, L1)")
+    ok("Day by day" in t.replace('DAY BY DAY', 'Day by day') and "How it’s worked out" in t, "Day by day, and How it's worked out from the price (one price block, L1)")
     ok("Real place, estimated price" not in t and "Price options" not in t and "plans built from" not in t and "Help us find" not in t, "legend, price options, banner and help card gone from the page")
     ok(page.locator('[data-act="day"][aria-expanded="false"]').count() == page.locator('[data-act="day"]').count() > 0, "every day starts closed")
     ok(page.locator('[data-sheet="versions"]').count() >= 1, "a link for other versions (B14.1's line adds 'See what else you could take out' when over)")

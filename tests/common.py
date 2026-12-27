@@ -145,3 +145,7 @@ def tap(page, selector, nth=0, wait=250):
                 raise
             page.wait_for_timeout(400)
     page.wait_for_timeout(wait)
+
+# Screens review (27 Dec): page 1's chips became one card of rows (label on the left, value on the right).
+# P1CHIPS reads the rows back as the old chip words ("Where: Magaluf", "People? Add it", "Must bring: Passport").
+P1CHIPS = """[...document.querySelectorAll('#view .p1r')].map(r => { const k = ((r.querySelector('.p1k') || {}).innerText || '').trim(); const v = ((r.querySelector('.p1v') || {}).innerText || '').replace(/\\s+/g, ' ').trim(); const l = ({Bring: 'Must bring'})[k] || k; return /\\?/.test(v) ? v : `${l}: ${v}`; })"""

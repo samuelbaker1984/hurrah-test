@@ -39,6 +39,7 @@ with sync_playwright() as p:
 
     page.evaluate("__t.go('bookings')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
+    page.locator('#view [data-act="bkRow"]').first.click(); page.wait_for_timeout(250)  # 27 Dec: a row opens; "See it in the plan" opens the item
     rows = page.locator('#view [data-sheet="itItem"]')
     ok(rows.count() > 0, f"Booking rows tap through to the item ({rows.count()})")
     if rows.count():
@@ -48,7 +49,7 @@ with sync_playwright() as p:
         ok('See it on Booking.com' in t and 'Mark as booked' in t and 'Write to them' not in t, "The stay: the Booking.com link and Mark as booked (a partner takes the booking, so no email)")
         page.evaluate("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(200)
         if food:
-            page.locator(f'#view [data-sheet="itItem"][data-arg="{food}"]').first.click(); page.wait_for_timeout(300)
+            page.evaluate(f"__t.sheet('itItem', '{food}')"); page.wait_for_timeout(300)  # 27 Dec: one row open at a time; open its item directly
             t = page.inner_text('.sheet')
             ok('Contact ' in t and 'Mark as booked' in t and 'Book on' not in t and 'See it on Booking.com' not in t, "Food with no partner: one Contact row, and Mark as booked; no partner link")
             page.locator('.sheet [data-act="ctOpen"]').first.click(); page.wait_for_timeout(300)
@@ -56,12 +57,13 @@ with sync_playwright() as p:
             ok(('Write to them' in t and 'mailto:' in h and 'Copy the message' in t) or ('Send it' in t and 'Their phone and website' in t), "Contact: Write to them and Copy the message (Free), or we write for them (Premium, on in the test stages)")
             page.evaluate("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(200)
         maps = 0
-        for i in range(rows.count()):
-            rows.nth(i).click(); page.wait_for_timeout(250)
+        keys = page.evaluate("[...document.querySelectorAll('#view [data-act=\"bkRow\"]')].map(e => e.dataset.arg)")
+        for k in keys:
+            page.evaluate(f"__t.sheet('itItem', '{k}')"); page.wait_for_timeout(250)
             if 'See it on Google Maps' in page.inner_text('.sheet'):
                 maps += 1
             page.evaluate("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(150)
-        ok(maps > 0, f"Places with an address open in Google Maps ({maps} of {rows.count()})")
+        ok(maps > 0, f"Places with an address open in Google Maps ({maps} of {len(keys)})")
     html = page.content()
     ok(not re.search(r'bookings@[a-z0-9]+\.com', html) and '01273 ' not in html, "No made-up supplier email or phone number")
     ok(not errs, f"No page errors ({errs[:2]})")

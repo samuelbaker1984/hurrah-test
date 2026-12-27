@@ -109,7 +109,11 @@ with sync_playwright() as p:
         if k == 0:
             ok(scr == 'playback' and tool == 1, f"Stage 1 opens on What we heard (screen {scr}, tool {tool})")
         else:
-            ok(str(tool) == on and tool == k + 1, f"Stage {k + 1}: tool says {tool}, Home says {on}")
+            if k >= 6:  # screens review (27 Dec): on the trip and after, Home shows the day or what's left, not the step
+                pv = page.inner_text('#view .poster')
+                ok(tool == k + 1 and ('Day 2 of' in pv if k == 6 else ('Money still to settle' in pv or 'All done' in pv)), f"Stage {k + 1}: tool says {tool}, Home's poster says where the trip is")
+            else:
+                ok(str(tool) == on and tool == k + 1, f"Stage {k + 1}: tool says {tool}, Home says {on}")
         page.screenshot(path=f"{OUT}/stage{k + 1}.png")
     # info card wording follows the state
     page.evaluate("__t.ACT.timeTo(1)")

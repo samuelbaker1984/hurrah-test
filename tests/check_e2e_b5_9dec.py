@@ -47,7 +47,7 @@ with sync_playwright() as p:
     ok(len(musts) < 4 or (musts[0] <= 1 and musts[-1] == 0 and sum(musts[1:-1]) >= len(musts) - 2), f"Must-dos go on the full days, at most one on the arrival afternoon, none on the way home ({musts})")
     ok(len(musts) < 4 or max(musts[1:-1]) - min(musts[1:-1]) <= 2, f"...and spread between them ({musts})")
     v = page.inner_text('#view')
-    ok('move it to another day' in v, "The plan says you can move things to another day")
+    ok(page.locator('#view #sec-itin').count() == 1 and 'Day by day' in v.replace('DAY BY DAY', 'Day by day'), "The plan has a row for each day, tap to open (27 Dec: the 'Tap a day' paragraph went)")
     # moving something onto a clash
     page.evaluate("__t.ACT.moveDay('dinner|0')"); page.wait_for_timeout(300)
     t = page.inner_text('.toast') if page.locator('.toast').count() else ''

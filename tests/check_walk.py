@@ -34,7 +34,7 @@ with sync_playwright() as p:
     if page.locator('[data-act="honPick"]').count(): page.locator('[data-act="honPick"]').first.click(); page.wait_for_timeout(200)
     page.click('[data-act="toPlan"]'); page.wait_for_timeout(600)
     v = view(page)
-    ok(re.search(r'MANCHESTER → LISBON', v.upper()) is not None and 'LONDON (ANY)' not in v.upper(), "Travel step: flights from Manchester on first view")
+    ok('From\nManchester' in v and 'LONDON' not in v.upper(), "Travel step: flights from Manchester on first view (27 Dec: the From row)")
     ok(v.find('return') < v.find('Flight times') or v.upper().find('MANCHESTER → LISBON') < v.find('Flight times'), "Travel step: flights come before the time filters")
     ok('Leave' not in v.split('Flight times')[1][:40], "Times are folded away")
     page.click('[data-act="flFilt"]'); page.wait_for_timeout(200)
@@ -45,7 +45,7 @@ with sync_playwright() as p:
             break
         page.wait_for_timeout(500)
     v = view(page)
-    tile = v[v.find('EACH PERSON PAYS'):v.find('Costs')]
+    tile = v[v.find('About £'):v.upper().find('DAY BY DAY')]  # 27 Dec: the price said once, before Day by day
     print('   price box:', tile.replace('\n', ' | ')[:300])
     ok('All in, with flights' in tile and 'Plus flights' not in tile, "Plan: one all-in price; flights listed once, under Costs")
     ok('Over budget? Tap any item' not in tile, "Plan: no heavy warning when only just over budget")

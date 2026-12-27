@@ -43,7 +43,7 @@ with sync_playwright() as p:
     i_due, i_costs = t.find('To pay now'), t.find('YOUR SHARE') if 'YOUR SHARE' in t else t.find('Your share')
     ok(i_due >= 0 and i_costs > i_due, "Money: what's due comes first, then Your share")
     ok(re.search(r'To pay now\s+£[\d,.]+\s+to Sam by \w{3} \d+ \w{3}', t) and 'Pay with Monzo' in t and 'Pay with Revolut' in t and 'bank transfer' in t and 'PayPal' in t, "Money: the amount, the due date and the pay buttons")
-    ok('Bills and the kitty open here on the trip' in t, "Bills and Kitty: said where they'll be, before the trip")
+    ok('Bills and the kitty show here once the trip starts' in t, "Bills and Kitty: said where they'll be, before the trip (wording from the screens review, 27 Dec)")
     # I've paid now asks the day paid first (B279/B280), checked in check_money_v4_22dec
     tap(page, '#view .tickrow', wait=300)
     tap(page, '.sheet [data-act="paidDay"][data-arg="today"]', wait=150); tap(page, '.sheet [data-act="paidYes"]', wait=300)

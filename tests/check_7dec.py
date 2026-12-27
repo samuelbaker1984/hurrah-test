@@ -2,7 +2,7 @@
 changed to 6, exact dates in the plan header, and small groups at every stage."""
 import re
 
-from common import new_page, sync_playwright, tap
+from common import new_page, sync_playwright, tap, P1CHIPS
 
 fails = []
 
@@ -33,10 +33,10 @@ with sync_playwright() as p:
     page.click('[data-go="brief"]')
     page.fill('#notes', "Tom's stag, Amsterdam")
     page.wait_for_timeout(300)
-    ok('Must bring? Add it' in page.inner_text('#view'), "Brief: 'Must bring? Add it' next to must-dos")
+    ok('things to bring' in page.inner_text('#view'), "Brief: things to bring can be added (behind 'Add more', 27 Dec)")
     page.fill('#notes', BRIEF)
     page.wait_for_timeout(300)
-    ok('Must bring: Passport' in page.inner_text('#view'), "Brief: picked up 'Must bring: Passport'")
+    ok('Must bring: Passport' in page.evaluate(P1CHIPS), "Brief: picked up 'Must bring: Passport'")
     page.click('#buildBtn'); page.wait_for_timeout(900)
     v = page.inner_text('#view')
     ok('MUST BRING' in v and 'Passport' in v, "What we heard: a 'Must bring' list")

@@ -103,7 +103,7 @@ with sync_playwright() as p:
     E = page.evaluate
     E("__t.ACT.timeTo(1)"); page.wait_for_timeout(300)
     E("__t.st.signed = true; __t.st.started = true; __t.st.date = __t.WK()[1]; __t.st.datesAgreed = true; __t.st.datesFixed = true; __t.go('lock'); __t.render()"); page.wait_for_timeout(300)
-    order = E("(() => { const v = document.getElementById('view'); const n = v.querySelector('.note'); const c = [...v.querySelectorAll('.card')].find(x => /going/.test(x.textContent)); return n && c ? !!(n.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING) : null; })()")
+    order = E("(() => { const v = document.getElementById('view'); const n = v.querySelector('.note'); const c = [...v.querySelectorAll('.card, .tile')].find(x => /going/.test(x.textContent)); return n && c ? !!(n.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING) : null; })()")
     ok(order is True, f"the 'most haven't answered' warning comes before the sums ({order})")
     ok(page.locator('#view [data-sheet="lockHow"]').count() == 1 and page.locator('#view [data-sheet="depWhy"]').count() == 0, "one How it's worked out on Lock")
     page.click('#view [data-sheet="lockHow"]'); page.wait_for_timeout(300)
@@ -112,6 +112,7 @@ with sync_playwright() as p:
     ok('WHAT EACH PERSON PAYS' in tu and 'PART OF WHAT EACH BOOKING NEEDS' in tu and tu.find('WHAT EACH PERSON PAYS') < tu.find('PART OF WHAT EACH BOOKING NEEDS') and t.count('Close') == 1, "it explains the total, then the deposit, with one Close")
     E("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(200)
     E("__t.tabTo('group')"); page.wait_for_timeout(200)  # night run 26 Dec (L3): the names are on the Group tab
+    if page.locator('#view [data-act="whoOpen"]').count(): page.click('#view [data-act="whoOpen"]'); page.wait_for_timeout(200)  # 27 Dec: one row until tapped
     w = E("(() => { const i = document.getElementById('whoName'); return i ? i.getBoundingClientRect().width : 0; })()")
     ok(w > 120, f"the Who's coming name box fills its row ({w:.0f} px)")
     ok(not errs, f"no page errors {errs[:2]}")

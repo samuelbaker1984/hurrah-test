@@ -23,15 +23,18 @@ with sync_playwright() as p:
     ok(going == 'none', f"{hon} hasn't answered yet ({going})")
     page.evaluate("__t.go('results')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
+    page.locator('#view [data-act="resOpen"]').first.click(); page.wait_for_timeout(250)  # 27 Dec: a row per weekend; tap for who can make it
+    v = page.inner_text('#view')
     ok(f"{hon} hasn’t answered yet" in v, f"Each weekend says {hon} hasn't answered yet")
-    ok(f"including {hon} (not counting you)" in v, "The count includes him, not you")
+    inv_n = page.evaluate("__t.INV()")
+    ok(f"of {inv_n} have answered" in v, f"The count includes him, not you (of {inv_n})")
 
     # he answers: yes to the first weekend, no to the second
     page.evaluate(f"__t.st.honMember = {{id:'h1', name:'{hon}', rsvp:'yes', answers:{{weeks:{{'{w[0]}':'yes', '{w[1]}':'no'}}}}}}; __t.render()"); page.wait_for_timeout(200)
     ok(page.evaluate("__t.answeredN()") == 1, "His answer counts as answered")
     page.evaluate("__t.go('results')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
-    ok(f"{hon} can’t make this one" in v, "A weekend he can't make says so")
+    ok(f"{hon} can’t" in v, "A weekend he can't make says so")
     first = page.evaluate(f"__t.whoGoing(2, ['SB', 'TS'])")
     ok(first == f"you and {hon}", f"Who can make it names him once he says yes ({first})")
     ok(page.evaluate(f"__t.whoGoing(1, ['SB'])") == "you", "...and leaves him out when he hasn't")
@@ -39,7 +42,7 @@ with sync_playwright() as p:
     # his own link and what he sees
     page.evaluate("__t.go('invite')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
-    ok(f"{hon}’s own link".lower() in v.lower() and "on his own" in v, "The invite screen has his own link, sent to him on his own")
+    ok("his own link" in v.lower() and f"\n{hon}\n" in v, "The invite screen has his own link, in his own card")
     page.evaluate("(() => { window.__shared = []; navigator.share = async d => { window.__shared.push(d.text); }; return true; })()")
     # B225 (19 Dec): what he sees is asked here first; until then his link shows only the dates and can't be sent
     ok(f"What should {hon} see?" in page.inner_text('#view') and page.locator('#view [data-act="shareHon"]').count() == 0 and page.evaluate("__t.honDatesOnly()"), "B225: Invite asks what he sees first; until then only the dates, and no send button")
@@ -50,6 +53,7 @@ with sync_playwright() as p:
     page.click('#view [data-act="shareHon"]'); page.wait_for_timeout(300)
     sh = page.evaluate("window.__shared")
     ok(len(sh) == 1 and sh[0].startswith(hon) and "Brian is organising your" in sh[0] and 'https://hurrahapp.com/join/?code=hon123hon456' in sh[0] and sh[0].rstrip().endswith('Get the hurrah. app: hurrahapp.com'), f"His message: from Brian, with his own link ({sh[:1]})")
+    page.click('#view [data-act="honPickOpen"]'); page.wait_for_timeout(200)  # 27 Dec: what he sees is one line with Change
     page.click('#view [data-act="honSees"][data-arg="dates"]'); page.wait_for_timeout(200)
     ok(page.evaluate("__t.st.honSees") == 'dates', "Just the dates: chosen")
     inv = page.evaluate("__t.invitePublic('hon')")

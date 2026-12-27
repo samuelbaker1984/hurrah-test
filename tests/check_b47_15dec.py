@@ -30,7 +30,8 @@ with sync_playwright() as p:
     E("__t.go('settle')"); page.wait_for_timeout(400)
     t = E("document.querySelector('#view').innerText")
     owe = round(sum(r['e'] for r in rows if r['from'] == 'SB'), 2); owed = round(sum(r['e'] for r in rows if r['to'] == 'SB'), 2)
-    ok(f"£{owe:,.2f}" in t and f"£{owed:,.2f}" in t, f"the totals on Settle up match (you owe £{owe}, owed to you £{owed})")
+    net = round(owed - owe, 2)  # screens review (27 Dec): one overall figure, then each person
+    ok(f"£{abs(net):,.2f}" in t and ('comes back to you' if net > 0 else 'you pay out' if net < 0 else 'even') in t.lower(), f"the overall figure on Settle up matches (owed to you £{owed} − you owe £{owe} = £{net})")
     ok(not errs, f"no page errors {errs[:2]}")
     b.close()
 print("\nALL PASSED" if not fails else f"\n{len(fails)} FAILED"); sys.exit(1 if fails else 0)

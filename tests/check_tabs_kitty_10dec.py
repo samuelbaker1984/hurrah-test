@@ -25,11 +25,12 @@ with sync_playwright() as p:
     page.evaluate("__t.st.screen = 'home'; __t.render()")
     tap(page, '.tabbar [data-tab="money"]', wait=300)
     v = page.inner_text('#view')
-    ok(page.evaluate("__t.st.screen") == 'moneyTab' and all(x in v for x in ['What everyone pays', 'Bills', 'Kitty', 'Settle up']), "Money: what everyone pays, Bills, Kitty and Settle up")
-    ok("Open on the trip" in v and "Opens after the trip" in v, "parts not open yet say when they open")
+    ok(page.evaluate("__t.st.screen") == 'money' and all(x in v for x in ['Collect the money', 'Bills', 'Kitty', 'Settle up']), "Money: Collect the money, with Bills, Kitty and Settle up as rows (27 Dec)")
+    ok("Open on the trip" in v and "After the trip" in v, "parts not open yet say when they open")
     ok(page.locator('.tabbar [data-tab="photos"] [aria-label="Premium"]').count() == 1, "the Photos tab is marked as Premium")
     # kitty set-up
     page.evaluate("__t.st.kittySet = false; __t.st.kitty = {keeper:'SB', amt:40}; __t.render()")
+    page.evaluate("__t.st.kittySet = false; __t.go('kittyPre')"); page.wait_for_timeout(250)  # 27 Dec: the Kitty row opens its set-up page
     tap(page, '#view [data-sheet="kittyset"]', wait=300)
     t = page.inner_text('.sheet')
     ok("Who holds it" not in t and page.locator('.sheet [data-act="keeper"]').count() == 0 and "You hold the kitty" in t, "no choice of who holds it: the organiser does")
@@ -42,7 +43,7 @@ with sync_playwright() as p:
     ok(page.evaluate("__t.st.kitty.pick.includes('TS')") and "In:" in page.inner_text('.sheet'), "and puts him back in")
     tap(page, '.sheet [data-act="kittySave"]', wait=300)
     ok(page.evaluate("__t.kittyIn().includes('TS')") and page.evaluate("__t.st.kitty.keeper") == 'SB', "saved with him in, held by the organiser")
-    tap(page, '#view [data-tab="kitty"]', wait=300)
+    if page.locator('#view [data-tab="kitty"]').count(): tap(page, '#view [data-tab="kitty"]', wait=300)  # already on the kitty page (27 Dec)
     v = page.inner_text('#view')
     hon = page.evaluate("__t.st.d.name")
     ok(f"{hon} is in and tops up like everyone else" in v and "drinks are on everyone else" not in v, "the kitty page says he's in")

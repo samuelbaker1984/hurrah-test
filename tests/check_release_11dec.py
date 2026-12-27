@@ -23,6 +23,7 @@ with sync_playwright() as p:
     ok('TS' in g and 'SB' in g and len(g) == 3, f"435 The guest of honour is always counted as going ({g})")
     ok(page.evaluate(f"__t.payN(__t.goingFor('{w0}'))") == 2, "434 Two paying: you and Chris (Sarah goes free)")
     page.evaluate("__t.go('results')"); page.wait_for_timeout(300)
+    page.locator('#view [data-act="resOpen"]').first.click(); page.wait_for_timeout(250)  # 27 Dec: tap a weekend for its price and names
     v = page.inner_text('#view')
     ok('for the 1 paying' not in v and 'for the 2 paying' in v, f"434 Dates screen: 'for the 2 paying' ({re.findall(r'for the \\d+ paying', v)[:3]})")
     page.evaluate(f"__t.st.d.budget = 50; __t.sheet('overWk', '{w0}')"); page.wait_for_timeout(300)

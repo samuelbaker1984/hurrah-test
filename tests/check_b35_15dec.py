@@ -2,7 +2,7 @@
 B35 "Also a strip club." on its own sentence is a must-do. B36 "boat trip to Benidorm Island" keeps its name and is never a private boat.
 B37 no budget or flying-from carried over from an earlier brief. B38 guesses are marked "(our guess)". B39 room below the badges."""
 import sys
-from common import new_page, sync_playwright
+from common import new_page, sync_playwright, P1CHIPS
 fails = []
 def ok(c, m):
     print(("PASS " if c else "FAIL ") + m)
@@ -27,7 +27,7 @@ with sync_playwright() as p:
     ok(not d.get('hi') and not d.get('from'), f"B37: a new brief has no budget or flying-from from the old one ({d.get('hi')}, {d.get('from')})")
     E(f"__t.st.notes = {BRIEF!r}; __t.st.ov = {{}}; __t.st.screen = 'brief'; __t.render()"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
-    ok('Budget: not set' in v and '£1,000' not in v, "B37: page 1 shows 'Budget: not set'")
+    ok('Budget: Not set' in ' '.join(E(P1CHIPS)) and '£1,000' not in v, "B37: page 1 shows 'Budget: not set'")
     ok('No budget set' == E("(() => { __t.st.d = __t.effD(); return __t.budgetState()[1]; })()"), "B37: the plan says 'No budget set'")
     # B38: guesses marked
     E("__t.st.d = __t.effD(); __t.st.d.from = 'London'")

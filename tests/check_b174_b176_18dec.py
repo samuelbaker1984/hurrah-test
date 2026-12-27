@@ -27,13 +27,14 @@ with sync_playwright() as p:
     t = page.inner_text('#view')
     ok(E("__t.st.screen") == 'invite' and E("!!__t.st.date") and E("__t.st.datesFixed") is True, f"B175: straight to Invite with the dates set ({E('__t.st.screen')}, {E('__t.st.date')})")
     ok(re.search(r'Arriving \w{3} \d+ \w{3}, leaving \w{3} \d+ \w{3}', t) and 'in the group, including you' in t and 'no vote' in t, f"B175: Invite shows the exact dates and the number in the group ({t[:200]})")
-    ok('share with everyone else' in t.lower() and 'own link' in t, "B175: the two links as now")
+    ok('everyone else' in t.lower() and 'own link' in t.lower(), "B175: the two links as now")
     ok(E("__t.st.poll.length") == 1, "B175: one weekend only, so friends just say if they're in")
     # page 2's fixed date answers yes already
     E("(() => { __t.st.date = null; __t.st.datesFixed = true; __t.st.d.day = 11; __t.st.d.month = 'June'; })()")
     ok(E("__t.datesNext()") == 'invite', "B174: page 2's fixed date skips the question")
     # B176
     E("(() => { __t.st.whoList = []; })()"); E("__t.st.locked = false; __t.tabTo('group')"); page.wait_for_timeout(200)  # night run 26 Dec (L3): "Who's coming?" is on the Group tab
+    if page.locator('#view [data-act="whoOpen"]').count(): page.click('#view [data-act="whoOpen"]'); page.wait_for_timeout(200)  # 27 Dec: one row until tapped
     for n in ['Tom', 'jack', 'Sam']:
         page.fill('#whoName', n); E("__t.ACT.whoAdd()"); page.wait_for_timeout(100)
     ok(E("__t.st.whoList") == ['Tom', 'Jack', 'Sam'], f"B176: typed first names, capitalised ({E('__t.st.whoList')})")

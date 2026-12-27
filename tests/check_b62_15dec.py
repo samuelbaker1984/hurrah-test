@@ -4,7 +4,7 @@ B63 page 2 doesn't ask whether the budget includes flights once page 1 has settl
 B64 page 2 never asks "Which do you mean?": every must-do shows our reading with Change and Remove, the organiser's
 own words kept when they say more than our option, and nothing to confirm before building."""
 import sys
-from common import new_page, sync_playwright, tap
+from common import new_page, sync_playwright, tap, P1CHIPS
 
 fails = []
 def ok(c, m):
@@ -14,10 +14,10 @@ def ok(c, m):
 TALLINN = "Stag do in Tallinn, in September, 3 nights. We want a proper party weekend: a boat party and medieval Old Town dinner, plus a good dinner and a night out."
 
 def chips(page):
-    return page.evaluate("[...document.querySelectorAll('#view .chip')].map(c => c.innerText.replace(/\\s+/g, ' ').trim())")
+    return page.evaluate(P1CHIPS)
 
 def amber(page, start):
-    return page.evaluate(f"[...document.querySelectorAll('#view .chip')].filter(c => c.innerText.trim().startsWith({start!r})).map(c => getComputedStyle(c).backgroundColor)")
+    return page.evaluate(f"[...document.querySelectorAll('#view .p1r')].filter(c => c.innerText.trim().startsWith({start!r})).map(c => getComputedStyle(c).backgroundColor)")
 
 def to_p2(page):
     tap(page, "#buildBtn", wait=1500)
@@ -36,14 +36,14 @@ with sync_playwright() as p:
     cs = chips(page)
     ok('Who: The stag do' in cs, f"Who shows the stag do on its own ({cs[:3]})")
     ok('People? Add it' in cs, f"People is asked for on page 1 ({cs[:3]})")
-    ok(amber(page, 'People') == ['rgb(254, 243, 199)'], f"the People chip is amber ({amber(page, 'People')})")
-    tap(page, '#view .chip:has-text("People")', wait=400)
+    ok(amber(page, 'People') == ['rgb(255, 251, 235)'], f"the People chip is amber ({amber(page, 'People')})")
+    tap(page, '#view .p1r:has-text("People")', wait=400)
     ok('How many people in total' in page.inner_text('.sheet'), "tapping it opens the headcount")
     tap(page, '[data-act="setN"][data-arg="12"]', wait=200); tap(page, '[data-act="nDone"]', wait=400)
     cs = chips(page)
     ok('People: 12 people' in cs, f"12 people now shows on page 1 ({cs[:3]})")
     # B63: budget set on page 1 with the sheet as shown ("Including flights" picked) is settled
-    tap(page, '#view .chip:has-text("Budget")', wait=400)
+    tap(page, '#view .p1r:has-text("Budget")', wait=400)
     ok(page.locator('[data-act="budFl"]').count() == 0, "B85 (replaces B63's page 1 half): page 1's budget sheet has no flights choice")
     page.fill('#budv', '2000'); tap(page, '[data-act="budSave"]', wait=400)
     cs = chips(page)

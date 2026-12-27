@@ -37,9 +37,10 @@ with sync_playwright() as p:
     E("__t.st.d.where = 'Majorca'; __t.st.date = null; __t.st.sheet = null; __t.st.screen = 'hub'; __t.render()"); page.wait_for_timeout(200)
     ps = page.inner_text('.poster .ps') if page.locator('.poster .ps').count() else ''
     pills = page.inner_text('.poster')
-    ok(ps.strip().upper() == 'MAJORCA', f"under the title, just the place ({ps!r})")
-    ok(pills.lower().count('dates to be agreed') == 1, f"the dates are said once on the card ({pills!r})")
-    ok(E("""(() => { const c = Array.from(document.querySelectorAll('#view .card')).find(x => /Your plan/.test(x.textContent)); return !!c && /How it’s worked out/.test(c.textContent); })()"""), "How it's worked out sits inside the Your plan card")
+    # screens review (27 Dec, Home while planning): the place and month under the title, the price in the pill, nothing else on the card
+    ok(ps.strip().upper() == 'MAJORCA · JUNE', f"under the title, the place and month ({ps!r})")
+    ok('About £' in pills and pills.count('£') == 1, f"the price is said once on the card ({pills!r})")
+    ok(E("""(() => { const c = document.querySelector('#view .card.hcard'); return !!c && /Your plan/.test(c.textContent); })()"""), "Your plan is a row in the one card under NEXT (27 Dec)")
     # ---- B23: addresses
     n = E("Object.values(__t.KNOWN).reduce((a, L) => a + L.length, 0)"); na = E("Object.values(__t.KNOWN).reduce((a, L) => a + L.filter(e => e.addr && e.src).length, 0)")
     ok(n >= 156 and na >= 154, f"known-for and free entries with an address and source: {na} of {n}")

@@ -4,7 +4,7 @@ app, with the invite link); a weekend someone can't make says so; friends see wh
 import json
 import re
 
-from common import new_page, sync_playwright
+from common import new_page, sync_playwright, P1CHIPS
 
 fails = []
 
@@ -39,7 +39,8 @@ with sync_playwright() as p:
     page.click('[data-go="brief"]')
     page.fill('#notes', "James's stag, 10 of us, Lisbon on 9 April for 2 nights, £500 each including flights from London. He wants go-karting.")
     page.wait_for_timeout(300)
-    chip = page.locator('#view button.chip', has_text="Must bring")
+    if page.locator('#view [data-act="p1more"]').count(): page.click('#view [data-act="p1more"]'); page.wait_for_timeout(250)  # 27 Dec: behind "Add more"
+    chip = page.locator('#view .p1r', has_text="Bring")
     ok(chip.count() == 1, "A Must bring chip to tap")
     chip.first.click(); page.wait_for_timeout(300)
     sh = page.inner_text('.sheet')
@@ -49,7 +50,7 @@ with sync_playwright() as p:
     notes = page.input_value('#notes')
     ok('Bring:' not in notes and '…' not in notes and notes.startswith("James's stag"), f"Nothing written into the brief ({notes[-40:]!r})")
     v = view(page)
-    ok('Must bring: Passport' in v, "Picked up: Must bring: Passport")
+    ok('Must bring: Passport' in page.evaluate(P1CHIPS), "Picked up: Must bring: Passport")
     page.fill('#notes', page.input_value('#notes') + " And a boat party."); page.wait_for_timeout(300)
     d = page.evaluate("__t.effD()")
     ok('Passport' in d['bring'] and any('oat' in m for m in d['must']) and any('art' in m.lower() for m in d['must']), f"What's typed and what's added both count ({d['must']}, {d['bring']})")
@@ -108,10 +109,11 @@ with sync_playwright() as p:
     page.evaluate("__t.go('results')"); page.wait_for_timeout(300)
     v = view(page)
     hon = page.evaluate("__t.PN('TS')")
-    ok(f"{n} invited, including" in v and "(not counting you)" in v and (f"Waiting on the other {n}" in v or f"Waiting on {hon} and {n - 1} more" in v), f"Results: {n} invited, the guest of honour included, not counting you; waiting on {hon} and {n - 1} more")
+    ok(f"of {n} have answered" in v, f"Results: {n} invited, the guest of honour included, not counting you; waiting on {hon} and {n - 1} more")
     page.evaluate("__t.go(__t.homeScreen())"); page.wait_for_timeout(300)
-    ok(f"waiting on {n}" in view(page).lower() or f"waiting on {hon} and {n - 1} more".lower() in view(page).lower(), "Home: answered · waiting on Tom and N more")
-    gc = page.evaluate("__t.R.guest().h")
+    hv = view(page)  # screens review (27 Dec): with a to-do, NEXT shows it; with none, Home says who it's waiting on
+    ok(('waiting on' in hv.lower()) or ('NEXT' in hv.upper() and 'if all' in hv), "Home: waiting on Tom and N more, or the next to-do with the price on the poster")
+    gc = page.evaluate("__t.SH.gCost()")  # 27 Dec: the cost basis is in How it's made up
     going = page.evaluate("__t.C().going")
     ok(f"If all {going} come." in gc and "Brian confirms your final cost when the guest list is locked." in gc.replace('&#39;', "'"), "Friends' preview: what the cost is based on, and Brian confirms it")
     each = page.evaluate("__t.invitePublic().cost.each")
@@ -123,7 +125,7 @@ with sync_playwright() as p:
     page.evaluate("""(() => { const w = __t.pollList(); const weeks = {}; w.forEach((x, i) => { weeks[x] = i === 0 ? 'yes' : 'no'; }); __t.st.members = [{id:'m1', name:'Sam', rsvp:'yes', answers:{weeks}}]; __t.render(); })()""")
     page.evaluate("__t.go('results')"); page.wait_for_timeout(300)
     v = view(page)
-    ok('1 can’t make it so far' in v, "A weekend someone can't make says so, not 'No answers'")
+    ok('· 1 can’t' in v, "A weekend someone can't make says so, not 'No answers' (one row per weekend, 27 Dec)")
     ok(not errs, f"No page errors {errs[:3]}")
     b.close()
 

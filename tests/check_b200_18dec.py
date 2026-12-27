@@ -3,7 +3,7 @@
 page 1 edits always win; with no AI answer, the word reader as now. B187's highlights follow whichever reading page 1 shows."""
 import re, json, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import new_page, sync_playwright, tap
+from common import new_page, sync_playwright, tap, P1CHIPS
 FAILS = []
 def ok(c, m):
     print(('PASS ' if c else 'FAIL ') + m)
@@ -27,7 +27,7 @@ def understand(route):
     if MODE['off']:
         return route.fulfill(status=500, content_type="application/json", headers=CORS, body='{}')
     route.fulfill(status=200, content_type="application/json", headers=CORS, body=json.dumps({"understanding": U, "model": "fake"}))
-def chips(E): return E("[...document.querySelectorAll('#picked .chip')].map(c => c.innerText.replace(/\\s+/g, ' ').trim()).join(' | ')")
+def chips(E): return ' | '.join(E(P1CHIPS))  # 27 Dec: page 1 rows
 with sync_playwright() as p:
     b, page, errs = new_page(p)
     E = page.evaluate

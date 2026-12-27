@@ -7,7 +7,7 @@ B100 the AI reads between page 1 and page 2: a quiet read starts once the organi
 B101 the reading screen has two steps, "Reading your brief" then "Interpreting your requests", no loading bar, and dots that
      count up (none, ., .., ...) and round again; a fixed "..." when the phone asks for less motion."""
 import re, json, sys
-from common import new_page, sync_playwright, tap
+from common import new_page, sync_playwright, tap, P1CHIPS
 
 fails = []
 def ok(c, m):
@@ -56,7 +56,7 @@ with sync_playwright() as p:
     ok(len(calls) == 1, f"one quiet read after a 3-second pause ({len(calls)})")
     page.wait_for_timeout(500)
     ok(E("__t.st.screen") == 'brief', "page 1 stays on screen")
-    chips = E("[...document.querySelectorAll('#view .chip')].map(c => c.innerText.replace(/\\s+/g, ' ').trim()).join(' | ')")
+    chips = ' | '.join(E(P1CHIPS))  # 27 Dec: page 1 rows
     ok('Night out on the Strip' in chips, f"B200: page 1's chips now show the AI's reading ({chips[:160]})")
     page.wait_for_timeout(3500)
     ok(len(calls) == 1, f"no second quiet read for the same brief ({len(calls)})")

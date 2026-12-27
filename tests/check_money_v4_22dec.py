@@ -65,7 +65,7 @@ with sync_playwright() as p:
         E("(() => { __t.st.sheet = null; __t.render(); })()")
         # the share summary
         v = page.inner_text('#view')
-        ok('YOUR SHARE' in v.upper() and re.search(r'How £[\d,.]+ is made up', v) is not None, "friend: Your share with How it's made up")
+        ok('YOUR SHARE' in v.upper() and re.search(r'How £[\d,.]+ is made up', v, re.I) is not None, "friend: Your share with How it's made up")
     else:
         ok(False, "friend: no deposit due at this stage")
     # running sums add up
@@ -75,7 +75,7 @@ with sync_playwright() as p:
             E(f"(() => {{ __t.st.sheet = null; __t.sheet('{s}'); }})()"); page.wait_for_timeout(300)
             ok(sums_ok(page, f"{s} at stage {stg}") >= 1, f"{s}: has running sums")
             if s in ('share', 'moneyHow'):
-                ok(page.locator('.sheet .rsr .v').filter(has_text=re.compile(r'^\+ ')).count() >= 1, f"{s}: signs sit next to the amounts")
+                ok(page.locator('.sheet .rsr .v').filter(has_text=re.compile(r'^[+−]£')).count() >= 1, f"{s}: signs sit next to the amounts, with no gap (screens review, 27 Dec)")
             E("(() => { __t.st.sheet = null; __t.render(); })()")
     # the whole group = each × paying
     E("__t.ACT.timeTo(5)"); page.wait_for_timeout(400)
@@ -107,16 +107,15 @@ with sync_playwright() as p:
     v = page.inner_text('#view')
     said = E("__t.sayingPaid()")
     if said:
-        one = len(said) == 1  # 26 Dec (D11): two or more get a tick box each and one Confirm
-        ok('CHECK YOUR BANK' in v.upper() and page.locator('#view [data-act="okPay"]' if one else '#view [data-act="bTick"]').count() == len(said), "organiser: Check your bank lists everyone who says they've paid")
+        # screens review (27 Dec): everyone who says they've paid is a row with its own Confirm (replaces D11's tick boxes)
+        ok('ACTION NEEDED' in v.upper() and page.locator('#view [data-stillcome] [data-act="okPay"]').count() == len(said), "organiser: everyone who says they've paid has Confirm")
         i = said[0]
-        if one: page.click(f'#view [data-act="okPay"][data-arg="{i}"]')
-        else: page.click(f'#view [data-act="bTick"][data-arg="{i}"]'); page.wait_for_timeout(200); page.click('#view [data-act="bTickOk"]')
+        page.click(f'#view [data-act="okPay"][data-arg="{i}"]')
         page.wait_for_timeout(300)
         ok(E(f"__t.st.dep['{i}'] === 'paid' || __t.st.bal['{i}'] === 'paid'"), "It's in confirms it")
     ok(page.locator('#view .seg').count() == 2, "organiser: Deposit and Remaining balance as a switch")
-    ok(page.locator('#view .nudge').count() >= 1 and page.locator('#view .nudge.btn').count() == 0, "organiser: Nudge is its own small button")
-    ok('Paid' in v and E("__t.st.dep.SB") == 'paid', "organiser: your own share counts as paid (you hold the money)")
+    ok(page.locator('#view [data-act="remindPerson"]').count() >= 1 and page.locator('#view [data-act="remindPerson"].btn').count() == 0, "organiser: Remind is its own small button on each row")
+    ok('paid' in v.lower() and E("__t.st.dep.SB") == 'paid', "organiser: your own share counts as paid (you hold the money)")
     # B285 organiser paying alone
     b.close()
     b, page, errs2 = new_page(p); E = page.evaluate

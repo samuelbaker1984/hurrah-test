@@ -4,7 +4,7 @@ B102 the budget sheet has five amounts to tap (per person £200, £300, £400, �
 B103 the reading screen shows only the step line, on its own: no heading, no explanation, no card;
 B104 the AI's place suggestion reads plainly: "Suggested: Ibiza Town. …" with "Use Ibiza Town", not "We've picked … great …"."""
 import sys
-from common import new_page, sync_playwright, tap
+from common import new_page, sync_playwright, tap, P1CHIPS
 
 fails = []
 def ok(c, m):
@@ -16,7 +16,7 @@ with sync_playwright() as p:
     page.set_viewport_size({'width': 360, 'height': 800})
     E = page.evaluate
     tap(page, '[data-go="brief"]'); page.fill("#notes", "Hen do in Porto, in August, 2 nights. Bottomless brunch and a port cellar tour."); page.wait_for_timeout(400)
-    tap(page, '#view .chip:has-text("Budget")', wait=400)
+    tap(page, '#view .p1r:has-text("Budget")', wait=400)
     labels = E("[...document.querySelectorAll('[data-act=\"budPick\"]')].map(b => b.innerText.trim())")
     ok(labels == ['£200', '£300', '£400', '£500', '£750'], f"five amounts per person ({labels})")
     hs = E("[...document.querySelectorAll('[data-act=\"budPick\"]')].map(b => Math.round(b.getBoundingClientRect().height))")
@@ -26,7 +26,7 @@ with sync_playwright() as p:
     ok(E("document.querySelector('[data-act=\"budPick\"].on').dataset.arg") == '400', "and shows it picked")
     tap(page, '[data-act="budSave"]', wait=400)
     ok(E("__t.st.d.hi") == 400 and not E("__t.st.d.total"), f"Done saves £400 each ({E('__t.st.d.hi')})")
-    tap(page, '#view .chip:has-text("Budget")', wait=400)
+    tap(page, '#view .p1r:has-text("Budget")', wait=400)
     page.fill('#budv', '650')
     ok(E("document.querySelectorAll('[data-act=\"budPick\"].on').length") == 0, "typing another amount unpicks the buttons")
     tap(page, '[data-act="budTot"][data-arg="total"]', wait=300)
@@ -35,7 +35,7 @@ with sync_playwright() as p:
     want = [f"£{round(v * n / 100) * 100:,}" for v in (200, 300, 400, 500, 750)] if n > 1 else ['£2,000', '£3,000', '£4,000', '£5,000', '£7,500']
     ok(labels == want, f"In total: the same amounts for the group ({labels}, group {n})")
     E("__t.st.sheet = null; __t.render()"); page.fill("#notes", "Hen do in Porto, in August, 2 nights, 12 of us. Bottomless brunch and a port cellar tour."); page.wait_for_timeout(400)
-    tap(page, '#view .chip:has-text("Budget")', wait=400)
+    tap(page, '#view .p1r:has-text("Budget")', wait=400)
     tap(page, '[data-act="budTot"][data-arg="total"]', wait=300)
     labels = E("[...document.querySelectorAll('[data-act=\"budPick\"]')].map(b => b.innerText.trim())")
     ok(labels == ['£2,400', '£3,600', '£4,800', '£6,000', '£9,000'], f"In total for 12 people ({labels})")

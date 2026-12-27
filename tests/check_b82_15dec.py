@@ -1,7 +1,7 @@
 """B82, B83, B85 (B84 replaced) (Samuel's Magaluf hen, 15 Dec 21:26; "Build now"): the destination they wrote is never changed (Magaluf stays Magaluf);
 a destination typed on page 2 sticks, as typed; page 1 has a Flying from chip for trips abroad, so page 2 asks only what page 1 didn't settle."""
 import sys
-from common import new_page, sync_playwright, tap
+from common import new_page, sync_playwright, tap, P1CHIPS
 
 fails = []
 def ok(c, m):
@@ -15,13 +15,13 @@ with sync_playwright() as p:
     ok(E(f"__t.parse({BR!r}).where") == 'Magaluf', "B82: 'Magaluf' stays Magaluf")
     ok(E("__t.parse('Stag in Palma in May, 10 of us').where") == 'Palma', "B82: 'Palma' stays Palma")
     tap(page, '[data-go="brief"]'); page.fill('#notes', BR); page.wait_for_timeout(500)
-    cs = E("[...document.querySelectorAll('#view .chip')].map(c => c.innerText.replace(/\\s+/g, ' ').trim())")
+    cs = E(P1CHIPS)
     ok('Where: Magaluf' in cs, f"B82: page 1 says Where: Magaluf ({[c for c in cs if 'Where' in c]})")
     ok(not any('lying' in c for c in cs), f"B85 (replaces B84): no Flying from on page 1 ({[c for c in cs if 'lying' in c]})")
-    tap(page, '#view .chip:has-text("Budget")', wait=400)
+    tap(page, '#view .p1r:has-text("Budget")', wait=400)
     ok(page.locator('.sheet [data-act="budFl"]').count() == 0, "B85: page 1's budget sheet has no flights choice")
     page.fill('#budv', '500'); tap(page, '[data-act="budSave"]', wait=400)
-    cs = E("[...document.querySelectorAll('#view .chip')].map(c => c.innerText.replace(/\\s+/g, ' ').trim())")
+    cs = E(P1CHIPS)
     ok(any(c == 'Budget: £500 each' for c in cs), f"B85: page 1 says Budget: £500 each, nothing about flights ({[c for c in cs if 'Budget' in c]})")
     tap(page, '#buildBtn', wait=1500)
     if page.locator('[data-act="honPick"]').count(): tap(page, '[data-act="honPick"][data-arg="0"]')

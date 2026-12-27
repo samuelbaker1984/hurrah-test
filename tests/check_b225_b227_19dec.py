@@ -28,7 +28,7 @@ with sync_playwright() as p:
     ok(E("__t.st.sheet") is None, "B225: no surprise pop-up over the new plan")
     E("__t.go('invite')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
-    ok('Picked from your brief' in v and page.locator('#view [data-act="honSees"][data-arg="dates"].on').count() == 1, "B230: Invite shows Just the dates, picked from the brief")
+    ok('Picked from your brief' in v and 'sees only the dates' in v.lower() and E("__t.st.honSees") == 'dates', "B230: Invite shows Just the dates, picked from the brief (the choice is one line with Change, 27 Dec)")
     E("__t.st.honSees = undefined; __t.render()"); page.wait_for_timeout(200)
     ok("What should Jonno see?" in page.inner_text('#view') and page.locator('#view [data-act="shareHon"]').count() == 0 and E("__t.invitePublic('hon').planHidden") is True, "B225: unanswered: asked on Invite, his link shows only the dates, no send button yet")
     page.click('#view [data-act="honSees"][data-arg="plan"]'); page.wait_for_timeout(200)
@@ -45,7 +45,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(1500); E("__t.render()"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
     main = page.locator('#view a.btn[data-skyaway]:not(.ghost)')
-    ok(main.count() == 1 and 'switched on yet' not in v and 'we’ll ask what price you found' in v, f"B227: Skyscanner is the main step, no 'switched on yet' ({v[v.find('BRISTOL') if 'BRISTOL' in v else 0:][:200]!r})")
+    ok(main.count() == 1 and 'switched on yet' not in v and 'We’ll ask what you found when you come back' in v, f"B227: Skyscanner is the main step, no 'switched on yet' ({v[v.find('BRISTOL') if 'BRISTOL' in v else 0:][:200]!r})")
     href = main.get_attribute('href') if main.count() else ''
     ok(bool(re.search(r'skyscanner\.net/transport/flights/\w+/\w+/\d{6}/\d{6}/\?adultsv2=1', href or '')) and not re.search(r'name|email|trip|user', href or '', re.I), f"B227: the link carries only the airports, dates and travellers ({href})")
     with page.context.expect_page() as np:

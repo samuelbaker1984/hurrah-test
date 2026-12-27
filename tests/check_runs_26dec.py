@@ -66,10 +66,10 @@ with sync_playwright() as p:
     ids = E("__t.payIds().filter(i => i !== 'SB').slice(0, 3)")
     E("ids => { ids.forEach(i => { __t.st.dep[i] = 'said'; (__t.st.paidOn = __t.st.paidOn || {})[i + ':dep'] = 'Thu 24 Dec'; }); __t.st.screen = 'money'; __t.st.sheet = null; __t.render(); }", ids)
     page.wait_for_timeout(300)
-    ok(page.locator('[data-act="bTick"]').count() == len(E("__t.sayingPaid()")) >= 3 and page.locator('[data-act="bTickOk"][disabled]').count() == 1, "D11: each claim gets a tick box, and Confirm waits for a tick")
-    page.click(f'[data-act="bTick"][data-arg="{ids[0]}"]'); page.click(f'[data-act="bTick"][data-arg="{ids[2]}"]')
-    tap(page, '[data-act="bTickOk"]', wait=300)
-    ok(E("ids => ids.map(i => __t.st.dep[i])", ids) == ['paid', 'said', 'paid'], "D11: Confirm marks only the ticked ones as paid")
+    # screens review (27 Dec) replaces D11's tick boxes: each claim is a row with its own Confirm
+    ok(page.locator('#view [data-stillcome] [data-act="okPay"]').count() == len(E("__t.sayingPaid()")) >= 3, "each claim gets its own Confirm")
+    tap(page, f'#view [data-act="okPay"][data-arg="{ids[0]}"]', wait=300); tap(page, f'#view [data-act="okPay"][data-arg="{ids[2]}"]', wait=300)
+    ok(E("ids => ids.map(i => __t.st.dep[i])", ids) == ['paid', 'said', 'paid'], "Confirm marks only that person as paid")
     ok(page.locator('text=mark all as paid').count() == 0 and page.locator('text=Mark all').count() == 0, "D11: there's no mark all as paid")
 
     # D7: friends never see the organiser's budget

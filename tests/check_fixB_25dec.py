@@ -45,10 +45,11 @@ with sync_playwright() as p:
     ok(E(f"__t.kCredit('{pid}')") == 0 and E(f"__t.kCredit('SB')") >= 0.5, f"6: who paid the lower balance (£{low}) owes nothing more; the others' saving goes into the kitty")
     E("(() => { __t.st.mSeg = 'bal'; __t.st.balReq = true; __t.go('money'); })()"); page.wait_for_timeout(200)
     v = page.inner_text('#view')
-    m = re.search(r'£([\d,.]+) in of £([\d,.]+)', v)
+    come = re.search(r'STILL TO COME IN\s+(?:Action needed\s+)?£([\d,.]+)', v, re.I); pdn = re.search(r'\d+ paid · £([\d,.]+)', v)  # 27 Dec: still to come in + paid
+    tot = (float(come.group(1).replace(',', '')) if come else 0) + (float(pdn.group(1).replace(',', '')) if pdn else 0)
     per = E("__t.balOf()"); n = E("__t.payIds().length")
     exp = round(low + per * (n - 1), 2)
-    ok(m and abs(float(m.group(2).replace(',', '')) - exp) < 0.02, f"6: the total due counts what was paid (£{exp}; {m and m.group(0)})")
+    ok((come or pdn) and abs(tot - exp) < 0.02, f"6: the total due counts what was paid (£{exp}; {tot})")
     E("(() => { __t.st.sheet = 'moneyHow'; __t.render(); })()"); page.wait_for_timeout(200)
     sh = page.inner_text('.sheet')
     d, bl = E("__t.depOf()"), E("__t.balOf()")

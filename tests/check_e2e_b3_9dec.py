@@ -95,7 +95,7 @@ with sync_playwright() as p:
     ok(page.locator('#view [data-act="openAdd"]').count() == 1, "Organiser's Home on the trip: Add a bill")
     page.evaluate("__t.tabTo('bills')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
-    ok(page.locator('#view [data-go="settle"]').count() == 0 and 'Settle up opens on the last day' in v, "Day 2 of the trip: Settle up opens on the last day")
+    ok(page.locator('#view [data-go="settle"]').count() == 0 and re.search(r'Settle up opens on (the last day|\w{3} \d+ \w+)', v), "Day 2 of the trip: Settle up opens on the last day")
     page.evaluate("__t.st.tripD = __t.ND() - 1; __t.render()"); page.wait_for_timeout(200)
     ok(page.locator('#view [data-go="settle"]').count() == 1, "On the last day: Settle up")
     page.evaluate("__t.ACT.pTimeTo(4)"); page.wait_for_timeout(400)
@@ -106,8 +106,7 @@ with sync_playwright() as p:
     owes = page.evaluate("__t.PAYS().some(p => (p.from === __t.me() || p.to === __t.me()))")
     if owes:
         ok('Money still to settle' in v and 'All done' not in v, "After the trip, with money owed: Money still to settle")
-    ok(re.search(r'Your costs\n£[\d,]+\.\d\d · Final', v) is not None and 'About £' not in v.split('Your costs')[1][:40], "Final costs without About")
-    ok('Who went' in v, "Who went")
+    ok(re.search(r'Your costs\n£[\d,]+\.\d\d final · \d+ went', v) is not None and 'About £' not in v.split('Your costs')[1][:40], "Final costs without About, and how many went (27 Dec)")
     ok(not errs, f"No page errors ({errs[:3]})")
     b.close()
 

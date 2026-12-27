@@ -72,7 +72,7 @@ with sync_playwright() as p:
     E("__t.go('lock')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
     # 26 Dec (personas 8, replacing rec 4's Lock): Lock works its price out for the people who said yes, with "if all N came" as its own line
-    ok(re.search(rf'{yes} going · about £[\d,]+ each · deposit £', v), f"4: Lock counts the {yes} who said yes, with the deposit (L3)")
+    ok(re.search(rf'{yes} going · about £[\d,]+ each\s+Deposit £', v), f"4: Lock counts the {yes} who said yes, with the deposit (L3)")
     m = re.search(rf'If all {plan} came: about £([\d,]+) each', v)
     ok((m and int(m.group(1).replace(',', '')) == each) or re.search(r'With \d+ going: about £', v), f"4: Lock's 'if all {plan} came' is the planned group's price (£{each}; {m and m.group(0)})")
     ok(page.locator('#lockNow').count() == 1 and f"{yes} going" in v, "4: Lock says what locking now counts")

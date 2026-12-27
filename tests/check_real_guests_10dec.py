@@ -30,11 +30,13 @@ with sync_playwright() as p:
     # 10 Dec: the guest of honour is invited too, so the counts include him (everyone but you: N() - 1)
     hon = page.evaluate("__t.PN('TS')")
     WAIT = lambda w, t: f"Waiting on the other {w}" in t or f"Waiting on {hon} and {w - 1} more" in t or f"waiting on {w}" in t or f"waiting on {hon} and {w - 1} more" in t
-    ok(f"{n - 1} invited, including" in v and WAIT(n - 1, v), f"Group counts everyone invited who hasn't answered ({n - 1})")
+    ok('not answered yet' in v and 'Still waiting on ' in v, f"Group counts everyone invited who hasn't answered (one count line, then 'Still waiting on N', 27 Dec)")
     page.evaluate("__t.go('invite')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
     ok('Who’s answered' not in v, "B256: Invite has no 'Who's answered' until the list is locked")
-    ok("your first name" in v.lower(), "Invite asks the organiser's first name (for the friends' page)")
+    page.locator('#view [data-sheet="orgNameAsk"]').first.click(); page.wait_for_timeout(250)  # 27 Dec: asked when you first share
+    ok("first name" in page.inner_text('.sheet').lower() and page.locator('.sheet #orgName').count() == 1, "Invite asks the organiser's first name (for the friends' page) when you first share")
+    page.evaluate("__t.st.sheet = null; __t.render()")
 
     # two friends answer
     page.evaluate("""(() => { const w = __t.pollList(); __t.st.members = [
@@ -48,7 +50,7 @@ with sync_playwright() as p:
     page.evaluate("__t.st.locked = false; __t.render()")
     page.evaluate("__t.go('group')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
-    ok('Chris Evans' in v and 'Priya' in v and 'Out' in v and WAIT(n - 3, v), "Group: Chris in, Priya out, the rest counted")
+    ok('Chris Evans' in v and 'Priya' in v and 'Out' in v and re.search(r'Still waiting on \d+', v), "Group: Chris in, Priya out, the rest counted")
     ok(not any(s in v for s in SAMPLE), "Still no sample names")
     page.evaluate("__t.go('results')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')

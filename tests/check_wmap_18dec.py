@@ -34,7 +34,7 @@ with sync_playwright() as p:
     v = page.inner_text('#view')
     ok('On the map' in v and 'Every day' in v and 'Saturday' in v, "map screen with day tabs")
     ok('Open Friday in Google Maps' in v or 'Open Saturday in Google Maps' in v, "an Open in Google Maps button per day")
-    ok('Not on the map yet' in v, "places without an address are named under the map")
+    ok(re.search(r'\d+ stops? ha(s|ve) no address yet', v) is not None and page.locator('#view [data-nomap]').count() == 1, "places without an address: one line under the map, tap for which (27 Dec)")
     ok("map couldn’t load" in v.lower() or 'couldn’t load' in v, "if the map can't load, it says so and the list still works")
     ok('Share where I am' not in v and E("__t.locPeople().length") == 0, "before the trip: no live location")
     E("__t.ACT.wmDay('2')"); page.wait_for_timeout(300); v2 = page.inner_text('#view')

@@ -36,7 +36,7 @@ with sync_playwright() as p:
     page.evaluate("__t.tabTo('itin')"); page.wait_for_timeout(300)
     page.evaluate("__t.ACT.itDay(1)"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
-    ok('“About” times are our estimates' in v, "The plan says what “About” means")
+    ok('“About” times are our estimates' not in v and re.search(r'\bAbout\b', v), "After locking, “About” on the time says it (screens review, 27 Dec: the paragraph goes)")
     q = card_of(page, 'Quad biking')
     ok(q.startswith('About') and 'To book' in q, f"Before anything is booked: About 10:00, To book (one line, L2) ({q[:60]!r})")
     ok(page.evaluate("__t.R.itin().h.includes('color:#92400E\"><span style=\"display:block;font-size:13px')"), "Estimated times are amber, with About above them")
@@ -65,7 +65,7 @@ with sync_playwright() as p:
     tap(page, '.sheet [data-act="ctOpen"]', wait=300)
     ok('Read Club Arenal’s reply' in page.inner_text('.sheet'), "Contact starts with the next step: read the reply")
     tap(page, '.sheet [data-go="reply"]', wait=400)
-    ok(page.evaluate("__t.st.screen") == 'reply' and 'Free on Sun 13 June at 13:00' in page.inner_text('#view'), "Their reply confirms the time we asked for")
+    ok(page.evaluate("__t.st.screen") == 'reply' and 'Sun 13 June, 13:00' in page.inner_text('#view'), "Their reply confirms the time we asked for")
     page.evaluate("__t.ACT.accept('aft')"); page.wait_for_timeout(400)
     page.evaluate("__t.tabTo('itin')"); page.wait_for_timeout(300)
     page.evaluate("__t.ACT.itDay(2)"); page.wait_for_timeout(300)
@@ -124,8 +124,8 @@ with sync_playwright() as p:
     for dd in range(4):  # the example's Sunday "Free morning" is no longer shown (Samuel, 22 Dec: never a vague free slot), so look for the day with an "About" time
         page.evaluate(f"__t.ACT.itDay({dd})"); page.wait_for_timeout(300)
         v = page.inner_text('#view')
-        if 'About' in v and 'times aren' in v: break
-    ok('“About” times aren’t confirmed yet.' in v and 'Waiting for a reply' not in v and 'Asked ' not in v, "As a friend: About times, no booking stages")
+        if re.search(r'\bAbout\b', v): break
+    ok(re.search(r'\bAbout\b', v) and '“About” times aren’t confirmed yet.' not in v and 'Waiting for a reply' not in v and 'Asked ' not in v, "As a friend: About times, no booking stages (27 Dec: “About” on the time says it)")
     tap(page, '#view [data-act="seeMine"]', wait=300)
 
     # renamed items (an activity whose venue says what it is) keep their bookings and surprises

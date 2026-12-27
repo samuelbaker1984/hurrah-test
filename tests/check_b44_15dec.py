@@ -2,7 +2,7 @@
 dates to come, B46 What's new, B50 one "each", B51 kitty without "each", B52 pay on the day, B53 nice dinner,
 B55 partner kept after Viator, B57 Premium fits 360x800."""
 import sys, datetime
-from common import new_page, sync_playwright, tap
+from common import new_page, sync_playwright, tap, P1CHIPS
 
 fails = []
 def ok(c, m):
@@ -26,6 +26,7 @@ with sync_playwright() as p:
     # B45: "Ask for answers by" offers only Fridays to come, the first at least a week away, before the first weekend
     E("__t.ACT.timeTo(1)"); page.wait_for_timeout(300)
     E("__t.st.d.month = 'May'; __t.st.poll = null; __t.go('poll')"); page.wait_for_timeout(400)
+    page.click('#view [data-sheet="byPick"]'); page.wait_for_timeout(250)  # 27 Dec: "Answers by" is one row; its choices open in a sheet
     opts = E("[...document.querySelectorAll('[data-act=\"by\"]')].map(b => b.dataset.arg)")
     first = E("(() => { const w = __t.WK()[0]; const d = __t.st.poll && __t.st.poll.length ? null : null; return w; })()")
     today = datetime.date.today()
