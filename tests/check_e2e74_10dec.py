@@ -113,7 +113,7 @@ with sync_playwright() as p:
     ok("£" not in V(page), "389: no prices in the guest of honour's view when the group covers his share")
     page.evaluate("__t.st.asHon = false; __t.tabTo('home')")
     # 381 the exact share once the balance is asked for (friend)
-    page.evaluate("__t.ACT.pTimeTo(4)"); page.wait_for_timeout(500)
+    page.evaluate("__t.ACT.pTimeTo(3)"); page.wait_for_timeout(500)  # B301 (27 Dec): on the trip the friend's Home has no costs card, so the balance stage
     page.evaluate("__t.st.balReq = true; __t.tabTo('home')"); page.wait_for_timeout(300)
     h = V(page)
     exact = page.evaluate("Math.round(__t.share() * 100) / 100")

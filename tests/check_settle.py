@@ -86,7 +86,9 @@ with sync_playwright() as p:
     page.fill('#pdSort', '04-00-04'); page.fill('#pd_monzo', 'https://monzo.me/samtest'); tap(page, '.sheet [data-act="pdSave"]', wait=300)
     v = page.inner_text('#view')
     ok('monzo.me/samtest' in v and '04-00-04' in v and 'Changed just now' in v and 'details changed' in toast(page), "Saved bank details and a payment link; changes are flagged")
-    ok('They get buttons to pay you with PayPal, Monzo or Revolut' in v and 'banking app' not in v, "Says friends get PayPal, Monzo and Revolut buttons, in that order (pay by bank is off for now, 11 Dec)")
+    tap(page, '#view [data-sheet="settleHow"]', wait=300); hs = page.inner_text('div.sheet')  # B300 (27 Dec): the explanation is behind "How settling up works"
+    ok('They get buttons to pay you with PayPal, Monzo or Revolut' in hs and 'banking app' not in hs and 'They get buttons' not in v, "Says friends get PayPal, Monzo and Revolut buttons, in that order (pay by bank is off for now, 11 Dec), behind How settling up works")
+    page.evaluate("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(200)
     page.screenshot(path='/tmp/settle_org.png', full_page=False)
     ok(not errs, f"No page errors (organiser): {errs}")
     # organiser's Home to-do wording, on the trip

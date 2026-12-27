@@ -108,7 +108,7 @@ with sync_playwright() as p:
     v = T(page)
     # Money tab v4 (22 Dec): a Deposit / Remaining balance switch, then How it's worked out with what each pays
     s = re.search(r'How it’s worked out\s+£([\d,]+(?:\.\d\d)?) each', v)
-    sv = re.search(r'£([\d,]+(?:\.\d\d)?) less each than when you locked the guest list \(£([\d,]+(?:\.\d\d)?) in total\)', v)
+    sv = re.search(r'£([\d,]+(?:\.\d\d)?) less each than (?:the £[\d,]+\.\d\d )?when you locked the guest list \(£([\d,]+(?:\.\d\d)?) in total\)', v)  # B297 (27 Dec): the line names the locked figure
     page.evaluate("(() => { __t.st.mSeg = 'dep'; __t.render(); })()"); page.wait_for_timeout(200)
     d = re.search(r'£([\d,]+(?:\.\d\d)?) each · \d+ of \d+ paid', T(page))  # screens review (27 Dec): one card, amount · how many paid
     page.evaluate("(() => { __t.st.mSeg = 'bal'; __t.render(); })()"); page.wait_for_timeout(200)
@@ -121,6 +121,7 @@ with sync_playwright() as p:
     ok(sv and abs(money(sv.group(1)) * pay - money(sv.group(2))) < 0.001, f"The saving's total is the rounded saving × {pay} ({sv and sv.groups()})")
     come = re.search(r'STILL TO COME IN\s+(?:Action needed\s+)?£([\d,]+(?:\.\d\d)?)', vb, re.I); pdn = re.search(r'\d+ paid · £([\d,]+(?:\.\d\d)?)', vb)
     tot_due = (money(come.group(1)) if come else 0) + (money(pdn.group(1)) if pdn else 0)
+    tot_due -= page.evaluate("__t.payIds().filter(i => __t.st.dep[i] === 'said' && __t.st.bal[i] !== 'paid').length * __t.depOf()")  # B298 (27 Dec): a deposit said paid but not confirmed stays in Still to come in
     ok(bal and (come or pdn) and abs(tot_due - money(bal.group(1)) * pay) < 0.011, f"Balance due (still to come in + paid) = the balance each × {pay} ({tot_due})")
     page.evaluate("(() => { __t.st.mSeg = null; __t.sheet('balWhy'); })()"); page.wait_for_timeout(300)
     sh = page.inner_text('.sheet')

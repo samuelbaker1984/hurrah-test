@@ -21,14 +21,14 @@ with sync_playwright() as p:
     ok(abs(back - 17.5) < 0.01 and abs(paid - share - 17.5) < 0.01, f"what was paid stays as paid ({money(paid)}), {money(back)} more than the final share {money(share)}")
     E("__t.tabTo('home')"); page.wait_for_timeout(250)
     t = page.inner_text('#view').replace('\n', ' ')
-    ok(f"{money(paid)} paid · £17.50 coming back to you" in t, f"Home: '{money(paid)} paid · £17.50 coming back to you' ({re.findall(r'£[0-9,.]+ paid[^.]*', t)[:1]})")
-    ok(f"{money(share)} paid" not in t, "Home never shows the final cost as what was paid")
+    # B301 (27 Dec): on the trip the friend's Home has no "Your trip" card; costs stay on Money and Your costs
+    ok('Your costs' not in t and f"{money(share)} paid" not in t, "Home on the trip: no costs card, so never the final cost as what was paid")
     E("__t.go('pcost')"); page.wait_for_timeout(250)
     t = page.inner_text('#view').replace('\n', ' ')
     ok(f"You’ve paid {money(paid)}, so £17.50 coming back to you" in t, "Your costs explains it")
-    E("__t.st.creditSeen = true; __t.st.credit = 'bal'; __t.tabTo('home')"); page.wait_for_timeout(250)
+    E("__t.st.creditSeen = true; __t.st.credit = 'bal'; __t.go('pcost')"); page.wait_for_timeout(250)
     t = page.inner_text('#view').replace('\n', ' ')
-    ok("£17.50 back to you in settling up" in t, "once Sam chooses: '£17.50 back to you in settling up'")
+    ok("£17.50 back to you in settling up" in t, "once Sam chooses: '£17.50 back to you in settling up' (Your costs)")
     rows = E(f"__t.PAYS().filter(r => (r.from === 'SB' && r.to === {me!r}) || (r.from === {me!r} && r.to === 'SB')).map(r => [r.from, r.how])")
     flat = [(fr, x) for fr, r in rows for x in r]
     ok(any('money back' in x[0] and abs(abs(x[1]) - 17.5) < 0.01 and (x[1] > 0) == (fr == 'SB') for fr, x in flat), f"settling up pays it back, netted into the one payment between them ({flat[:3]})")

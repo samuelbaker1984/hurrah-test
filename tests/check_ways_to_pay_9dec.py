@@ -22,6 +22,9 @@ def sheet(page):
     return page.inner_text('.sheet') if page.locator('.sheet').count() else ''
 
 
+def howSettle(page):  # B300 (27 Dec): the settle-up explanations are behind "How settling up works"
+    tap(page, '#view [data-sheet="settleHow"]', wait=300); t = page.inner_text('div.sheet')
+    page.evaluate("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(150); return t
 def view(page):
     return page.inner_text('#view')
 
@@ -208,7 +211,7 @@ with sync_playwright() as p:
     page.fill('#pd_monzo', '')
     page.fill('#pd_monzo', 'monzo.me/samtest'); tap(page, '.sheet [data-act="pdSave"]', wait=300)
     v = view(page)
-    ok('monzo.me/samtest' in v and 'They get a button to pay you with Monzo' in v and 'Changed just now' in v, "Link and bank details: saved, and what it does for them")
+    ok('monzo.me/samtest' in v and 'They get a button to pay you with Monzo' in howSettle(page) and 'Changed just now' in v, "Link and bank details: saved, and what it does for them (behind How settling up works)")
     tap(page, '#view [data-sheet="payDet"]', wait=300)
     page.fill('#pdName', 'Sam Baker'); page.fill('#pdSort', '040004'); page.fill('#pdAcct', '12345678')
     tap(page, '.sheet [data-act="pdSave"]', wait=300)
@@ -240,7 +243,7 @@ with sync_playwright() as p:
     page.evaluate("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(150)
     # Premium: what Sam's details do, and Sam pays someone by bank
     page.evaluate("__t.st.pass = true; __t.render()"); page.wait_for_timeout(200)
-    ok('They can pay you straight from their banking app, with everything filled in' in view(page), "Premium: Sam's details say friends pay him by bank")
+    ok('They can pay you straight from their banking app, with everything filled in' in howSettle(page), "Premium: Sam's details say friends pay him by bank (behind How settling up works)")
     page.locator('#view [data-sheet="payPerson"]').first.click(); page.wait_for_timeout(300)
     sh = sheet(page)
     if re.search(r'You owe \w+ £', sh):
