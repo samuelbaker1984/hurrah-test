@@ -82,7 +82,11 @@ with sync_playwright() as p:
     # B122: a named stay before "we'll help you pick one"; hostel chains count as hostels
     ok(E("__t.styOfE({n:'Kick Ass Grassmarket', t:{name:'Kick Ass Grassmarket', 'hurrah:price':1}})") == 'hostel', "B122: Kick Ass Grassmarket is a hostel")
     E("""(() => { __t.st.found = {town:'Leeds', place:'Leeds', ll:[53.8, -1.55], stays:[{n:'Budget Inn Leeds', ll:[53.8, -1.55], km:0.5, t:{name:'Budget Inn Leeds', tourism:'hotel', stars:'2'}}], food:[], cafes:[], night:[], pubs:[], acts:[], kind:{}}; __t.fitStay('hostel'); })()""")
-    ok(E("__t.item('stay').n") == 'Budget Inn Leeds', f"B122: with no hostel found, the nearest named stay rather than the unnamed line ({E('__t.item(\"stay\").n')})")
+    # 27 Dec (B130): Leeds hostels now use hostelz.com's city average (£28.50 a bed), so a 2-star hotel is about 50% dearer and stays out
+    # (stayNear's price rule); B122 is checked in a town with no hostelz.com average
+    ok(E("__t.item('stay').n") != 'Budget Inn Leeds', f"B130: in Leeds a 2-star hotel isn't swapped in for a hostel at half as much again ({E('__t.item(\"stay\").n')})")
+    E("""(() => { __t.st.found = {town:'Wakefield', place:'Wakefield', ll:[53.68, -1.5], stays:[{n:'Budget Inn Wakefield', ll:[53.68, -1.5], km:0.5, t:{name:'Budget Inn Wakefield', tourism:'hotel', stars:'2'}}], food:[], cafes:[], night:[], pubs:[], acts:[], kind:{}}; __t.st.d = {...__t.st.d, where:'Wakefield'}; __t.fitStay('hostel'); })()""")
+    ok(E("__t.item('stay').n") == 'Budget Inn Wakefield', f"B122: with no hostel found, the nearest named stay rather than the unnamed line ({E('__t.item(\"stay\").n')})")
 
     # B123: meals only at restaurants
     E("""(() => { const R = (n, t) => ({n, t: Object.assign({name:n}, t), ll:[50.06, 19.94], km:0.5}); __t.st.found = {town:'Krakow', place:'Krakow', ll:[50.06, 19.94], stays:[], night:[], pubs:[], acts:[], kind:{}, cafes:[R('WRT Karting cafe', {amenity:'cafe', sport:'karting'})],
