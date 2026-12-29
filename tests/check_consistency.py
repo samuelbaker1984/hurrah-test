@@ -105,8 +105,9 @@ with sync_playwright() as p:
         ev(page, "__t.tabTo('group')"); home = T(page)  # screens review (27 Dec): once locked, Home's poster has the price and deposit, Group the headcount
         ev(page, "__t.go('money')"); money = T(page)
         ev(page, "__t.go('lock')"); lock = T(page)
+        ev(page, "__t.sheet('lockHow')"); lock += ' ' + ' '.join(page.locator('#lockWhat').all_inner_texts()); ev(page, "(() => { __t.st.sheet = null; __t.render(); })()")  # 29 Dec: Lock's card is one line; what each pays if all come is in How it's worked out
         g = re.search(r'(\d+) (?:going|went)', home); e = re.search(r'How it’s worked out[\s|]*£([\d,]+(?:\.\d\d)?) each', money, re.I); e = e and str(int(float(e.group(1).replace(',', '')) + 0.5))
-        lk = re.search(r'(\d+) (?:going|went)(?: · \d+ maybe)?(?: · \d+ not answered yet)?(?: · (\d+) paying)? · about £([\d,]+) each', lock)
+        lk = re.search(r'(\d+) (?:going|went)(?: · \d+ maybe)?(?: · \d+ not answered yet)?(?: · (\d+) paying)? · £([\d,]+) each', lock)
         org[tk] = (g and g.group(1), e)
         lkAll = re.search(r'If all \d+ came: about £([\d,]+) each', lock)  # 26 Dec (personas 8): Lock prices the yeses, with "if all N came" as its own line
         ok(lk is not None and lk.group(1) == org[tk][0] and (lk.group(3) == org[tk][1] or (lkAll is not None and lkAll.group(1).replace(',', '') == org[tk][1])),

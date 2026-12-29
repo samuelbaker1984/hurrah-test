@@ -49,7 +49,7 @@ with sync_playwright() as p:
     ok(v.count(f"{going} going · {len(mb)} maybe") >= 1, f"Home: '{going} going · {len(mb)} maybe…'")
     page.evaluate("__t.go('lock')"); page.wait_for_timeout(250)
     v = T(page)
-    m0 = re.search(r'(\d+) going · about £([\d,]+) each', v)  # night run 26 Dec (L3): Lock leads with "12 going · about £X each · deposit …"
+    m0 = re.search(r'(\d+) going · £([\d,]+) each', v)  # night run 26 Dec (L3): Lock leads with "12 going · about £X each · deposit …"
     ok(m0 is not None and int(m0.group(1)) == going, f"Lock: '{going} going, {len(mb)} maybe' ({m0 and m0.group(0)})")
     n0 = m0
     ok(n0 is not None and 'deposit £' in v.lower(), f"Lock: what locking now counts, with the deposit ({n0 and n0.group(0)})")
@@ -57,7 +57,7 @@ with sync_playwright() as p:
     price0 = money(n0.group(2)) if n0 else None
     tap(page, '#view [data-act="inclMaybe"]', wait=300)
     v = T(page)
-    n1 = re.search(r'(\d+) going · about £([\d,]+) each', v)
+    n1 = re.search(r'(\d+) going · £([\d,]+) each', v)
     ok(page.evaluate("__t.yesIds().length") == going + 1 and (n1 is None or int(n1.group(1)) == going + 1), f"Ticking a maybe counts them in ({n1 and n1.group(0)})")
     ok(price0 is not None and (n1 is None or money(n1.group(2)) < price0), "...and the share for locking now goes down")
     tap(page, '#view [data-act="inclMaybe"]', wait=300)

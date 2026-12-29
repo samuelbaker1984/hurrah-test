@@ -27,7 +27,7 @@ with sync_playwright() as p:
     # 1: Premium split on a one-payment trip was counted twice
     b, page, errs = new_page(p); E = page.evaluate
     E("__t.ACT.timeTo(5)"); page.wait_for_timeout(400)
-    E("(() => { const t = __t.tripOff(); __t.st.split = true; __t.st.feeWhen = 'dep'; __t.st.depAskD = t - 30; __t.render(); })()"); page.wait_for_timeout(200)
+    E("(() => { const t = __t.tripOff(); __t.st.split = true; __t.st.feeWhen = 'dep'; __t.st.depAskD = t - 30; __t.st.oneP = true; __t.render(); })()"); page.wait_for_timeout(200)
     sh, dp, fee = E("__t.share()"), E("__t.depOf()"), E("__t.fee()")
     ok(E("__t.onePay()") and fee > 0 and abs(dp - sh) < 0.005, f"1: one payment asks for the share once, Premium included once (share {sh}, asked {dp}, Premium each {fee})")
     E("__t.st.split = false; __t.render()"); page.wait_for_timeout(100)

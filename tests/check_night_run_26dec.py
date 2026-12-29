@@ -17,7 +17,7 @@ with sync_playwright() as p:
     ok('six weeks before the trip' not in SRC.replace('under 6 weeks away', ''), "1: no 'six weeks before the trip' anywhere")
     # 2 and 3: a one-payment trip, from the friend's side; the balance date before it's asked for
     E("__t.st.viewAs='friend'; __t.ACT.pTimeTo(2)"); page.wait_for_timeout(300)
-    E("(() => { const t = __t.tripOff(); __t.st.nowD = t - 30; __t.st.depAskD = t - 30; __t.st.depAsked = true; __t.render(); })()"); page.wait_for_timeout(200)
+    E("(() => { const t = __t.tripOff(); __t.st.nowD = t - 30; __t.st.depAskD = t - 30; __t.st.depAsked = true; __t.st.oneP = true; __t.render(); })()"); page.wait_for_timeout(200)
     v = page.inner_text('#view')
     ok(E("__t.onePay()") and 'Pay your share' in v and 'Pay your deposit' not in v, "2: Home says 'Pay your share' on a trip under 6 weeks away")
     E("__t.tabTo('money')"); page.wait_for_timeout(200); v = page.inner_text('#view')

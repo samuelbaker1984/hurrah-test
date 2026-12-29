@@ -102,7 +102,7 @@ with sync_playwright() as p:
     ok('Going' in v or 'GOING' in v, "Group: sections, starting with Going")
 
     open_(page, "(() => { __t.ACT.timeTo(3); __t.st.locked = false; __t.go('lock'); })()"); v = V()
-    ok('If you lock now' in v.replace('IF YOU LOCK NOW', 'If you lock now') and re.search(r'\d+ going · about £[\d,]+ each', v), "Lock: one lime card: N going, about £X each")
+    ok(re.search(r'\d+ going · £[\d,]+ each', v), "Lock: one lime card, one line: N going, £X each, deposit (29 Dec)")
     ok(page.locator('#view [data-act="honTog"]').count() == 1 and page.locator('#view [data-sheet="lockMeans"]').count() == 1 and 'How it’s worked out' in v, "Lock: the guest of honour's share is one row; the rest are links")
     mb = page.locator('#view [data-act="inclMaybe"]').count()
     ok(mb >= 1 and 'said maybe' in v, f"Lock: each maybe is one row with a tick box ({mb})")

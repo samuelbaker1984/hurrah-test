@@ -2,6 +2,7 @@
 the account menu has no pretend rows, payment details are never samples and say they stay on this phone,
 reminders carry the organiser's own details, changes after the lock are told to the group by the organiser,
 adding to a day always uses the real search, and a pasted link doesn't promise page reading."""
+import re
 from common import new_page, sync_playwright
 
 fails = []
@@ -39,7 +40,7 @@ with sync_playwright() as p:
 
     # reminders carry them
     m = page.evaluate("__t.remindMsg('deposit')")
-    ok('Monzo: https://monzo.me/briansmith/' in m and 'sort code' in m and '12345678' in m and 'reference your first name, then DEP' in m, f"Group reminder: real ways to pay ({m})")
+    ok('Monzo: https://monzo.me/briansmith/' in m and 'sort code' in m and '12345678' in m and re.search(r'reference your first name(?: \(its first 8 letters\))?, then DEP', m), f"Group reminder: real ways to pay ({m})")
     # Revolut (11 Dec): the link can't carry the amount, so the reminder says what to type
     page.evaluate("__t.st.payDet.SB = {...__t.st.payDet.SB, links: {revolut: 'revolut.me/briansmith'}}")
     mr = page.evaluate("__t.remindMsg('deposit')")

@@ -30,7 +30,7 @@ with sync_playwright() as p:
     tap(page, '#view [data-act="budFl"][data-arg="in"]', wait=300)
     v = page.inner_text('#view')
     ok('include flights?' not in v and 'Where are you flying from' not in v and 'including flights' in v, "B85: once answered on page 2, nothing more is asked")
-    ok('Magaluf' in v and 'Majorca' not in v, "B82: page 2 shows Magaluf")
+    ok('Magaluf, Majorca' in v, "B82: page 2 shows Magaluf, with its island (B311, 29 Dec)")
     for typed in ['Benidorm', 'Sant Antoni de Portmany', 'Magaluf']:
         tap(page, '#view [data-sheet="editchip"][data-arg="where|0"]', wait=400)
         page.fill('.sheet #chipv', typed); tap(page, '.sheet [data-act="chipSave"]', wait=500)

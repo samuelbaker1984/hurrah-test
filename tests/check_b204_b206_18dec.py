@@ -32,7 +32,7 @@ with sync_playwright() as p:
     rows = E(f"__t.PAYS().filter(r => (r.from === 'SB' && r.to === {me!r}) || (r.from === {me!r} && r.to === 'SB')).map(r => [r.from, r.how])")
     flat = [(fr, x) for fr, r in rows for x in r]
     ok(any('money back' in x[0] and abs(abs(x[1]) - 17.5) < 0.01 and (x[1] > 0) == (fr == 'SB') for fr, x in flat), f"settling up pays it back, netted into the one payment between them ({flat[:3]})")
-    E("__t.st.credit = 'kitty'"); ok(E("__t.backOf(__t.me())") == 0, "into the kitty instead: nothing comes back in settling up")
+    E("__t.st.credit = 'kitty'"); ok(abs(E("__t.backOf(__t.me()) + __t.kCredit(__t.me())") - 17.5) < 0.011 and E("__t.kCredit(__t.me())") > 0, "into the kitty instead: what costs came in lower by goes in, anything else paid over the share comes back (29 Dec, N5)")
     E("__t.st.credit = 'bal'")
     # only someone who paid more gets money back
     E("(() => { const i = __t.me(); __t.st.balAmt[i] = __t.balOf(); })()"); ok(E("__t.backOf(__t.me())") == 0, "a friend who paid the final figure gets nothing back")

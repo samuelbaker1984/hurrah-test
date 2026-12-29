@@ -128,7 +128,8 @@ with sync_playwright() as p:
 
 def serve_in_kitty(route):
     html = open(common.REPO, encoding="utf-8").read()
-    html = html.replace("return st.stage === 'after' || !r ? [] : [r.lee, r.matt];", "return [];")
+    assert "if (r) return [r.lee, r.matt].filter(i => kMem().includes(i));" in html  # the sample's two people who haven't put in yet (rewritten 29 Dec)
+    html = html.replace("if (r) return [r.lee, r.matt].filter(i => kMem().includes(i));", "if (r) return [];")
     i = html.rfind("render(); fit();\n}")
     route.fulfill(status=200, content_type="text/html; charset=utf-8", body=html[:i] + common.HOOK + html[i:])
 
