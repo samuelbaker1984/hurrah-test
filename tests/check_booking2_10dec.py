@@ -158,13 +158,13 @@ with sync_playwright() as p:
     v = page.inner_text('#abSum')
     ok('That adds up' in v and not page.locator('#abAdd').is_disabled(), f"Set to add up: Add bill is on ({v!r})")
     tap(page, '#abAdd', wait=400)
-    xb = page.evaluate("__t.st.extraBill")
+    xb = page.evaluate("(__t.st.extraBills || []).slice(-1)[0]")  # fault 8 (28 Dec): every bill is kept
     ok(xb and xb.get('parts') and abs(sum(xb['parts'].values()) - 130) < 0.01 and xb.get('eq') is False, f"Saved with each person's part ({xb and xb.get('parts')})")
     pays = page.evaluate("__t.PAYS().filter(z => z.how.some(h => h[0].startsWith('Go-karting')))")
     owed = {z['from']: sum(h[1] for h in z['how'] if h[0].startswith('Go-karting')) for z in pays}
     ok(abs(owed.get(ids[1], 0) - 50) < 0.01 and all(owed.get(ids[i], 0) == 0 for i in others[1:] if ids[i] != 'SB'), f"Settle up: only the people with a part owe it ({owed})")
     # percentages
-    page.evaluate("""__t.st.ab = {amt:200, dup:false, dupOk:false, typed:true, t:'Boat', who:'choose', sel:__t.st.extraBill.ids.slice(), split:'Equally', honour:true}; __t.go('addbill')"""); page.wait_for_timeout(300)
+    page.evaluate("""__t.st.ab = {amt:200, dup:false, dupOk:false, typed:true, t:'Boat', who:'choose', sel:__t.st.extraBills.slice(-1)[0].ids.slice(), split:'Equally', honour:true}; __t.go('addbill')"""); page.wait_for_timeout(300)
     tap(page, '#view [data-act="abSplit"][data-arg="Percent"]', wait=300)
     inputs = page.locator('#view [data-abpart]')
     vals = [float(inputs.nth(i).input_value()) for i in range(inputs.count())]
@@ -177,7 +177,7 @@ with sync_playwright() as p:
     inputs.nth(0).fill('2'); page.wait_for_timeout(200)
     ok('One share is' in page.inner_text('#abSum') and not page.locator('#abAdd').is_disabled(), "Shares: one share's value shown")
     tap(page, '#abAdd', wait=400)
-    xb = page.evaluate("__t.st.extraBill")
+    xb = page.evaluate("(__t.st.extraBills || []).slice(-1)[0]")  # fault 8 (28 Dec): every bill is kept
     parts = list(xb['parts'].values())
     ok(abs(sum(parts) - 200) < 0.01 and abs(max(parts) - 2 * min(parts)) < 0.02, f"Shares: 2 shares pay twice as much ({xb['parts']})")
 

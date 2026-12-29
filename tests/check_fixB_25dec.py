@@ -48,7 +48,7 @@ with sync_playwright() as p:
     come = re.search(r'STILL TO COME IN\s+(?:Action needed\s+)?£([\d,.]+)', v, re.I); pdn = re.search(r'\d+ paid · £([\d,.]+)', v)  # 27 Dec: still to come in + paid
     tot = (float(come.group(1).replace(',', '')) if come else 0) + (float(pdn.group(1).replace(',', '')) if pdn else 0)
     per = E("__t.balOf()"); n = E("__t.payIds().length")
-    exp = round(low + per * (n - 1) + E("__t.payIds().filter(i => __t.st.dep[i] === 'said' && __t.st.bal[i] !== 'paid').length * __t.depOf()"), 2)  # B298 (27 Dec): a deposit said paid but not confirmed is still to come in
+    exp = round(low + per * (n - 1) + E("__t.payIds().filter(i => __t.st.dep[i] !== 'paid' && !['paid', 'said'].includes(__t.st.bal[i])).length * __t.depOf()"), 2)  # B298 (27 Dec) and money review fault 3 (28 Dec): a deposit not yet confirmed, or never paid, is still to come in
     ok((come or pdn) and abs(tot - exp) < 0.02, f"6: the total due counts what was paid (£{exp}; {tot})")
     E("(() => { __t.st.sheet = 'moneyHow'; __t.render(); })()"); page.wait_for_timeout(200)
     sh = page.inner_text('.sheet')

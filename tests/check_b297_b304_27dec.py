@@ -11,6 +11,7 @@ def ok(c, m):
     print(('PASS ' if c else 'FAIL ') + m)
     if not c: FAILS.append(m)
 money = lambda x: float(str(x).replace('£', '').replace(',', '').replace('−', '-'))
+near2 = lambda a, b: abs(a - b) < 0.011
 pounds = lambda t: set(re.findall(r'£[\d,]+\.\d\d', t))
 
 def build(page, brief):
@@ -55,12 +56,13 @@ with sync_playwright() as p:
     lee = re.search(r'Lee[^\n]*\n(?:[^\n]*\n){0,3}?−?£([\d,]+\.\d\d)', vb); come = re.search(r'STILL TO COME IN\s+(?:Action needed\s+)?£([\d,]+\.\d\d)', vb, re.I)
     dep, bal = E("__t.depOf()"), E("__t.balOf()")
     ok(lee and abs(money(lee.group(1)) - (dep + bal)) < 0.001 and money(lee.group(1)) == 308.66, f"B298: Lee's row is £308.66, the £{dep} deposit to confirm plus the £{bal} balance ({lee and lee.group(1)})")
-    ok(come and money(come.group(1)) == 1346.96, f"B298: Still to come in counts it: £1,346.96 ({come and come.group(1)})")
+    nodep = E("__t.payIds().filter(i => !['paid', 'said'].includes(__t.st.dep[i])).length")  # money review fault 3 (28 Dec): deposits never paid are in it too
+    ok(come and near2(money(come.group(1)), 1346.96 + nodep * dep), f"B298: Still to come in counts it: £1,346.96 plus {nodep} deposits never paid ({come and come.group(1)})")
     ok('Balance £207.66 not paid yet' in vb, "B298: Lee's row says the balance isn't paid yet")
     lid = E("__t.payIds().find(i => __t.PN(i) === 'Lee')")
     E(f"(() => {{ __t.st.dep['{lid}'] = 'paid'; __t.render(); }})()"); page.wait_for_timeout(200)
     vb2 = page.inner_text('#view'); lee2 = re.search(r'Lee[^\n]*\n(?:[^\n]*\n){0,3}?−?£([\d,]+\.\d\d)', vb2); come2 = re.search(r'STILL TO COME IN\s+(?:Action needed\s+)?£([\d,]+\.\d\d)', vb2, re.I)
-    ok(lee2 and money(lee2.group(1)) == 207.66 and come2 and money(come2.group(1)) == 1245.96, f"B298: once confirmed, Lee's row is £207.66 and Still to come in £1,245.96 ({lee2 and lee2.group(1)}, {come2 and come2.group(1)})")
+    ok(lee2 and money(lee2.group(1)) == 207.66 and come2 and near2(money(come2.group(1)), 1245.96 + nodep * dep), f"B298: once confirmed, Lee's row is £207.66 and Still to come in £1,245.96 plus the deposits never paid ({lee2 and lee2.group(1)}, {come2 and come2.group(1)})")
     # ---- B299: the kitty label counts everyone in the split
     E("__t.ACT.timeTo(6)"); page.wait_for_timeout(400); E("__t.tabTo('kitty')"); page.wait_for_timeout(300)
     vk = page.inner_text('#view')

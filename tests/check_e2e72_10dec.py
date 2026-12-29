@@ -121,7 +121,7 @@ with sync_playwright() as p:
     ok(sv and abs(money(sv.group(1)) * pay - money(sv.group(2))) < 0.001, f"The saving's total is the rounded saving × {pay} ({sv and sv.groups()})")
     come = re.search(r'STILL TO COME IN\s+(?:Action needed\s+)?£([\d,]+(?:\.\d\d)?)', vb, re.I); pdn = re.search(r'\d+ paid · £([\d,]+(?:\.\d\d)?)', vb)
     tot_due = (money(come.group(1)) if come else 0) + (money(pdn.group(1)) if pdn else 0)
-    tot_due -= page.evaluate("__t.payIds().filter(i => __t.st.dep[i] === 'said' && __t.st.bal[i] !== 'paid').length * __t.depOf()")  # B298 (27 Dec): a deposit said paid but not confirmed stays in Still to come in
+    tot_due -= page.evaluate("__t.payIds().filter(i => __t.st.dep[i] !== 'paid' && !['paid', 'said'].includes(__t.st.bal[i])).length * __t.depOf()")  # B298 (27 Dec) and money review fault 3 (28 Dec): a deposit not yet confirmed, or never paid, stays in Still to come in
     ok(bal and (come or pdn) and abs(tot_due - money(bal.group(1)) * pay) < 0.011, f"Balance due (still to come in + paid) = the balance each × {pay} ({tot_due})")
     page.evaluate("(() => { __t.st.mSeg = null; __t.sheet('balWhy'); })()"); page.wait_for_timeout(300)
     sh = page.inner_text('.sheet')

@@ -113,7 +113,7 @@ with sync_playwright() as p:
     tap(page, '#view [data-act="credit"][data-arg="bal"]', wait=300)
     ok(abs(page.evaluate("__t.balOf()") - bal_off) < 0.02, "Off everyone's balance: back to the lower balance")
     # a deposit bigger than the (lower) share comes back at settle up
-    page.evaluate("__t.st.depFix = __t.st.depFix.map((x, n) => n ? x : [x[0], x[1] + 400, true]); __t.render()"); page.wait_for_timeout(200)
+    page.evaluate("__t.st.depFix = __t.st.depFix.map((x, n) => n ? x : [x[0], x[1] + 400, true]); __t.st.depAmt = {}; __t.render()"); page.wait_for_timeout(200)  # money review (28 Dec): what was paid is kept, so they paid this bigger deposit
     backs = page.evaluate("__t.PAYS().filter(r => r.from === 'SB' && r.how.some(h => /Deposit back/.test(h[0]))).length")
     ok(backs >= 1, f"Paid more than their share: the deposit difference comes back at settle up ({backs} people)")
     ok(not errs, f"No page errors (money back): {errs}")
