@@ -68,10 +68,40 @@ with sync_playwright() as p:
     page.locator('[data-dbad] button', has_text='Take it out').first.click(); page.wait_for_timeout(300); ok('Testville boat party' not in json.dumps(E("__t.st.added")) and 'They all run on your days' in page.inner_text('body'), "Take it out removes it, and then everything runs")
     E("() => { __t.st.added[1].push(__t.pItem({url: 'https://www.viator.com/en-GB/tours/Testville/x/d1-9103P1', title: 'Testville boat party', from: 30, minutes: 120})); __t.render(); }"); page.wait_for_timeout(500); page.locator('[data-dbad] button', has_text='Keep it').first.click(); page.wait_for_timeout(200); ok(E("__t.dIssues().bad.length") == 0, "Keep it leaves it alone and stops asking")
     # chosen before the plan: our own picks move by themselves while it's being built
-    E("""() => { const s = __t.st; s.dKeep = {}; s.planOk = false; s.shared = false; s.preDates = true; s.spreadOnce = true; s.added = {1: [['9102P1', 'Testville brewery tour'], ['9103P1', 'Testville boat party']].map(([c, t]) => __t.pItem({url: 'https://www.viator.com/en-GB/tours/Testville/x/d1-' + c, title: t, from: 30, minutes: 120})), 2: []}; __t.dAuto(); }"""); page.wait_for_timeout(500)
+    E("""() => { const s = __t.st; s.dKeep = {}; s.dAutoT = Date.now(); s.shared = false; s.preDates = true; s.spreadOnce = true; s.added = {1: [['9102P1', 'Testville brewery tour'], ['9103P1', 'Testville boat party']].map(([c, t]) => __t.pItem({url: 'https://www.viator.com/en-GB/tours/Testville/x/d1-' + c, title: t, from: 30, minutes: 120})), 2: []}; __t.dAuto(); }"""); page.wait_for_timeout(500)
     a = E("__t.st.added"); ok([x['n'] for x in a.get('2', [])] == ['Testville brewery tour'] and not a.get('1'), f"dates given first: moved to a day it runs, or left out, with nothing to sort out ({json.dumps(a)[:120]})")
     # after a vote: the check comes before the dates go out
     E("""() => { const s = __t.st; s.planOk = true; s.preDates = false; s.dKeep = {}; window.__sh = 0; navigator.share = async () => { window.__sh++; }; s.added = {1: [__t.pItem({url: 'https://www.viator.com/en-GB/tours/Testville/x/d1-9102P1', title: 'Testville brewery tour', from: 30, minutes: 120})]}; __t.ACT.confirmDate(s.date); }"""); page.wait_for_timeout(600)
     ok(E("__t.st.screen") == 'dchk' and 'Done: send the dates to the group' in page.inner_text('body') and E("window.__sh") == 0, "a settled vote opens the check, and nothing is sent yet"); page.click('text=Done: send the dates to the group'); page.wait_for_timeout(400); ok(E("__t.st.screen") == 'hub' and E("window.__sh") == 1, "Done sends them")
+    ok(not errs, f"no page errors ({errs[:3]})"); b.close()
+# the whole way through: a brief, dates given on What we heard, the plan, then straight to Invite
+from common import tap, screen
+KART = [("9301P1", "Testville Go-Karting Grand Prix", 35, [2]), ("9302P1", "Cardiff Axe Throwing Session", 25, [1, 2]), ("9303P1", "Cardiff Brewery Tour with Tastings", 28, [1]), ("9304P1", "Cardiff Bay Boat Trip", 20, [0, 1, 2, 3]), ("9305P1", "Cardiff Food Tour", 45, [])]
+ASK = []
+def viator2(route):
+    b = json.loads(route.request.post_data or "{}"); ASK.append(b)
+    if "info" in b: r = {"source": "viator", "info": {c: {"type": "PER_PERSON", "max": 20, "cur": "GBP", "from": 30, "sched": True, "opts": [opt([I[i] for i in on if I[i] in b["days"]] if b.get("days") else None, 9, None, f)], "start": {"n": "x", "ll": [51.48, -3.18]}} for c, _, f, on in KART if c in b["info"]}}
+    else: r = {"source": "viator", "dest": {"id": "1", "name": "Cardiff", "km": 1}, "products": [{"code": c, "title": x, "from": f, "rating": 4.8, "reviews": 200, "minutes": 90, "km": 1, "url": f"https://www.viator.com/en-GB/tours/Cardiff/x/d1-{c}"} for c, x, f, _ in KART]}
+    route.fulfill(status=200, content_type="application/json", headers=CORS, body=json.dumps(r))
+with sync_playwright() as p:
+    b, page, errs = new_page(p, w=360, h=800); E = page.evaluate; page.context.route(re.compile(r".*functions/v1/viator.*"), viator2)
+    page.click('[data-go="brief"]'); page.fill('#notes', f"Stag do for Tom in Cardiff, 8 of us, May {Y}, 3 nights, £500 each. Go-karting and axe throwing."); page.wait_for_timeout(300); tap(page, '#buildBtn', wait=900)
+    for _ in range(60):
+        if screen(page) == 'playback': break
+        page.wait_for_timeout(250)
+    for sel in ('[data-act="whereOk"]', '[data-act="budNone"]'):
+        if page.locator(sel).count(): page.locator(sel).first.click(); page.wait_for_timeout(250)
+    page.locator('[data-agreed] button', has_text='Yes, add them').click(); page.wait_for_timeout(200); page.fill('#fixDate', I[0]); page.fill('#fixDep', I[3]); page.click('.sheet >> text=Use these dates'); page.wait_for_timeout(300)
+    page.click('[data-act="toPlan"]'); page.wait_for_timeout(600)
+    if page.locator('.sheet [data-act="travelPick"]').count(): page.locator('.sheet [data-act="travelPick"]', has_text='Train').first.click(); page.wait_for_timeout(600)
+    for _ in range(80):
+        if screen(page) == 'plan': break
+        page.wait_for_timeout(400)
+    page.wait_for_timeout(2500)
+    L = E("__t.dList().map(([k, it, d]) => [it.aff.title, d, it.s || ''])"); on = {x: o for _, x, _, o in KART}; print('  ', L)
+    ok(screen(page) == 'plan' and len(L) >= 2 and any('Karting' in x[0] for x in L), "the plan is built with real partner activities, the go-karting must-do among them")
+    ok(all(x[1] in on[x[0]] for x in L), "every one of them is on a day it runs"); ok(all('Runs on' in x[2] for x in L), "and says so"); ok(not page.locator('[data-dcard]').count(), "nothing left to sort out")
+    ok(all(c.get('days') == I for c in ASK if 'info' in c), "the exact days were used from the start"); ok(E("__t.tripIso()") == I, "the dates survive the build")
+    E("__t.ACT.save()"); page.wait_for_timeout(300); E("__t.ACT.signin()"); page.wait_for_timeout(600); ok(screen(page) == 'invite', f"after the plan, straight to Invite: the dates aren't asked for twice ({screen(page)})")
     ok(not errs, f"no page errors ({errs[:3]})"); b.close()
 print('ALL PASSED' if not FAILS else f'{len(FAILS)} FAILED'); sys.exit(1 if FAILS else 0)
