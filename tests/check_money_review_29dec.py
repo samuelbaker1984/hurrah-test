@@ -481,6 +481,23 @@ with sync_playwright() as p:
             ok(o[0] == w and o[1] == full and full.lower() in o[2].lower() and o[3].startswith(full), f"B311: {br[:44]!r}: Where and the poster say {full!r} ({o[1]}, {o[3]})")
         ok(E("(() => { __t.st.d = Object.assign({}, __t.st.d, {where: 'San Antonio', country: 'Spain', whereIn: null}); return __t.whereNm(); })()") == 'San Antonio, Ibiza', "B311: San Antonio, Spain is in Ibiza")
 
+    if want('srv'):
+        # ---- the real friends' page: the amount asked travels with the claim, and extras and money back reach each person
+        E("__t.ACT.timeTo(5)"); R1 = '11111111-1111-1111-1111-111111111111'
+        E("""(() => { const st = __t.st; st.members = [{id: '11111111-1111-1111-1111-111111111111', name: 'Raj', rsvp: 'yes', answers: {}}]; st.payDet = {SB: {name: 'S Baker', sort: '00-00-00', acct: '00000000', links: {}}};
+          delete st.dep.RK; __t.setBal('RK', undefined); st.depAsked = true; st.balReq = true; st.payNo = {}; st.memClaim = {}; st.credit = 'bal'; __t.render(); })()""")
+        d, bl, s0 = E("__t.depOf()"), E("__t.balOf()"), E("__t.share()")
+        cost(E, 300)  # costs go up between paying and the organiser's phone hearing about it
+        E(f"(() => {{ __t.st.members[0].answers = {{paid: {{dep: {{on: 'Mon', at: 'a1', amt: {d}}}, bal: {{on: 'Mon', at: 'a2', amt: {bl}}}}}}}; __t.render(); }})()")
+        ok(near(E("__t.claimOf('RK')"), d + bl), f"srv: his claim is what he was asked for, £{d + bl:.2f}, not today's figure ({E('__t.claimOf(\'RK\')')})")
+        E("__t.ACT.okPay('RK')"); E("__t.ACT.okPay('RK')"); x = round(E("__t.share()") - d - bl, 2); m = E("__t.moneyPublic()")
+        ok(x > 1 and near(m['mine'][R1]['x'], x) and near(m['mine'][R1]['dep'], d) and near(m['mine'][R1]['bal'], bl) and m['x']['due'], f"srv: his page gets what he paid and the £{x} extra ({m['mine']})")
+        E(f"(() => {{ __t.st.members[0].answers.paid.x = {{on: 'Tue', at: 'a3', amt: {x}}}; __t.render(); }})()"); ok(near(E("__t.xSaidOf('RK')"), x), "srv: 'I've paid' for the extra waits for the organiser")
+        E("__t.ACT.okPay('RK')"); E("__t.render()"); m = E("__t.moneyPublic()")
+        ok(E("__t.xSaidOf('RK')") == 0 and near(E("__t.paidOf('RK')"), E("__t.share()")) and m['conf'][R1]['x'] == 'ok:a3' and near(m['mine'][R1]['xPaid'], x), f"srv: confirmed once, and the same claim doesn't come back ({m['conf']})")
+        cost(E, -200); m = E("__t.moneyPublic()"); ok(near(m['mine'][R1].get('back', 0), E("__t.backOf('RK')")) and m['mine'][R1]['back'] > 1, f"srv: costs down again: what's coming back shows on his page ({m['mine']})")
+        E("__t.st.members = []; __t.render()")
+
     ok(not errs, f"no page errors {errs[:2]}")
     b.close()
 print('\nALL PASSED' if not FAILS else f'FAILED: {FAILS}')
