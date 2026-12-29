@@ -70,6 +70,9 @@ with sync_playwright() as p:
     E("(() => { __t.st.payDet.SB = null; __t.render(); })()"); page.wait_for_timeout(100)
     calls = E("window.__bankCalls")
     ok(len(calls) == 2 and calls[1][1] is None, f"removed details clear the server's copy ({calls[-1:]})")
+    # 29 Dec: a phone that never had the details (after logging out, or a new one) leaves the server's copy alone
+    E("(() => { const p0 = __t.st.bankSent; window.__bankCalls = []; __t.st.payDet.SB = null; __t.st.bankSent = null; __t.render(); __t.st.bankSent = p0; })()"); page.wait_for_timeout(100)
+    ok(E("window.__bankCalls.length") == 0, "a new phone without the details never clears them on the server")
     bs = E("__t.st.bankSent || ''")
     ok('12345678' not in bs and '123456' not in bs, f"the saved state keeps only a check value ({bs})")
     E("delete window.hurrahBank")
