@@ -41,6 +41,7 @@ with sync_playwright() as p:
     ok(n > 8 and (no("9108P1") == 'size') and (n <= 16) == (no("9109P1") == ''), f"for {n}: up to 6 is too small; up to 8 only as two bookings ({no('9108P1')}, {no('9109P1')})"); 
     if n <= 16: ok('2 bookings, up to 8 in each' == E("p => __t.vtFitTxt(p)", P("9109P1")), "and says so")
     info = [c for c in CALLS if 'info' in c]; ok(all('days' not in c for c in info) and info[0].get('ym') == f'{Y}-05', "with no dates agreed, only the month is asked for"); ok(not any(k in json.dumps(CALLS).lower() for k in ('stag', 'hen ', '@', 'tripid')), "nothing about the group is sent")
+    E("L => __t.vtTrue(L)", [{"url": U("9120P1"), "title": "Bournemouth food tour", "from": 30}, {"url": U("9121P1"), "title": "Private walking tour", "from": 30}]); q = [c for c in CALLS if '9120P1' in c.get('info', [])][0]; ok(q.get('pos') == ['9121P1'], f"where it starts is looked up only when the title doesn't name the town ({q.get('pos')})")
     # What we heard: the optional question
     E("""() => { const s = __t.st; s.screen = 'playback'; s.shared = false; s.locked = false; s.date = null; s.datesAgreed = null; s.datesFixed = false; s.preDates = false; s.seeded = false; s.d.nights = 3; s.d.month = 'May'; s.d.day = null; s.stack = []; s.sheet = null; __t.render(); }"""); page.wait_for_timeout(200)
     t = page.inner_text('[data-agreed]'); ok('Dates agreed already?' in t and 'Not yet' in t, "What we heard asks, once, under When")
