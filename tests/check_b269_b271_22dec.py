@@ -102,6 +102,7 @@ with sync_playwright() as p:
     b, page, errs = new_page(p)
     E = page.evaluate
     E("__t.ACT.timeTo(1)"); page.wait_for_timeout(300)
+    E("__t.st.shared = true; __t.st.joined = 3")  # someone else has said yes: with only you paying there's no deposit to explain (29 Dec re-test, 11)
     E("__t.st.signed = true; __t.st.started = true; __t.st.date = __t.WK()[1]; __t.st.datesAgreed = true; __t.st.datesFixed = true; __t.go('lock'); __t.render()"); page.wait_for_timeout(300)
     order = E("(() => { const v = document.getElementById('view'); const n = v.querySelector('.note'); const c = [...v.querySelectorAll('.card, .tile')].find(x => /going/.test(x.textContent)); return n && c ? !!(n.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING) : null; })()")
     ok(order is True, f"the 'most haven't answered' warning comes before the sums ({order})")

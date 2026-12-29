@@ -137,6 +137,7 @@ with sync_playwright() as p:
         # ---- fault 4 (Samuel, 29 Dec, b): take someone off after locking (kept or given back), or add someone
         for keep in (True, False):
             locked(E); ids = E("__t.payIds()"); dan = ids[2]; nm = E(f"__t.PN('{dan}')")
+            E("(() => { __t.bkItems().forEach(([k, it]) => __t.setBk(k, 'paid', {e: it.p / __t.FXr()})); __t.render(); })()")  # only what's booked stays in the price (29 Dec re-test, 3)
             E(f"(() => {{ __t.st.depAsked = true; __t.st.dep['{dan}'] = 'paid'; __t.render(); }})()")
             s0, P, G, d = E("__t.share()"), E("__t.C().pay"), E("__t.C().going"), E(f"__t.claimOf('{dan}')")
             E("__t.tabTo('group')"); page.wait_for_timeout(150)
