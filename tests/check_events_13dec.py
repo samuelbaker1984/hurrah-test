@@ -27,7 +27,7 @@ with sync_playwright() as p:
     E("""(() => { const k = Object.keys(__t.EVVT).find(x => x.startsWith('rugby|')); __t.EVVT[k] = {key:k, busy:false, list:[{title:'Cardiff Rugby Match Tickets', url:'https://www.viator.com/tours/x?pid=P1', from:45},]};
       const it = __t.allItems().find(([k, it]) => it.mm === 'Rugby match')[0]; __t.sheet('pedit', it); })()"""); page.wait_for_timeout(300)
     t = page.inner_text('.sheet')
-    ok("Cardiff Rugby Match Tickets" in t and "pick the date when you book" in t and page.locator('.sheet a:has-text("Search GetYourGuide")').count() == 1 and page.locator('.sheet a:has-text("Search Ticketmaster")').count() == 1, "Viator tickets listed, with Ticketmaster and GetYourGuide searches underneath")
+    ok("Cardiff Rugby Match Tickets" in t and "pick the date when you book" in t and page.locator('.sheet a:has-text("Search GetYourGuide")').count() == 0 and page.locator('.sheet a:has-text("Search Ticketmaster")').count() == 1, "Viator tickets listed, with the Ticketmaster search underneath")
     page.click('[data-act="evVtPick"]'); page.wait_for_timeout(300)
     it = E("__t.allItems().find(([k, it]) => it.mm === 'Rugby match')[1]")
     ok(it['n'] == 'Cardiff Rugby Match Tickets' and it['p'] == 45 and it['aff']['url'].startswith('https://www.viator.com'), f"Add to plan puts the Viator tickets in, at £45 ({it.get('n')}, {it.get('p')})")

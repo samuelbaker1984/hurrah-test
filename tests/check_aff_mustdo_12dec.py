@@ -171,27 +171,13 @@ with sync_playwright() as p:
     pot = [x for x in its if 'potato' in (x['n0'] or x['n']).lower()]
     ok(pot and not pot[0]['aff'], "the potato museum (nothing on Viator) keeps no affiliate pick")
     pk = pot[0]['k']
-    # the item's sheet: GetYourGuide before contacting the place
+    # B321 (29 Dec): nobody sells it, so it says so; no partner search nobody has checked
     page.evaluate(f"__t.sheet('itItem', '{pk}')"); page.wait_for_timeout(500)
-    html = page.inner_html('.sheet') if page.locator('.sheet').count() else ''
     txt = page.inner_text('.sheet') if page.locator('.sheet').count() else ''
-    a = page.locator('.sheet a[data-bkaway$="|GetYourGuide"]')
-    href = a.first.get_attribute('href') if a.count() else ''
-    print("   href:", href)
-    ok(a.count() >= 1, "the item sheet offers 'Find it on GetYourGuide'")
-    ok('partner_id=JID6NBT' in href and 'cmp=mustdo' in href and 'q=' in href and 'Belfast' in href and ' ' not in href, "the link carries our partner ID, the placement and the search, encoded")
-    if 'Contact' in txt and 'Find it on GetYourGuide' in txt:
-        ok(txt.find('Find it on GetYourGuide') < txt.find('Contact'), "GetYourGuide comes before contacting the place (affiliates first)")
+    ok('None of our partners sell this here' in txt and page.locator('.sheet a[href*="getyourguide"], .sheet a[href*="viator.com"]').count() == 0, f"the item sheet says none of our partners sell it, with no unchecked link ({txt[:200]!r})")
+    page.evaluate("__t.st.sheet = null; __t.render()"); page.evaluate(f"__t.sheet('pedit', '{pk}')"); page.wait_for_timeout(500)
+    ok(page.locator('.sheet a[href*="getyourguide"]').count() == 0, "nor in the must-do's 'Not what you meant?' sheet")
     page.evaluate("__t.st.sheet = null; __t.render()")
-    # the must-do's own sheet
-    page.evaluate(f"__t.sheet('pedit', '{pk}')"); page.wait_for_timeout(500)
-    b = page.locator('.sheet a[data-bkaway$="|GetYourGuide"]')
-    ok(b.count() == 1, "the must-do's 'Not what you meant?' sheet has 'Find it on GetYourGuide'")
-    page.evaluate("__t.st.sheet = null; __t.render()")
-    # a must-do Viator sells has no GetYourGuide link
-    tk = tank[0]['k']
-    page.evaluate(f"__t.sheet('itItem', '{tk}')"); page.wait_for_timeout(500)
-    ok(page.locator('.sheet a[data-bkaway$="|GetYourGuide"]').count() == 0, "no GetYourGuide link next to a Viator listing that matches")
     ok(not errs, f"no page errors {errs[:3]}")
     browser.close()
 

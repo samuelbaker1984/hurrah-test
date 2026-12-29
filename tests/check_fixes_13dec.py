@@ -27,8 +27,6 @@ with sync_playwright() as p:
     ok('checkin=' in bo['href'] and 'group_adults=13' in bo['href'] and 'no_rooms=7' in bo['href'], "6: example weekend dates, 13 people, 7 rooms")
     wk = E("__t.exWeekend()"); ok(E(f"new Date('{wk['out']}T12:00:00').getDay()") == 5 and wk['out'][5:7] == '06', f"6: a Friday in June ({wk})")
     ok('example' in (bo.get('note') or '').lower() or 'example' in bo.get('sub', '').lower(), "6: says it's an example weekend")
-    g = E("__t.gygUrl('x', {n:'Escape room'}, 'nomatch')")
-    ok('getyourguide.co.uk' in g and 'currency=GBP' in g, "7: GetYourGuide in English and pounds")
     ok(E("typeof cloud === 'undefined'") and E("__t.st.pass = true, __t.premMail()"), "3: the prototype still shows sending")
     ok(not errs, f"no page errors {errs[:2]}")
     b.close()

@@ -39,6 +39,8 @@ with sync_playwright() as p:
     ok('pid=' not in bs['href'] and not bs.get('aff'), "Booking.com link: no code until CJ approves, so no commission line")
 
     # B. The plan item: Book it, already at the plan stage
+    # B321 (29 Dec): a partner link only for a product the partner has given us, so the thing gets one
+    page.evaluate("k => { const it = __t.item(k), a = {url: 'https://www.viator.com/en-GB/tours/Testville/x/d1-9001P1?pid=P00336572&mcid=42383&medium=api&campaign=hurrah-app', title: 'Testville Tour'}; const m = /^a(\\d+)_(\\d+)$/.exec(k); if (m) __t.st.added[+m[1]][+m[2]].aff = a; else __t.st.swaps[k] = {...it, aff: a}; __t.render(); }", act); page.wait_for_timeout(200)
     tap(page, f'#view [data-sheet="pedit"][data-arg="{act}"]', wait=350)
     page.wait_for_selector('.sheet a[data-bkaway]', timeout=5000)   # Viator's tours aren't available in tests, so the search link
     t = page.inner_text('.sheet')

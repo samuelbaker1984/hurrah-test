@@ -62,13 +62,9 @@ with sync_playwright() as p:
     ok(not any('Lovetovisit' in r['t'] for r in fr), "a friend's view has no Lovetovisit row")
     # Manchester stag: paintball, a stadium tour; a must-do Lovetovisit has no kind for gets nothing
     build(page, "Stag do for Dan in Manchester, 12 of us, May, 2 nights, £350 each. Paintball, a stadium tour and a curry.")
-    for w, lab in (('paintball', 'Paintballing on Lovetovisit'), ('stadium', 'Stadium tours on Lovetovisit')):
+    for w in ('paintball', 'stadium'):  # B321 (29 Dec): the UK-wide pages can't be checked for the town, so they're only used in London
         kk, rr = must_rows(page, w)
-        l = [r for r in rr if 'Lovetovisit' in r['t']]
-        ok(kk and len(l) == 1 and l[0]['t'] == lab and 'Choose Manchester on their page' in l[0]['sub'], f"Manchester: {w} gets {lab} ({[r['t'] for r in rr]})")
-        if l:
-            href = re.search(r'href="([^"]+)"', l[0]['attr']).group(1).replace('&amp;', '&')
-            ok(ltv_ok(href) and 'clickref=attraction-mustdo' in href, f"Manchester {w}: link rule ({href})")
+        ok(kk and not any('Lovetovisit' in r['t'] for r in rr), f"Manchester: no Lovetovisit row for the {w} ({[r['t'] for r in rr]})")
     kc, rc = must_rows(page, 'curry')
     ok(not any('Lovetovisit' in r['t'] for r in rc), "a curry (a meal) gets no Lovetovisit row")
     ok(E("__t.ltvKind('x', {n: 'Show at the Palace Theatre', must: true})") is None, "Manchester: a show isn't sent to the West End page")

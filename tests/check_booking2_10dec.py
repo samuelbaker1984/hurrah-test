@@ -58,6 +58,7 @@ with sync_playwright() as p:
     ok(low.index('book it') < low.index('update your plan') < low.index('surprise'), "...in that order")
     # B28 (15 Dec): the item page lists Viator's tours itself; there's no second sheet
     ok('Andratx sightseeing quad tour' in t and 'FUN Quad Mallorca' in t and page.locator('.sheet [data-act="vtOpen"]').count() == 0, f"Book it lists the 2 Viator tours on the item page, no second sheet ({t[:400]!r})")
+    asked = [a for a in asked if a.get('q')]  # B321: the same function also gives the true prices
     ok(bool(asked) and asked[-1].get('q') and asked[-1].get('where') == 'Majorca',  # (B75) the search words are Viator's ('atv tour') now
        f"Asked our server for quad biking in Majorca ({asked[-1:] })")
     ok('Contact' not in t and 'Write to them' not in t, "A Viator activity has no supplier contact")

@@ -111,7 +111,7 @@ with sync_playwright() as p:
     for w in ('paintball', 'stadium'):
         k = must(w); rs = rows(k) if k else []
         ok(k and order_ok(rs), f"54a/b: {w}: every partner row before any search link ({[r['t'] for r in rs]})")
-        ok(k and any('Lovetovisit' in r['t'] for r in rs), f"54: {w} keeps its Lovetovisit row")
+        ok(k and not any('Lovetovisit' in r['t'] for r in rs), f"54: {w} has no Lovetovisit row outside London (B321)")
         if w == 'stadium':
             vr = [r for r in rs if 'viator.com' in r['attr']]
             ok(vr and not any(re.search(r'match|\bv\b|\bvs\b', r['t'] + r['sub'], re.I) for r in vr), f"54c: Viator rows are stadium tours, not match tickets ({[r['t'] + ' / ' + r['sub'] for r in vr]})")
