@@ -34,7 +34,7 @@ with sync_playwright() as p:
     c = E("__t.C()")
     ok(c['going'] == 12 and c['pay'] == 10, f"12 going, 10 paying while the couple go free ({c})")
     t = page.inner_text('#view').replace('\n', ' ')
-    ok('13 going' not in t.lower() and '12 people' in t.lower() or 'For each of the 10 paying' in t, f"the plan counts 12, not 13 ({re.findall(r'[Ff]or each of the \d+ \w+', t)[:2]})")
+    ok('13 going' not in t.lower() and '12 people' in t.lower() or re.search(r'Paying\s+10\b', t), f"the plan counts 12, not 13 ({re.findall(r'[Ff]or each of the \d+ \w+', t)[:2]})")
     ok('stag do' in QS and 'hen party' in QS, f"partner searches cover stag and hen ideas ({sorted(set(q for q in QS if q))[:8]})")
     names = ' | '.join(x['n'] for d in D for x in d)
     ok('Butlers' not in names and 'Strip Club' not in names and E("__t.adultAsked()") is False, "no adult nights added unasked")

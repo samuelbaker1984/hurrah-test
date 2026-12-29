@@ -55,14 +55,12 @@ with sync_playwright() as p:
     ok('We look for this first' in heard and 'Villa with a pool' in heard, "Change 4: What we heard shows the stay they asked for")
     st_it = E("(x => [x.stype, x.n])(__t.item('stay'))")
     ok(st_it[0] == 'apt', f"Change 4: the plan keeps the villa type while fitting the budget ({st_it})")
-    m = re.search(r"This comes to about £(\d+) each before flights\. With flights of about £(\d+), that’s £(\d+) more than your £180\. Here’s what you could take out\.", plan)
-    ok(bool(m) and int(m.group(1)) + int(m.group(2)) - 180 == int(m.group(3)), f"Change 1: far over the budget is said plainly, and the gap adds up ({m.group(0) if m else plan[:240]!r})")
-    ok('keep close to' not in plan, "Change 1: no 'keep close to' when it's far over")
+    m = re.search(r"£(\d+) over, with flights of about £(\d+)", plan)
+    ok(bool(m) and E("Math.round(__t.share())") + int(m.group(2)) - 180 == int(m.group(1)) and 'Get it under £180' in plan, f"Change 1: far over the budget is said plainly, and the gap adds up ({m.group(0) if m else plan[:240]!r})")
     pays = re.search(r'(?:EACH PERSON PAYS\s+)?About £(\d+) each', plan)  # 27 Dec: "About £X each", said once
     sh = E("Math.round(__t.share())"); kp = E("Math.round(__t.kittyPlan())")
     ok(bool(pays) and int(pays.group(1)) == sh, f"Change 2: 'each person pays' is the share without the kitty ({pays.group(1) if pays else None} vs {sh})")
-    km = re.search(r'Plus an optional kitty of about £(\d+) each for drinks and nights out\. With the kitty: about £(\d+)\.', plan)
-    ok(kp > 0 and bool(km) and int(km.group(1)) == kp and int(km.group(2)) == int(m.group(1) if m else sh) + kp, f"Change 2: the kitty is its own line, with the total underneath ({km.group(0) if km else None})")
+    ok(kp > 0 and re.search(rf'Kitty\s+\+£{kp}\s+Optional', plan), f"Change 2: the kitty is its own box, optional (£{kp})")
     ok(not errs, f"No page errors ({errs[:2]})")
     b.close()
 
@@ -70,8 +68,8 @@ with sync_playwright() as p:
     b, page, errs = new_page(p); E = page.evaluate
     E("__t.ACT.timeTo(1)"); page.wait_for_timeout(400)
     E("(() => { const s = Math.round(__t.share()); __t.st.d.hi = s - 3; __t.st.d.lo = s - 3; __t.st.d.incl = false; __t.st.autoFit = {was: s, now: s, b: s - 3, rows: []}; __t.go('plan'); })()"); page.wait_for_timeout(400)
-    fl = E("(document.querySelector('[data-fitline]') || {}).innerText || ''")
-    ok('keep close to' in fl and 'more than your' not in fl, f"Change 1: just over the budget keeps the softer wording ({fl[:120]!r})")
+    fl = E("(document.querySelector('[data-pricecard]') || {}).innerText || ''")
+    ok('£3 over' in fl and 'more than your' not in fl, f"Change 1: just over the budget, the small gap and no more ({fl[:120]!r})")
     b.close()
 
     # change 2: the friend's invite and Home leave the kitty out

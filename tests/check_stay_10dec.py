@@ -69,7 +69,7 @@ with sync_playwright() as p:
     ok(page.evaluate("__t.item('stay').stype") == 'hostel', f"a hostel in the brief gives a hostel ({page.evaluate('__t.item(\"stay\").n')})")
     page.evaluate("__t.st.flights = 120; __t.st.flChosen = {typed:true, p:120}; __t.st.flLater = false; __t.st.noFl = false; __t.st.secOpen = {costs:true}; __t.render()"); page.wait_for_timeout(300)
     c = page.inner_text('#view')
-    ok("All in, with flights at the price you typed" in c and "each books their own" not in c, "flights say plainly what the price is (the price card; the Costs block is on Plan and costs once locked, L1)")
+    ok("Flights are at the price you typed" in c and "each books their own" not in c, "flights say plainly what the price is (the price card; the Costs block is on Plan and costs once locked, L1)")
     b.close()
     b, page, errs3 = new_page(p, 390, 844)
     build(page, "Jack's stag, 6 of us, Prague in June, 3 nights, £900 each, beer tour.")

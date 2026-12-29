@@ -234,7 +234,7 @@ with sync_playwright() as p:
     page.evaluate("__t.st.secOpen = Object.assign({}, __t.st.secOpen, {costs:true}); __t.render()"); page.wait_for_timeout(200)
     v = T(page)
     c = page.evaluate("__t.C()")
-    ok(f"For each of the {c['pay']} paying. Tom goes free." in v, f"Plan price card: 'For each of the {c['pay']} paying. Tom goes free.'")
+    ok(re.search(rf"Paying\s+{c['pay']}\s+Tom’s free", v), f"Plan price card: Paying {c['pay']}, Tom's free (B319)")
     fl_in = page.evaluate("!!__t.st.flights")
     m = re.search(r'Costs\n+([^\n]+)', v)
     ok(m and m.group(1).startswith('Stay, activities') and ('flights' in m.group(1)) == fl_in, f"Costs label names only what's in the price ({m and m.group(1)!r}, flights added: {fl_in})")

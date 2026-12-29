@@ -38,18 +38,18 @@ with sync_playwright() as p:
     build(page, "Stag do for Tom, 10 of us, London in June, 2 nights, about £700 each. The group pays Tom's share.")
     for _ in range(30):  # (15 Dec) the plan's first show waits for partner activities, then fits the budget
         t = page.inner_text("#view")
-        if "built this plan" in t: break
+        if "Your budget:" in t: break
         page.wait_for_timeout(300)
     # current position (B34, item 535, 15 Dec): a big budget is used on first show, and one line says how the plan was built
     # 16 Dec (B122): the first plan can already use the budget (a named 4-star stay), in which case nothing is changed and the line says it's within budget
-    ok("built this plan to fit your £700 budget" in t.replace("’", "'") or ("Within your £700 budget" in t and page.evaluate("__t.share()") >= 490), "the plan says it was built to fit the £700 budget, or is already within it")
+    ok("Your budget: £700" in t and "left" in t or "Right on it" in t, "the plan says it was built to fit the £700 budget, or is already within it")
     kp = page.evaluate("Math.round(__t.kittyPlan())")
-    ok(page.evaluate("__t.share()") <= 701 and (kp == 0 or ('optional kitty' in t and 'With the kitty' in t)), "v201 change 2 (25 Dec, replacing rec 29): the plan fits the budget without the kitty, which is its own optional line")
+    ok(page.evaluate("__t.share()") <= 701 and (kp == 0 or ('Kitty' in t and f'+£{kp}' in t and 'Optional' in t)), "v201 change 2 (25 Dec, replacing rec 29): the plan fits the budget without the kitty, which is its own optional line")
     sh = page.evaluate("__t.share()")
     ok(sh >= 700 * 0.5, f"spare budget goes on a nicer plan (about £{sh:.0f} each of £700)")
     # 16 Dec (B118, B124): spare budget goes on partner activities first; with partners offline (as here), the one-line question
     # offering ready-made extras may show, but only while the plan really is under budget
-    ok("Want to spend some of it on something better?" not in t or "under your" in t, "the spend question only shows while the plan is under budget")
+    ok("Want to spend some of it on something better?" not in t or "left" in t, "the spend question only shows while the plan is under budget")
     page.evaluate("__t.sheet('versions', 'more')"); page.wait_for_timeout(400)
     st_ = page.inner_text(".sheet")
     if SHOTS:
@@ -62,9 +62,9 @@ with sync_playwright() as p:
     build(page, "Stag do for Tom, 10 of us, London in June, 3 nights, about £150 each. The group pays Tom's share.")
     for _ in range(30):  # (15 Dec) wait for the plan's budget line
         t = page.inner_text("#view")
-        if "built this plan" in t: break
+        if "Your budget:" in t: break
         page.wait_for_timeout(300)
-    ok("more than your £150. Here’s what you could take out." in t and "See what you could take out" in t, "over-budget plan says so plainly in one line, with what could come out (B14.1; v201 change 1: far over)")
+    ok("Your budget: £150" in t and "over" in t and "Get it under £150" in t, "over-budget plan says so plainly, with what could come out (B14.1; the budget bar, B319)")
     link = page.locator('#view [data-sheet="versions"]').first
     page.evaluate("__t.sheet('versions', 'less')"); page.wait_for_timeout(400)  # (15 Dec) open by state: the plan re-renders while partner activities arrive
     if SHOTS:

@@ -90,8 +90,8 @@ with sync_playwright() as p:
     if want('6'):
         b, page, errs = plan(p, "Stag do for Tom in Majorca, 10 of us, June, 2 nights, £150 each."); E = page.evaluate
         E("(() => { __t.st.noFl = false; __t.st.travel = null; __t.st.flights = 0; __t.st.autoFit = null; __t.st.d.incl = null; __t.st.d.uk = false; __t.st.d.country = 'Spain'; __t.st.flLaterUK = false; __t.render(); })()"); page.wait_for_timeout(150); v = page.inner_text('#view'); ov = E("Math.round(__t.share())") - 150
-        ok('Flights not added yet' in v and ov > 0 and (f'That’s £{ov} over your £150, before flights' in v or 'more than your £150' in v), f"6: £{ov} over £150 before flights is said, with flights still to add ({v[150:420]!r})")
-        E("__t.st.d.hi = 900; __t.render()"); page.wait_for_timeout(100); ok('over your' not in page.inner_text('#view'), "6: not when it's within the budget"); b.close()
+        ok('Not added' in v and ov > 0 and f'£{ov} over, before flights' in v, f"6: £{ov} over £150 before flights is said, with flights still to add ({v[150:420]!r})")
+        E("__t.st.d.hi = 900; __t.render()"); page.wait_for_timeout(100); ok('over, before' not in page.inner_text('#view'), "6: not when it's within the budget"); b.close()
     if want('7'):
         b, page, errs = new_page(p); E = page.evaluate
         old = {'2026-11-24':'Christmas Eve','2026-11-25':'Christmas Day','2026-11-26':'Boxing Day','2026-11-28':'Christmas bank holiday','2026-11-31':'New Year’s Eve','2027-0-1':'New Year’s Day','2027-2-26':'Good Friday','2027-2-29':'Easter Monday','2027-4-3':'May bank holiday','2027-4-31':'Spring bank holiday','2027-7-30':'August bank holiday','2027-11-24':'Christmas Eve','2027-11-25':'Christmas Day','2027-11-26':'Boxing Day','2027-11-27':'Christmas bank holiday','2027-11-28':'Christmas bank holiday','2027-11-31':'New Year’s Eve','2028-0-1':'New Year’s Day','2028-0-3':'New Year bank holiday'}
