@@ -22,7 +22,7 @@ def cost(E, delta):
 def locked(E, one=False):
     E("__t.ACT.timeTo(4)")
     if one:
-        E("(() => { __t.st.nowD = __t.tripOff() - 30; __t.st.depAskD = __t.st.nowD; __t.st.depAsked = true; __t.st.dep = {}; __t.st.depAmt = {}; __t.render(); })()")
+        E("(() => { __t.st.nowD = __t.tripOff() - 30; __t.st.depAskD = __t.st.nowD; __t.st.oneP = true; __t.st.depAsked = true; __t.st.dep = {}; __t.st.depAmt = {}; __t.render(); })()")
     else:
         E("(() => { __t.st.dep = {}; __t.st.depAmt = {}; __t.render(); })()")
 
@@ -325,6 +325,161 @@ with sync_playwright() as p:
         m = re.search(r'Your bills on the trip\s+£([\d,.]+)', nx)
         ok(nx and (m and near(money(m.group(1)), round(bills, 2), 0.02)) or (not m and abs(bills) < 0.01), f"18: the friend's 'Your bills on the trip' is only bills, £{bills:.2f} ({nx[:220]!r})")
         ok('Money back: costs came in lower' in nx, "18: money back has its own line")
+
+    if want('20'):
+        # ---- fault 20: a one-payment trip never says deposit or balance to anyone
+        locked(E, one=True); ids = E("__t.payIds()"); a, b2, c2 = ids[1], ids[2], ids[3]
+        E(f"(() => {{ __t.st.dep['{a}'] = 'paid'; __t.st.dep['{b2}'] = 'said'; __t.render(); }})()")
+        ok(E("__t.onePay()"), "20: one payment")
+        W = re.compile(r'deposit|balance', re.I); seen = {}
+        def see(k, t): 
+            hits = [l for l in t.split('\n') if W.search(l)]
+            if hits: seen[k] = hits[:2]
+        for t in ('home', 'group', 'money'): E(f"__t.tabTo('{t}')"); page.wait_for_timeout(150); see(t, V())
+        for i in (a, b2, c2): E(f"__t.sheet('person', '{i}')"); page.wait_for_timeout(80); see('person ' + i, page.inner_text('div.sheet'))
+        for sh in ('depOrg', 'balWhy', 'depWhy', 'moneyHow', 'lockHow', 'lockMeans', 'share'): E(f"__t.sheet('{sh}')"); page.wait_for_timeout(80); see(sh, page.inner_text('div.sheet'))
+        E("__t.st.sheet = null; __t.render()")
+        for m in ('askdep', 'deposit', 'balrem', 'p:' + c2): see('message ' + m, E(f"__t.remindMsg('{m}')"))
+        see('to do', '\n'.join(t[1] + ' ' + str(t[2]) for t in E("__t.todos()") if t[0] == 'money' or t[0] == 'bell'))
+        for state in ('', 'said', 'paid'):
+            E("__t.ACT.pTimeTo(2)"); E(f"(() => {{ __t.st.nowD = __t.tripOff() - 30; __t.st.depAskD = __t.st.nowD; __t.st.oneP = true; __t.st.depAsked = true; __t.st.depAmt = {{}}; if ('{state}') __t.st.dep[__t.me()] = '{state}'; else delete __t.st.dep[__t.me()]; __t.render(); }})()")
+            for t in ('home', 'money'): E(f"__t.tabTo('{t}')"); page.wait_for_timeout(120); see(f'friend {state} {t}', V())
+            E("__t.go('pcost')"); page.wait_for_timeout(120); see(f'friend {state} costs', V())
+        ok(not seen, f"20: no 'deposit' or 'balance' on any screen, sheet or message ({seen})")
+
+    if want('22'):
+        E("__t.ACT.timeTo(4)"); E("(() => { __t.st.pass = false; __t.go('premium'); __t.sheet('gpay'); })()"); page.wait_for_timeout(120)
+        page.click('div.sheet [data-act="premYes"]'); page.wait_for_timeout(200)
+        ok(page.locator('div.sheet [data-act="premYes"]').count() == 0 and E("__t.st.pass") is True, "22: buying Premium closes the payment sheet")
+
+    if want('23'):
+        for w, uk in (('Leeds', True), ('Majorca', False)):
+            E("__t.ACT.pTimeTo(3)"); E(f"(() => {{ __t.st.d.where = '{w}'; __t.st.d.uk = {str(uk).lower()}; __t.st.flights = 0; __t.st.noFl = false; __t.go('pcost'); }})()"); page.wait_for_timeout(150); v = V()
+            ok(('Skyscanner' in v) == (not uk) and ('Plus your travel' in v) == uk, f"23: {w}: {'no flights card' if uk else 'the flights card'} on Your costs")
+
+    if want('26'):
+        locked(E); i = E("__t.payIds()[2]"); sh = E("__t.share()"); E(f"__t.sheet('person', '{i}')"); page.wait_for_timeout(100); t = page.inner_text('div.sheet')
+        ok(f'£{sh:.2f}'.replace('.00', '') in t and 'About' not in t, f"26: the person's sheet has the exact £{sh} once locked"); E("__t.st.sheet = null; __t.render()")
+        E("__t.ACT.pTimeTo(2)"); sh = E("__t.share()"); E("__t.go('pcost')"); page.wait_for_timeout(120); v = V().split('Plus your')[0]
+        ok(f'£{sh:.2f}'.replace('.00', '') in v and 'About' not in v, f"26: so does the friend's Your costs (£{sh})")
+
+    if want('27'):
+        locked(E); E("(() => { __t.st.depAsked = true; __t.st.depAskD = __t.st.nowD; __t.st.nowD = __t.depDueOff() + 3; __t.render(); })()"); due = E("__t.fmtOff ? __t.fmtOff(__t.depDueOff()) : ''"); ids = E("__t.payIds()")
+        E("__t.tabTo('money')"); page.wait_for_timeout(150); v = V()
+        ok('· WAS DUE' in v and v.count('Late · was due') == len(ids) - 1, f"27: each of the {len(ids) - 1} who haven't paid is marked late ({v.count('Late · was due')})")
+        for m in ('deposit', 'p:' + ids[3]): t = E(f"__t.remindMsg('{m}')"); ok(' was due ' in t and ' is due ' not in t, f"27: the reminder three days after says 'was due' ({t[:150]!r})")
+        E("__t.st.nowD = __t.depDueOff(); __t.render()"); ok('Late ·' not in V() and ' is due ' in E("__t.remindMsg('deposit')"), "27: on the day itself nobody is late")
+
+    if want('28'):
+        locked(E); cost(E, -150); E("__t.tabTo('money')"); page.wait_for_timeout(120); ok('Where should it go?' in V(), "28: it asks where the saving goes")
+        for k, w in (('bal', 'You took it off everyone’s balance'), ('kitty', 'You put it in the kitty')):
+            E(f"__t.ACT.credit('{k}')"); page.wait_for_timeout(100); ok('Where should it go?' not in V() and w in V(), f"28: once chosen it says so ({w})")
+
+    if want('29'):
+        for k in (4, 5):
+            E(f"__t.ACT.timeTo({k})"); bad = []
+            for i in E("__t.payIds()"): 
+                E(f"__t.sheet('person', '{i}')"); page.wait_for_timeout(40); t = page.inner_text('div.sheet'); bad += [t] if re.search(r'(Bills|Settle up): pays', t) else []
+            ok(not bad, f"29: no bills on anyone's sheet before the trip (stage {k})")
+        E("__t.st.sheet = null; __t.render()"); E("__t.ACT.timeTo(6)")
+        n = 0
+        for i in E("__t.payIds()"): E(f"__t.sheet('person', '{i}')"); page.wait_for_timeout(40); n += bool(re.search(r'(Bills|Settle up): pays', page.inner_text('div.sheet')))
+        ok(n > 0, "29: they show once the trip starts"); E("__t.st.sheet = null; __t.render()")
+
+    if want('30'):
+        E("__t.ACT.pTimeTo(3)"); me = E("__t.me()"); E(f"(() => {{ __t.st.dep['{me}'] = 'said'; __t.setBal('{me}', undefined); __t.st.balReq = true; __t.render(); }})()"); bl = E("__t.balOf()")
+        E("__t.tabTo('home')"); page.wait_for_timeout(120); h = V(); E("__t.tabTo('money')"); page.wait_for_timeout(120); v = V()
+        ok(f'Pay the balance: £{bl:.2f}' in h and 'REMAINING BALANCE' in v and 'Pay with Monzo' in page.inner_text('#pDue') and f'£{bl:.2f}' in page.inner_text('#pDue'), f"30: with the deposit waiting to be confirmed, the £{bl} balance can be paid on the Money tab")
+        ok('Waiting for' in page.inner_text('#pDueW'), "30: the deposit still shows as waiting")
+        page.click('#pDue [data-sheet="paidQ"]'); page.wait_for_timeout(120); page.click('[data-act="paidDay"][data-arg="today"]'); page.wait_for_timeout(80); page.click('[data-act="paidYes"]'); page.wait_for_timeout(150)
+        ok(E(f"__t.st.bal['{me}']") == 'said' and E(f"__t.st.dep['{me}']") == 'said' and page.locator('#view .paybtn').count() == 0, "30: then both wait, with nothing left to pay")
+
+    if want('31'):
+        locked(E, one=True); E("(() => { __t.payIds().forEach(i => { __t.st.dep[i] = 'paid'; }); __t.render(); })()"); old = E("__t.share()"); n = len(E("__t.payIds()")); cost(E, -150); new = E("__t.share()")
+        E("__t.tabTo('money')"); page.wait_for_timeout(120); v = V()
+        ok(f'£{old:.2f} each · {n} of {n} paid' in v and f'£{new:.2f} each · {n} of {n}' not in v, f"31: '£{old} each · {n} of {n} paid' is what they paid, not today's £{new}")
+        E(f"(() => {{ __t.st.depAmt = {{}}; delete __t.st.dep[__t.payIds()[3]]; __t.st.depAmt = Object.fromEntries(__t.payIds().filter(i => __t.st.dep[i]).map(i => [i, {old}])); __t.render(); }})()"); page.wait_for_timeout(100)
+        ok(f'£{new:.2f} for anyone still to pay · {n - 1} of {n} paid' in V(), f"31: when amounts differ, £{new} is only for anyone still to pay")
+
+    if want('32'):
+        locked(E); E("__t.st.d.name = 'Ellie and Marcus'")
+        for what in ('DEP', 'BAL', 'SHARE', 'EXTRA', 'KITTY', 'BILLS'):
+            tail = E(f"__t.refMk('{what}', 'X')")[2:]; refs = {w: E(f"__t.refMk('{what}', '{w}')") for w in ('George', 'Al', 'Christopher', 'Bartholomew')}
+            ok(all(len(r) <= 18 and r.endswith(' ' + tail) and r.count(' ') == 2 for r in refs.values()), f"32: {what}: every reference ends the same and fits 18 characters ({refs})")
+        t = E("__t.remindMsg('askdep')"); ok(re.search(r'your first name[^,]*, then DEP ELLIE\b', t), f"32: the group message's reference matches each friend's own ({t[-170:]!r})")
+
+    # ======== part 2 of the review (29 Dec): N1 to N6. Samuel, 29 Dec 09:06: N1 keep it until refunded; N2 fixed at locking
+    if want('n1'):
+        for back in ('none', 'part', 'all'):
+            locked(E); pay = E("__t.payIds().length"); k, nm = E("(() => { const [k, it] = __t.bkItems().find(([k, it]) => k !== 'stay' && it.i === 'fork') || __t.bkItems()[1]; return [k, it.n]; })()")
+            E(f"(() => {{ const it = __t.item('{k}'); __t.st.bkInfo = {{['{k}']: {{n: it.n0 || it.n, tot: 200, paid: true, by: 'SB'}}}}; __t.setBk('{k}', 'paid', {{e: 1, paidD: __t.st.nowD}}); __t.render(); }})()")
+            s0 = E("__t.share()"); sv0 = E("__t.saving()"); po = sum(o[1] for o in E("__t.outs()"))
+            E(f"__t.ACT.removeItem('{k}')"); page.wait_for_timeout(150); t = page.inner_text('div.sheet')
+            ok('You’ve already paid £200 for' in t and 'with a deposit paid' not in t, f"N1: the warning says £200 is already paid ({t[:60]!r})")
+            page.click('div.sheet [data-act="impactGo"]'); page.wait_for_timeout(200)
+            ok(near(E("__t.share()"), s0, 0.02) and near(sum(o[1] for o in E("__t.outs()")), po), f"N1: taken out of the plan, the £200 stays in the share (£{s0} → £{E('__t.share()')}) and in Paid to suppliers")
+            ok(not any(x[1]['n'] == nm for x in E("__t.bkItems()")) and any('Get your £200 back from' in t[1] for t in E("__t.todos()")), "N1: it's off the plan, with a to-do to get the money back")
+            c = card(E, 'x'); E("__t.sheet('moneyHow')"); page.wait_for_timeout(100); c = card(E, '1 · What each person pays')
+            ok(c and any('taken out of the plan' in r[0] for r in c['rows']) and near(c['sum'], E("__t.share()"), 0.02), f"N1: How it's worked out has the line and adds up ({c and c['rows'][-3:]})")
+            oid = E("__t.outLostL()[0].id"); E(f"__t.sheet('outBack', '{oid}')"); page.wait_for_timeout(100)
+            if back == 'part': page.fill('#outAmt', '140')
+            page.click(f'div.sheet [data-act="outBack"][data-arg="{oid}|{dict(none="none", part="amt", all="all")[back]}"]'); page.wait_for_timeout(150)
+            got = dict(none=0, part=140, all=200)[back]
+            ok(near(E("__t.share()"), s0 - got / pay, 0.02) and near(sum(o[1] for o in E("__t.outs()")), po - got), f"N1: £{got} came back: the share is £{s0} less £{got} ÷ {pay} ({E('__t.share()')})")
+            ok(near(E("__t.saving()"), sv0, 0.02) and not any('Get your £200' in t[1] for t in E("__t.todos()")), f"N1: money back isn't added to 'costs came in lower' (£{sv0} before, £{E('__t.saving()')} now), and the to-do is done")
+
+    if want('n2'):
+        E("__t.ACT.timeTo(3)"); E("(() => { __t.st.nowD = __t.tripOff() - 45; __t.render(); })()"); E("__t.ACT.lock('free')"); d0, b0 = E("__t.depOf()"), E("__t.balOf()")
+        ok(not E("__t.onePay()") and d0 < E("__t.share()"), f"N2: locked 45 days before: a £{d0} deposit, then £{b0}")
+        for wait in (5, 20, 35):
+            E(f"(() => {{ __t.st.nowD = __t.tripOff() - 45 + {wait}; __t.render(); }})()"); t = E("__t.remindMsg('askdep')")
+            ok(not E("__t.onePay()") and near(E("__t.depOf()"), d0) and f'Your deposit is £{d0:g}' in t.replace('.00', '') and 'one payment' not in t, f"N2: asked {wait} days later, it's still the £{d0} deposit")
+            now, dd, bd, tr = E("[__t.st.nowD, __t.depDueOff(), __t.dueOff(), __t.tripOff()]"); ok(now < dd < bd < tr, f"N2: the deposit, then the balance, both before the trip ({dd - now} and {bd - now} days on, trip in {tr - now})")
+        E("__t.ACT.timeTo(3)"); E("(() => { __t.st.nowD = __t.tripOff() - 30; __t.render(); })()"); E("__t.ACT.lock('free')"); ok(E("__t.onePay()") and near(E("__t.depOf()"), E("__t.share()")), "N2: locked 30 days before: one payment")
+
+    if want('n3'):
+        E("__t.ACT.timeTo(4)"); E("(() => { const h = __t.goingIds().filter(i => __t.isHon(i)); __t.st.lockedGoing = ['SB', ...h]; __t.st.split = false; __t.st.pass = false; __t.st.depAsked = false; __t.st.dep = {}; __t.render(); })()")
+        ok(E("__t.payIds()") == ['SB'], "N3: two going, the organiser paying")
+        td = [t[1] for t in E("__t.todos()")]; ok(not any(re.search('deposit|balance|How people pay|how people pay', x) for x in td if 'pay the deposit' not in x), f"N3: To do asks nobody for money ({td})")
+        s0 = E("__t.share()"); E("__t.ACT.split()"); ok(not E("__t.st.split") and near(E("__t.share()"), s0), "N3: Premium can't be split with nobody")
+        E("__t.st.split = true; __t.render()"); ok(near(E("__t.share()"), s0), "N3: an old save with the split on doesn't add £9.99 to the cost"); E("__t.st.split = false")
+
+    if want('n4'):
+        for case, w in (('none asked', 'dep'), ('deposits in', 'bal'), ('balances asked', 'settle')):
+            locked(E); E("(() => { __t.st.pass = false; __t.st.split = false; __t.st.depAsked = false; __t.st.balReq = false; __t.render(); })()"); ids = E("__t.payIds()")
+            if case != 'none asked': E(f"(() => {{ __t.st.depAsked = true; {ids[1:5]!r}.forEach(i => {{ __t.st.dep[i] = 'paid'; }}); __t.st.balReq = {str(case == 'balances asked').lower()}; __t.render(); }})()")
+            s0, d0 = E("__t.share()"), E("__t.depOf()"); f = E("Math.ceil(999 / __t.payIds().length) / 100"); paid0 = [E(f"__t.paidOf('{i}')") for i in ids[1:5]]
+            E("__t.sheet('upgrade')"); page.wait_for_timeout(100); page.click('div.sheet [data-act="upSplit"]'); page.wait_for_timeout(100)
+            ok(f'Everyone pays you back £{f:.2f}' in page.inner_text('div.sheet'), f"N4 ({case}): the upgrade sheet offers the split, £{f} each")
+            page.click('div.sheet [data-act="upgrade"]'); page.wait_for_timeout(150)
+            ok(E("__t.st.pass && __t.st.split") and E("__t.st.feeWhen") == w, f"N4 ({case}): bought and split, paid back with {w}")
+            ok(near(E("__t.share()"), s0 + (0 if w == 'settle' else f)) and near(E("__t.depOf()"), d0 + (f if w == 'dep' else 0)) and [E(f"__t.paidOf('{i}')") for i in ids[1:5]] == paid0 and not any(E(f"__t.extraOf('{i}')") for i in ids), f"N4 ({case}): share and deposit right, nobody's payments change and nobody owes an extra")
+        locked(E); E("(() => { __t.st.pass = false; __t.st.split = false; __t.render(); })()"); s0 = E("__t.share()"); E("__t.sheet('upgrade')"); page.wait_for_timeout(80); page.click('div.sheet [data-act="upgrade"]'); page.wait_for_timeout(100); ok(E("__t.st.pass") and not E("__t.st.split") and near(E("__t.share()"), s0), "N4: without the switch, only the organiser pays")
+
+    if want('n5'):
+        locked(E); ids = E("__t.payIds()"); three = ids[1:4]; k, nm, p = E("(() => { const [k, it] = __t.bkItems().find(([k, it]) => k !== 'stay' && ['bolt','sun','star','spark'].includes(it.i)); return [k, it.n, it.p]; })()")
+        E(f"(() => {{ __t.st.depAsked = true; __t.st.balReq = true; {three!r}.forEach(i => {{ __t.st.dep[i] = 'paid'; __t.setBal(i, 'paid'); }}); __t.st.dep['{ids[4]}'] = 'paid'; __t.render(); }})()"); s0 = E("__t.share()"); b0 = E("__t.balOf()")
+        E(f"__t.ACT.removeItem('{k}')"); page.wait_for_timeout(120); page.click('div.sheet [data-act="impactGo"]'); page.wait_for_timeout(200); s1 = E("__t.share()"); cut = round(s0 - s1, 2)
+        ok(cut > 1, f"N5: {nm} is out: £{s0} → £{s1}"); E("__t.tabTo('money')"); page.wait_for_timeout(150); v = V()
+        ok(E("__t.saving()") < 0.02 and 'Costs came in under the plan' not in v, "N5: taking something out isn't called costs coming in lower")
+        ok(all(near(E(f"__t.backOf('{i}')"), cut) for i in three) and near(E("__t.balOf()"), b0 - cut), f"N5: the three who paid get £{cut} back and the balance drops by it")
+        E("__t.sheet('depOrg')"); page.wait_for_timeout(100); ok(f'{nm} (taken out since)' in page.inner_text('div.sheet'), "N5: the deposit's workings say it was taken out since"); E("__t.st.sheet = null; __t.render()")
+        cost(E, -80); ok(near(E("__t.saving()"), 80 / len(ids), 0.02), f"N5: a cheaper booking after that is still a saving, £80 ÷ {len(ids)} ({E('__t.saving()')})")
+        E("__t.ACT.credit('kitty')"); ok(all(near(E(f"__t.kCredit('{i}')"), E("__t.saving()"), 0.02) and near(E(f"__t.backOf('{i}')"), cut, 0.02) for i in three), "N5: into the kitty takes only the saving; the rest still comes back")
+
+    if want('n6'):
+        for sp in (False, True):
+            locked(E); E(f"(() => {{ __t.st.split = {str(sp).lower()}; __t.st.feeWhen = 'dep'; __t.render(); }})()")
+            for d in (0, -137):
+                if d: cost(E, d)
+                c = E("__t.invitePublic().cost"); ok(near(c['deposit'], E("__t.depOf()")) and near(c['weekend'], E("__t.share()")) and near(c['deposit'] + c['rest'], c['weekend']) and c['exact'], f"N6 (split {sp}, {d}): the friends' page gets £{c['deposit']} + £{c['rest']} = £{c['weekend']}")
+        E("__t.ACT.timeTo(3)"); c = E("__t.invitePublic().cost"); ok(not c['exact'] and all(float(c[k]).is_integer() for k in ('each', 'weekend', 'deposit', 'rest')), "N6: before locking, whole pounds")
+
+    if want('b311'):
+        for br, w, full in (("Sten do for Ellie and Marcus in San Antonio, Ibiza, 12 of us, September", 'San Antonio', 'San Antonio, Ibiza'), ("Stag for Tom in San Antonio in Ibiza, 9 of us, June", 'San Antonio', 'San Antonio, Ibiza'), ("Stag for Tom in Magaluf, 10 of us, June", 'Magaluf', 'Magaluf, Majorca'), ("Hen in Ibiza, 9 of us, July", 'Ibiza', 'Ibiza'), ("Stag in San Antonio, Texas, 10 of us in June", 'San Antonio', 'San Antonio'), ("Stag for Tom in Leeds, 8 of us, May", 'Leeds', 'Leeds')):
+            o = E("b => { const o = __t.parse(b); __t.st.d = Object.assign({}, __t.st.d, {country: null, whereIn: null, whereInFor: null, whereFound: null}, o); return [o.where, __t.whereNm(), __t.doPoster(), __t.chipVals('where')[0]]; }", br)
+            ok(o[0] == w and o[1] == full and full.lower() in o[2].lower() and o[3].startswith(full), f"B311: {br[:44]!r}: Where and the poster say {full!r} ({o[1]}, {o[3]})")
+        ok(E("(() => { __t.st.d = Object.assign({}, __t.st.d, {where: 'San Antonio', country: 'Spain', whereIn: null}); return __t.whereNm(); })()") == 'San Antonio, Ibiza', "B311: San Antonio, Spain is in Ibiza")
 
     ok(not errs, f"no page errors {errs[:2]}")
     b.close()
