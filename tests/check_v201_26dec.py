@@ -79,12 +79,12 @@ with sync_playwright() as p:
     m = re.search(r'About £(\d+) each', v)  # 27 Dec: the price once, on the poster
     exp = E("Math.round(__t.share() + (__t.flPart ? __t.flPart() : 0))")
     ok(bool(m) and abs(int(m.group(1)) - exp) <= 1, f"Change 2: the friend's cost leaves out the kitty ({m.group(1) if m else None} vs {exp})")
-    w = E("""(() => { const g = document.querySelector('#gname'); const s = g && g.closest('div[style*="sticky"]'); if (!s) return null; const r = s.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), innerWidth, document.getElementById('view').scrollWidth]; })()""")
+    w = E("""(() => { const s = document.querySelector('#gAns'); if (!s) return null; const r = s.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), innerWidth, document.getElementById('view').scrollWidth]; })()""")
     ok(w and w[0] >= 0 and w[1] <= w[2] and w[3] <= w[2], f"Bug: the 'Are you in?' panel fits the phone ({w})")
     b.close()
     b, page, errs = new_page(p, 360, 800); E = page.evaluate
     page.goto(BASE + '?invite'); page.wait_for_timeout(700)
-    w = E("""(() => { const g = document.querySelector('#gname'); const s = g && g.closest('div[style*="sticky"]'); const r = s.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), innerWidth]; })()""")
+    w = E("""(() => { const s = document.querySelector('#gAns'); const r = s.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), innerWidth]; })()""")
     ok(w[0] >= 0 and w[1] <= w[2], f"Bug: the 'Are you in?' panel fits at 360px too ({w})")
     b.close()
 

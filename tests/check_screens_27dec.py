@@ -179,7 +179,7 @@ with sync_playwright() as p:
     ok(all(k in v for k in ('When', 'Where', 'Doing', 'Who')) and 'Your cost' not in v and 'YOUR COST' not in v, "Friend's invite: When, Where, Doing and Who as rows; the cost card moved to a link")
     page.locator('#view [data-sheet="gCost"]').click(); page.wait_for_timeout(250)
     ok('You pay Sam' in page.inner_text('.sheet'), "Friend's invite: How it's made up opens the cost and when to pay")
-    ok('Are you in?' in v and page.locator('#gJoin').count() == 1, "Friend's invite: “Are you in?” stays at the bottom")
+    ok('Are you in?' in v and page.locator('#gAns').count() == 1, "Friend's invite: “Are you in?” in its own card under the details (B326.11)")
 
     open_(page, "(() => { __t.ACT.pTimeTo(1); __t.tabTo('home'); })()"); v = V()
     ok('Nothing to do right now' in v and page.locator('#view .btn').count() == 0, "Friend's Home, dates agreed: one line when there's nothing to do")

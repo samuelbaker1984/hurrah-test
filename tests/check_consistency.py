@@ -160,7 +160,7 @@ with sync_playwright() as p:
     ok(not multi, f"No stage talks about several weekends for an exact date {multi[:4]}")
     ok(page.evaluate("__t.st.date") == '17–20 December', "Jumping to 'dates agreed' keeps 17 December")
     ev(page, "__t.ACT.pTimeTo(0)", 450); g = T(page)
-    ok('Can you make it?' in g, "Friend's invite asks 'Can you make it?'")
+    ok('Are you in?' in g, "Friend's invite asks 'Are you in?' (B326.11)")
     after = [t for k, n, t in snaps if n == 'results' and 'Dates agreed' in t]
     ok(all('You offered 1 weekends' not in t for t in after) and (not after or any('You asked the group about' in t for t in after)),
        "Results after the date: 'You asked the group about …', not 'You offered 1 weekends'")

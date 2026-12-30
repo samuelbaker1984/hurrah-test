@@ -114,13 +114,9 @@ with sync_playwright() as p:
     # friend
     b, page, errs = new_page(p); page.add_init_script("window.__pbbOn = true"); page.evaluate("window.__pbbOn = true")  # pay by bank tests: on for these (off in the app until a provider is signed, 11 Dec)
     page.goto(common.BASE + '?invite'); page.wait_for_timeout(600)
-    page.fill('#gname', 'Alex'); page.wait_for_timeout(100)
-    page.click('[data-act="gJoin"]'); page.wait_for_timeout(300)
-    for i in range(3):
-        page.locator('[data-act="gAns"]').nth(i * 3).click(); page.wait_for_timeout(100)
-    page.click('[data-act="gNext"]'); page.wait_for_timeout(300)
+    page.locator('#gAns [data-act="gInn"]').first.click(); page.wait_for_timeout(200)
     v = view(page)
-    ok('Add an email or mobile to send' in v and 'Needed so Sam can tell you the date' in v, "Friend: says why the contact is needed")
+    ok('Only Sam sees your email' in v and page.locator('#gcontact').count() == 1, "Friend: says who sees the email")
     page.evaluate("__t.ACT.pTimeTo(2)"); page.wait_for_timeout(400)
     v = view(page)
     cost = v.split('Your costs')[1][:90]
