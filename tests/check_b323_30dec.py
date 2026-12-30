@@ -26,8 +26,9 @@ def via(PR, asked):
         else: r = {"source": "viator", "dest": {"id": "1", "name": "Cardiff", "km": 1}, "products": [{"code": c, "title": t, "from": f, "rating": 4.8, "reviews": 200, "minutes": m, "km": 1, "url": f"https://www.viator.com/en-GB/tours/Cardiff/x/d1-{c}"} for c, t, f, m, _ in PR]}
         route.fulfill(status=200, content_type="application/json", headers=CORS, body=json.dumps(r))
     return h
-def build(p, brief, agreed=None, PR=A, travel='Train', w=360):
+def build(p, brief, agreed=None, PR=A, travel='Train', w=360, places=None):
     b, page, errs = new_page(p, w=w, h=800); asked = []; page.context.route(re.compile(r".*functions/v1/viator.*"), via(PR, asked)); page.context.route(re.compile(r".*functions/v1/tiqets.*"), lambda r: r.fulfill(status=200, content_type="application/json", headers=CORS, body='{"source":"tiqets","products":[]}'))
+    if places: page.context.route(re.compile(r".*functions/v1/places.*"), lambda r: r.fulfill(status=200, content_type="application/json", headers=CORS, body=json.dumps({"places": next((v for k, v in places.items() if k in str(json.loads(r.request.post_data or "{}").get('q', '')).lower()), [])})))
     page.click('[data-go="brief"]'); page.fill('#notes', brief); page.wait_for_timeout(300); tap(page, '#buildBtn', wait=900)
     for _ in range(60):
         if screen(page) == 'playback': break
@@ -115,4 +116,17 @@ with sync_playwright() as p:
         b, page, errs, asked = build(p, "Stag do for Tom in Birmingham, 8 of us, June 2027, 2 nights, £500 each. The parkrun.", agreed={'fixDate': '2027-06-13', 'fixDep': '2027-06-15'}); v = page.inner_text('#view'); ok(page.locator('[data-limout]').count() == 1 and 'Saturday' in page.inner_text('[data-limout]'), f"20: a must-do that isn't on says so ({J(page.inner_text('[data-limout]')) if page.locator('[data-limout]').count() else page.evaluate(ITEMS + '.filter(x => x.must)')})")
         if page.locator('[data-limout] button').count(): page.locator('[data-limout] button').first.click(); page.wait_for_timeout(300); ok(page.locator('[data-limout]').count() == 0, "20: OK takes the note away")
         ok(not errs, f"no page errors ({errs[:2]})"); b.close()
+    if part('places'):
+        # 10: the map's wrong places; the right kind of place is still taken
+        g = lambda i, n, t, tt: {"id": i, "name": n, "lat": 51.4816, "lon": -3.1791, "type": t, "types": tt, "addr": "1 Test Street, Cardiff"}
+        BR = "Stag do for Tom in Cardiff, 8 of us, June, 3 nights, £900 each. Gorge walking, a food tour, a cocktail class and Cardiff Castle."
+        for lab, P, want in (("wrong places", {"gorge": [g("w1", "Old Gorge Walk Path", "tourist_attraction", ["tourist_attraction", "point_of_interest"])], "food": [g("w2", "Corner Bread Cafe", "cafe", ["cafe", "food"])], "cocktail": [g("w3", "The Bold Heron", "cocktail_bar", ["cocktail_bar", "bar", "pub"])], "castle": [g("w4", "Wimmer Palac", "castle", ["castle", "tourist_attraction"])]}, False),
+                             ("right places", {"gorge": [g("r1", "Gorge Walking Adventures", "sports_activity_location", ["sports_activity_location"])], "food": [g("r2", "Cardiff Food Tours", "tour_agency", ["tour_agency"])], "cocktail": [g("r3", "The Cocktail Making School", "bar", ["bar"])], "castle": [g("r4", "Cardiff Castle", "castle", ["castle"])]}, True)):
+            b, page, errs, asked = build(p, BR, PR=[], places=P); m = page.evaluate("__t.allItems().filter(([, x]) => x && x.must).map(([, x]) => [x.n0 || x.n, x.sup || ''])"); names = [x[0]["name"] for x in P.values()]; hit = [x for x in m if any(n in x[1] or n in x[0] for n in names)]
+            ok(len(hit) >= 3 if want else not [h for h in hit if h[1] in names], f"10: {lab}: {'taken' if want else 'never the must-do'}s place ({m})"); b.close()
+        # 16: it runs, but only on a day with no room
+        b, page, errs, asked = build(p, "Stag do for Tom in Cardiff, 8 of us, May 2027, 2 nights, £600 each. Go-karting.", PR=[("8301P1", "Cardiff Go-Karting Grand Prix", 44, 180, [6])]); E = page.evaluate
+        r = E("""async () => { const s = __t.st; const k = __t.allItems().find(([, x]) => x && x.must)[0]; s.date = null; __t.ACT; return k; }"""); E("(() => { const s = __t.st; s.datesAgreed = true; })()"); E("__t.go('datesQ')"); page.wait_for_timeout(200)
+        if page.locator('[data-act="datesYes"]').count(): tap(page, '[data-act="datesYes"]', wait=300)
+        page.fill('#fixDate', '2027-05-14'); page.fill('#fixDep', '2027-05-16'); tap(page, '[data-act="datesSet"]', wait=2500); v = J(page.inner_text('#view')); ok('Nothing like it runs' not in v and ('there’s no room that day' in v or 'Move it' in v), f"16: it runs that day but there's no room: said so ({screen(page)}: {v[:330]})"); b.close()
 print('ALL PASSED' if not FAILS else f'{len(FAILS)} FAILED'); sys.exit(1 if FAILS else 0)
