@@ -103,7 +103,7 @@ with sync_playwright() as p:
             b, page, errs = new_page(p, w=w, h=800); E = page.evaluate; E("__t.ACT.timeTo(3)"); E("__t.go('lock')"); page.wait_for_timeout(200); t = page.inner_text('#lockNow').replace('\n', ' ').strip()
             ok(re.search(r'\d+ going .*(?:Deposit|One payment), by \w{3} \d+ \w+ £[\d.,]+ .*Each person pays £[\d.,]+', t), f"8 ({w} wide): Lock's top card is one sum: deposit, balance, each pays (B326.16) ({t!r})")
             ok(page.locator('#lockNow').evaluate("e => e.scrollWidth <= e.clientWidth"), f"8 ({w} wide): it fits")
-            if w == 360: E("__t.sheet('lockHow')"); page.wait_for_timeout(120); ok(page.locator('#lockWhat').count() == 1, "8: what each pays if more or fewer come is in How it's worked out")
+            if w == 360: E("__t.sheet('lockHow')"); page.wait_for_timeout(120); ok(page.locator('#lockWhat').count() == 0, "8: no extra line at the end of How it's worked out (B332.11)")
             b.close()
     if want('9'):
         b, page, errs = new_page(p, w=360, h=800); E = page.evaluate; E("__t.ACT.timeTo(4)"); E("__t.st.pass = false; __t.go('premium')"); page.wait_for_timeout(200); v = page.inner_text('#view')
