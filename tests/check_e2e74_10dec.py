@@ -97,9 +97,9 @@ with sync_playwright() as p:
     # 394 the banner goes once the deposit message has been sent or copied
     page.evaluate("__t.ACT.timeTo(4)"); page.wait_for_timeout(500)
     page.evaluate("__t.st.banner = true; __t.st.depAsked = false; Object.keys(__t.st.dep).forEach(i => { if (i !== 'SB') __t.st.dep[i] = 'no'; }); __t.tabTo('home')"); page.wait_for_timeout(300)
-    had = "Next: ask everyone for their deposit." in V(page)
+    had = "Guest list locked. Next: " in V(page)
     page.evaluate("__t.st.depAsked = true; __t.render()"); page.wait_for_timeout(200)
-    ok(had and "Next: ask everyone for their deposit." not in V(page), "394: the lock banner goes once the deposit message is sent or copied")
+    ok(had and "Guest list locked. Next: " not in V(page), "394: the lock banner goes once the deposit message is sent or copied")
     # 393 what's still to book, by name
     t = page.evaluate("__t.todos().map(x => x[1])")
     ok(any(x.startswith("Book ") and x != "Book everything" for x in t) or "Book everything" in t, f"393: To do lists what's still to book ({[x for x in t if x.startswith('Book')]})")

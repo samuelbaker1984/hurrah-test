@@ -52,7 +52,7 @@ with sync_playwright() as p:
     ok(re.search(r'About £[\d,]+ each', t) is not None, "price card: about £X each (27 Dec: said once)")
     ok("Not added" in t and "Add flights" in t and page.locator('#view [data-go="flights"]').count() >= 1, "one amber row with Add flights (27 Dec)")
     ok("over your" not in t or "over, before flights" in t, "no guessed over-budget figure before flights: only the plan itself being over (29 Dec, problem 6)")
-    ok("Day by day" in t.replace('DAY BY DAY', 'Day by day') and "How it’s worked out" in t, "Day by day, and How it's worked out from the price (one price block, L1)")
+    ok("Day by day" in t.replace('DAY BY DAY', 'Day by day') and "See the full sum" in t, "Day by day, and How it's worked out from the price (one price block, L1)")
     ok("Real place, estimated price" not in t and "Price options" not in t and "plans built from" not in t and "Help us find" not in t, "legend, price options, banner and help card gone from the page")
     ok(page.locator('[data-act="day"][aria-expanded="false"]').count() == page.locator('[data-act="day"]').count() > 0, "every day starts closed")
     ok(page.locator('[data-sheet="versions"]').count() >= 1, "a link for other versions (B14.1's line adds 'See what else you could take out' when over)")

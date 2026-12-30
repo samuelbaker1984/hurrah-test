@@ -31,12 +31,12 @@ with sync_playwright() as p:
         E(SET, {'d': {'hi': al - 39, 'lo': al - 39}}); t = card(page, 'over', w)
         ok(f"About £{al:,} each" in t and f"Your budget: £{al - 39:,}" in t and '£39 over' in t and f"Get it under £{al - 39:,}" in t, f"over: the price, the budget, the gap and one button ({t[:120]!r})")
         L = [x.strip() for x in t.split('\n') if x.strip()]
-        ok('Paying' in L and 'Mike’s free' in L and 'Flights' in L and '£120' in L and 'Included' in L, "over: who pays and the flights in boxes")
-        ok(not kp or ('Kitty' in L and f'+£{kp}' in L and 'Optional' in L), f"over: the kitty is its own box, optional (£{kp})")
-        ok('How it’s worked out' in L and 'Change flights' in L and 'Take them out' not in t and page.locator('[data-pricecard] button').count() == 3, "over: two equal buttons under the main one, no Take them out")
+        ok('Mike pays nothing' in L and 'people pay' in t and 'Flights £120' in L and 'In this price' in L, f"over: who pays and the flights in boxes ({L})")
+        ok('Kitty' not in t, "B324.1: no kitty before it's set up")
+        ok('See the full sum' in L and 'Change flights' in L and 'Take them out' not in t and page.locator('[data-pricecard] .btn').count() == 3, "over: two equal buttons under the main one, no Take them out")
         wd = E("(() => { const x = [...document.querySelectorAll('[data-budbar] [role=img] > span')].map(e => e.getBoundingClientRect().width); return x[1] / (x[0] + x[1]); })()"); ok(abs(wd - 39 / al) < .03 or wd < .06, f"over: the amber part is the overspend ({wd:.3f} of the bar, {39 / al:.3f} of the price)")
         page.locator('[data-pricecard] button', has_text='Get it under').click(); page.wait_for_timeout(250); ok('You could take out' in page.inner_text('.sheet') or 'Nothing to take out' in page.inner_text('.sheet') or 'Or keep my plan' in page.inner_text('.sheet'), "over: the button opens what they could take out")
-        E(SET, {}); page.locator('[data-pricecard] button', has_text='worked out').click(); page.wait_for_timeout(250); ok(page.locator('.sheet').count() == 1, "How it's worked out opens")
+        E(SET, {}); page.locator('[data-pricecard] button', has_text='full sum').click(); page.wait_for_timeout(250); ok(page.locator('.sheet').count() == 1, "How it's worked out opens")
         # exactly on it, inside it
         E(SET, {'d': {'hi': al, 'lo': al}}); t = card(page, 'on it', w); ok('Right on it' in t and 'Get it under' not in t, "exactly on the budget")
         E(SET, {'d': {'hi': al + 19, 'lo': al + 19}}); t = card(page, 'inside', w); ok('£19 left' in t and 'over' not in t and 'Get it under' not in t, f"inside the budget: what's left, no main button ({t[:90]!r})")
@@ -55,10 +55,10 @@ with sync_playwright() as p:
         E(SET, {'d': {'hi': s - 30, 'lo': s - 30}}); t = card(page, 'over before flights', w); ok('£30 over, before flights' in t and 'Add flights' in t and 'Get it under' in t, "already over before flights: said, with both buttons")
         E(SET, {'d': {'incl': True, 'hi': s + 50, 'lo': s + 50}}); t = card(page, 'budget has flights', w); ok('budget includes flights. Add them to see how it compares.' in t, "a budget that includes flights waits for them")
         # UK, no flights
-        E(SET, {'d': {'incl': None, 'uk': True, 'country': 'United Kingdom', 'hi': s - 10, 'lo': s - 10}, 'st': {'noFl': True, 'travel': 'train'}}); t = card(page, 'no flights', w); ok('Travel' in t and 'Not included' in t and 'Change flights' not in t and '£10 over' in t, f"no flights: travel isn't in it ({t[:200]!r})")
+        E(SET, {'d': {'incl': None, 'uk': True, 'country': 'United Kingdom', 'hi': s - 10, 'lo': s - 10}, 'st': {'noFl': True, 'travel': 'train'}}); t = card(page, 'no flights', w); ok('Travel' in t and 'Not in this price' in t and 'Change flights' not in t and '£10 over' in t, f"no flights: travel isn't in it ({t[:200]!r})")
         # everyone pays; one pays; two guests of honour
-        E(SET, {'st': {'honPays': True}}); t = card(page, 'everyone pays', w); ok('Everyone' in t and 'free' not in t, "the guest of honour pays too")
-        E(SET, {'st': {'honPays': False}, 'd': {'name': 'Bartholomew-James', 'hi': 12345, 'lo': 12345}}); t = card(page, 'long name', w); ok('1 goes free' in t and '£12,345' in t, "a long name doesn't break the box")
+        E(SET, {'st': {'honPays': True}}); t = card(page, 'everyone pays', w); ok('Everyone going' in t and 'nothing' not in t, "the guest of honour pays too")
+        E(SET, {'st': {'honPays': False}, 'd': {'name': 'Bartholomew-James', 'hi': 12345, 'lo': 12345}}); t = card(page, 'long name', w); ok(('The stag doesn’t' in t or 'The hen doesn’t' in t or 'The guest of honour doesn’t' in t) and '£12,345' in t, "a long name doesn't break the box")
         # the no-drinking and step-free lines stay in the card
         E(SET, {'d': {'name': 'Mike', 'hi': s - 10, 'sober': True}}); card(page, 'no drinking', w)
         # a friend never sees the budget
