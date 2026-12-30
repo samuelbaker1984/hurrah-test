@@ -85,7 +85,7 @@ with sync_playwright() as p:
         if tab in ('itin', 'money'):
             ok(money in t, f"B196: {nm} shows about {money} each ({re.findall(r'£[0-9,]+', t)[:6]})")
         if tab in ('itin', 'group'):
-            tt = t.replace('\n', ' '); ok('10 going' not in tt and (tab != 'group' or '2 going' in tt), f"rec 4: {nm} doesn't say 10 going; Group says 2 going (said yes)")
+            tt = t.replace('\n', ' '); ok('10 going' not in tt and (tab != 'group' or '2 going' in tt or '10 people' in tt), f"rec 4: {nm} doesn't say 10 going; Group says 2 going (said yes), or 10 people before the invite is out (B325.13)")
     pub = E("__t.invitePublic('friend')")
     ok(pub['going'] == 10 and pub['cost']['each'] == each0, f"B196: the friend's page has the same figures ({pub['going']} going, £{pub['cost']['each']} each)")
     # someone who can't make it comes off; people who haven't answered stay on
