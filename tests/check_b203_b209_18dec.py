@@ -46,6 +46,7 @@ with sync_playwright() as p:
     ok(any(re.search(r'night', x, re.I) for x in first), f"the night out is listed ({doing})")
     # B207.1: a must-do with no place yet, seen by a friend or the guest of honour
     build(page, "Stag do for Tom in Majorca, 10 of us, June, 3 nights, £400 each. Quad biking and a wine tour please.")
+    E("(() => { const s = __t.st; s.swaps.quad = {n: 'Quad biking', mm: 'Quad biking', must: true, nf: true, p: 65, i: 'bolt', s: 'We couldn’t find quad biking yet. Tap to find one or put in your own.'}; __t.render(); })()")  # the made-up open map answers anything, so the not-found one is set here (B328)
     nf = E("__t.DAYS().flatMap((_, di) => __t.dayItems(di)).filter(([k, it]) => it && it.nf).map(([, it]) => [it.n, it.s])")
     ok(nf and all('Tap to find one' in s for _, s in nf), f"the organiser still sees 'Tap to find one or put in your own' ({nf[:1]})")
     nfk = E("__t.DAYS().flatMap((_, di) => __t.dayItems(di)).filter(([k, it]) => it && it.nf).map(([k]) => k)")
