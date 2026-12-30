@@ -90,7 +90,7 @@ with sync_playwright() as p:
     page.evaluate("__t.st.screen = 'premium'; __t.render()")
     page.wait_for_timeout(200)
     v = page.inner_text('#view')
-    ok("£9.99 once for" in v and "£1.11 each across the 9 paying" in v,  # screens review (27 Dec): the price once at the top, the split on its row  # B263 (22 Dec)  # B57 (15 Dec): shorter line so the screen fits 360x800
+    ok("£9.99 once, for the whole group" in v and "Split it between the 9 paying" in v and "£1.11 each" in v,  # screens review (27 Dec): the price once at the top, the split on its row  # B263 (22 Dec)  # B57 (15 Dec): shorter line so the screen fits 360x800
        f"Premium page: the split for the 9 paying ({re.search(r'£9.99[^.]*', v).group(0) if '£9.99' in v else 'none'})")
     page.evaluate("__t.sheet('upgrade')")
     page.wait_for_timeout(200)

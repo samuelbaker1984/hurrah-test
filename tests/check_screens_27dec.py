@@ -148,8 +148,8 @@ with sync_playwright() as p:
     ok('“About” times are our estimates' not in V(), "Plan tab after locking: the “About” paragraph is gone")
 
     open_(page, "(() => { __t.ACT.timeTo(3); __t.go('premium'); })()"); v = V()
-    ok(v.count('£9.99 once') == 1 and 'See it in the example' not in v and page.locator('#view [data-act="exSee"]').count() == 1, "Premium: the price once, one “See an example” link")
-    ok(page.locator('#view #premCancel').count() == 1 and 'lose your 14-day right to cancel' in v and 'Free either way' in v, "Premium: the cancel terms and the free list are one line each")
+    ok(v.count('£9.99 once') == 1 and page.locator('#view [data-premtable]').count() == 1, "Premium: the price, then the Free and Premium table (B326.18)")
+    ok(page.locator('#view #premCancel').count() == 1 and 'lose your 14-day right to cancel' in v and 'Payment buttons' in v, "Premium: the cancel terms are one line; what's free is in the table")
 
     open_(page, "(() => { __t.ACT.timeTo(5); __t.st.kittySet = false; __t.go('kittyPre'); })()"); v = V()
     ok('Step 1' not in v and 'STEP 1' not in v and page.locator('#view .tip').count() == 0 and 'Set up the kitty' in v, "Kitty set-up: one card, no info box or Step 1")

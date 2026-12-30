@@ -37,13 +37,13 @@ with sync_playwright() as p:
     page.set_viewport_size({"width": 360, "height": 800})
     page.evaluate("__t.ACT.timeTo(4); __t.st.pass = false; __t.go('premium')"); page.wait_for_timeout(400)
     v = page.inner_text('#view')
-    ok('Premium\n' in v and '£9.99 once for' in v and 'Want everyone to pay you in the app?' not in v, "422/B263 Premium heading (27 Dec: Premium, then the price once)")
-    ok('PayPal, Monzo, Revolut and bank transfer' in v and 'Free either way' in v, "422/B258: the pay buttons are free either way")
+    ok('Premium\n' in v and '£9.99 once, for the whole group' in v and 'Want everyone to pay you in the app?' not in v, "422/B263 Premium heading (27 Dec: Premium, then the price once)")
+    ok('Payment buttons' in v and page.locator('#view [data-premtable] [aria-label="Included"]').count() >= 4, "422/B258: the pay buttons are free either way")
     page.evaluate("document.querySelector('.view').scrollTop = 1e6"); page.wait_for_timeout(300)
-    last = page.locator('#view button', has_text='Continue with free').last
+    last = page.locator('#view button', has_text='Stay on free').last
     tb = page.evaluate("(() => { const t = document.querySelector('.tabbar, nav.tabs, #tabs'); return t ? t.getBoundingClientRect().top : innerHeight; })()")
     bb = last.bounding_box()
-    ok(bb is not None and bb['y'] + bb['height'] <= tb, f"421 At 360x800 'Continue with free' clears the tab bar (button bottom {bb and round(bb['y'] + bb['height'])}, tab bar {round(tb)})")
+    ok(bb is not None and bb['y'] + bb['height'] <= tb, f"421 At 360x800 'Stay on free' clears the tab bar (button bottom {bb and round(bb['y'] + bb['height'])}, tab bar {round(tb)})")
     page.set_viewport_size({"width": 390, "height": 844})
 
     # 426: messages, one line per way to pay

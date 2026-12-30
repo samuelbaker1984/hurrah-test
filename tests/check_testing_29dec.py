@@ -107,5 +107,5 @@ with sync_playwright() as p:
             b.close()
     if want('9'):
         b, page, errs = new_page(p, w=360, h=800); E = page.evaluate; E("__t.ACT.timeTo(4)"); E("__t.st.pass = false; __t.go('premium')"); page.wait_for_timeout(200); v = page.inner_text('#view')
-        ok(v.count('£9.99') == 1 and 'Upgrade to Premium' in v, f"9: Premium shows its price once ({v.count('£9.99')})"); ok('Guest list locked' not in v, "9: the title bar doesn't say 'Guest list locked'"); b.close()
+        ok(v.count('£9.99') == 2 and 'Get Premium for £9.99' in v, f"9: Premium shows its price at the top and on the button ({v.count('£9.99')})"); ok('Guest list locked' not in v, "9: the title bar doesn't say 'Guest list locked'"); b.close()
 print('\nALL PASSED' if not FAILS else f'FAILED: {len(FAILS)}')

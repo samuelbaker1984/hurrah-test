@@ -49,7 +49,7 @@ with sync_playwright() as p:
     E = page.evaluate
     E("(() => { __t.ACT.timeTo(4); __t.st.pass = false; __t.go('premium'); })()"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
-    ok('Upgrade to Premium' in v and 'Continue with free' in v and 'Not now' not in v, "3: Premium after locking: Upgrade to Premium, Continue with free")
+    ok('Get Premium for £9.99' in v and 'Stay on free' in v and 'Not now' not in v, "3: Premium after locking: Get Premium for £9.99, Stay on free (B326.18)")
     E("(() => { __t.ACT.timeTo(5); __t.st.mSeg = 'dep'; __t.go('money'); })()"); page.wait_for_timeout(300)
     seg = page.locator('#view button.seg').first
     ok(seg.count() and E("getComputedStyle(document.querySelector('#view button.seg')).justifyContent") == 'center', "5: Deposit and Remaining balance are centred")
