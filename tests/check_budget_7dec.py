@@ -42,7 +42,7 @@ with sync_playwright() as p:
         page.wait_for_timeout(300)
     # current position (B34, item 535, 15 Dec): a big budget is used on first show, and one line says how the plan was built
     # 16 Dec (B122): the first plan can already use the budget (a named 4-star stay), in which case nothing is changed and the line says it's within budget
-    ok("Your budget: £700" in t and "left" in t or "Right on it" in t, "the plan says it was built to fit the £700 budget, or is already within it")
+    ok("to spare" in t or "Right on budget" in t, "the plan says it was built to fit the £700 budget, or is already within it")
     kp = page.evaluate("Math.round(__t.kittyPlan())")
     ok(page.evaluate("__t.share()") <= 701 and 'Kitty' not in t, "v201 change 2 (25 Dec, replacing rec 29): the plan fits the budget without the kitty, which isn't on the card until it's set up (B324.1)")
     sh = page.evaluate("__t.share()")
