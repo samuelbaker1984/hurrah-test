@@ -93,7 +93,7 @@ with sync_playwright() as p:
 
     # ---- costs under the plan: the organiser gives the difference back
     b, page, errs = new_page(p); page.add_init_script("window.__pbbOn = true"); page.evaluate("window.__pbbOn = true")  # pay by bank tests: on for these (off in the app until a provider is signed, 11 Dec)
-    page.evaluate("__t.ACT.timeTo(5)"); page.wait_for_timeout(400)
+    page.evaluate("__t.ACT.timeTo(5)"); page.wait_for_timeout(400); page.evaluate("(() => { const s = __t.st; s.balReq = false; s.bal = {}; s.balAmt = {}; __t.render(); })()")  # B330.1: the choice is there until the balance is asked for
     sv = page.evaluate("__t.saving()")
     ok(sv >= 0.5, f"Bookings came in under the plan in the example: £{sv} each")
     page.evaluate("__t.st.screen = 'todo'; __t.render()"); page.wait_for_timeout(200)

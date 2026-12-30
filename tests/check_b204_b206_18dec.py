@@ -25,7 +25,7 @@ with sync_playwright() as p:
     ok('Your costs' not in t and f"{money(share)} paid" not in t, "Home on the trip: no costs card, so never the final cost as what was paid")
     E("__t.go('pcost')"); page.wait_for_timeout(250)
     t = page.inner_text('#view').replace('\n', ' ')
-    ok(f"You’ve paid {money(paid)}, so £17.50 coming back to you" in t, "Your costs explains it")
+    ok(re.search(re.escape(f"You’ve paid {money(paid)}, so £17.50 ") + "(?:coming back|back) to you", t), "Your costs explains it")
     E("__t.st.creditSeen = true; __t.st.credit = 'bal'; __t.go('pcost')"); page.wait_for_timeout(250)
     t = page.inner_text('#view').replace('\n', ' ')
     ok("£17.50 back to you in settling up" in t, "once Sam chooses: '£17.50 back to you in settling up' (Your costs)")

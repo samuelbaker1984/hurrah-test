@@ -19,10 +19,13 @@ with sync_playwright() as p:
         def types():
             E("__t.sheet('stayType')"); page.wait_for_timeout(200); t = page.inner_text('.sheet'); E(CLOSE); return t
         E(SET % "s.d.incl = false; s.flights = 123; s.flLater = false; s.flChosen = {typed: true, p: 123}; s.d.lo = null; s.d.hi = Math.round(__t.share()) + 50"); sp = page.locator('[data-budbar]').inner_text(); ok('£50 to spare' in sp, f"B: a £123 flight, a budget that leaves flights out: the card says £50 to spare ({sp!r})")
-        D = E("__t.STYPES.map(x => [x[0], __t.stayDiff(x[0])])"); t = types(); bad = []
+        D = E("__t.STYPES.map(x => [x[0], __t.stayDiff(x[0])])"); t = types(); bad = []; over = {}
+        E("__t.sheet('stayType')")
+        for k, d in D: E("k => __t.ACT.stySel(k)", k); page.wait_for_timeout(100); over[k] = J(page.inner_text('[data-stytot]'))  # B330.11: over or to spare is on the total, for the type picked
+        E(CLOSE)
         for k, d in D:
-            if d > 50 and f'£{d - 50} ' not in t.replace('each over', 'each over '): bad.append((k, d))
-        n_over = len(re.findall(r'over your budget', t)); cur = E("(__t.item('stay') || {}).stype || null"); want = sum(1 for k, d in D if d > 50 and k != cur); ok(n_over == want and not bad, f"B: Type of place to stay: only the types more than £50 dearer are over, by the right amount ({n_over} of {want}; {bad})")
+            if (d > 50) != ('over your' in over[k]) or (d > 50 and f'£{d - 50} over' not in over[k]): bad.append((k, d, over[k]))
+        n_over = sum('over your' in x for x in over.values()); cur = E("(__t.item('stay') || {}).stype || null"); want = sum(1 for k, d in D if d > 50 and k != cur); ok(n_over == want and not bad, f"B: Type of place to stay: only the types more than £50 dearer are over, by the right amount ({n_over} of {want}; {bad})")
         E(SET % "s.d.incl = true; s.flights = null; s.flChosen = null; s.d.lo = null; s.d.hi = Math.round(__t.share()) + 3")
         for a in ('more', 'less', None):
             E("a => __t.sheet('versions', a)", a); page.wait_for_timeout(300); t = page.inner_text('.sheet'); ok('over budget' not in t and 'over your' not in t and 'to spare' not in t, f"C: {a or 'the pop-up'}: a budget that includes flights, none added: no comparison ({J(t)[:160]})"); E(CLOSE); page.wait_for_timeout(100)

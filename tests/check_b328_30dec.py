@@ -51,8 +51,8 @@ with sync_playwright() as p:
         b, page, errs = page0(p, w=360, h=800); E = page.evaluate; E("(() => { __t.ACT.timeTo(1); const s = __t.st; s.signed = false; __t.go('plan'); })()"); page.wait_for_timeout(300)
         def types(js): E("(() => { const s = __t.st; s.sheet = null; " + js + "; __t.render(); __t.sheet('stayType'); })()"); page.wait_for_timeout(150); return page.inner_text('.sheet')
         t = types("s.d.hi = 350; s.d.incl = true; s.noFl = false; s.flights = null; s.travel = null; s.flLaterUK = false"); ok(E("__t.flightsIn()") and 'over your budget' not in t and 'Fits your budget' not in t, f"3: a budget that includes flights, none added: nothing about the budget ({J(t)[:140]})")
-        t = types("s.flights = 100; s.flLater = false; s.flChosen = {typed: true, p: 100}"); ok('over your' in t or 'Fits your budget' in t, "3: once flights are in, it compares again")
-        t = types("s.flights = null; s.flChosen = null; s.d.incl = false"); ok('over your' in t or 'Fits your budget' in t, "3: a budget that leaves flights out compares straight away")
+        t = types("s.flights = 100; s.flLater = false; s.flChosen = {typed: true, p: 100}"); ok(re.search('over your|to spare|Right on budget', t), "3: once flights are in, it compares again")
+        t = types("s.flights = null; s.flChosen = null; s.d.incl = false"); ok(re.search('over your|to spare|Right on budget', t), "3: a budget that leaves flights out compares straight away")
         # 5
         E(CLOSE); page.wait_for_timeout(150); v = page.inner_text('[data-pricecard]'); ok(re.search(r'Flights, not included\s+Add', v) is not None, f"5: a budget that leaves flights out: the card says so, with Add ({J(v)[-90:]})"); page.locator('[data-pricecard] .pline', has_text='Flights, not included').click(); page.wait_for_timeout(300); ok(screen(page) == 'flights', f"5: Add opens the flights ({screen(page)})"); ok(not errs, f"no page errors ({errs[:2]})"); b.close()
     if part('reason'):

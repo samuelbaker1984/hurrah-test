@@ -99,7 +99,7 @@ with sync_playwright() as p:
                 g = G(p, HEN.replace('May', 'January') if one else HEN, date='2027-01-22' if one else '2027-05-14', prem=prem); g.send('askdep'); g.dep(*g.fr()); n = len(g.ids()); per = g.E(f"__t.paidOf('{g.fr()[0]}')")
                 m = re.search(r'(\d+) paid · £([\d,.]+)', J(g.tab('money'))); ok(m and near(money(m.group(2)), n * per, .02) and near(g.E("__t.paidOf('SB')"), per), f"7 {prem}{' one payment' if one else ''}: {n} × £{per} = £{n * per:.2f} ({m and m.group(0)}, you £{g.E('__t.paidOf(\'SB\')')})")
                 if one and prem == 'dep':
-                    k, nm, px = g.items()[0]; g.book(k, round(px * g.E("__t.C().going") - 150, 2)); g.E("__t.ACT.credit('kitty')"); t = g.E("__t.payIds().reduce((a, i) => a + __t.kCredit(i), 0)"); ok(near(t, 150, .06), f"7: £150 lower into the kitty is £150 ({t})")
+                    k, nm, px = g.items()[0]; g.book(k, round(px * g.E("__t.C().going") - 150, 2)); g.E("(__t.st.credit = 'kitty', __t.st.creditSeen = true, __t.render())"); t = g.E("__t.payIds().reduce((a, i) => a + __t.kCredit(i), 0)"); ok(near(t, 150, .06), f"7: £150 lower into the kitty is £150 ({t})")
                 W(g, '7'); g.close()
 
     if want('8'):
@@ -163,7 +163,7 @@ with sync_playwright() as p:
         g.send('balance'); g.bal(*g.fr()[:2]); g.E("(() => { __t.st.nowD = __t.dueOff() + 3; __t.render(); })()"); x = [y for y in g.todos() if re.search('balance', y[0], re.I)]; ok(x and 'Was due' in x[0][1], f"16: late balances are on To do ({x})"); W(g, '16'); g.close()
 
     if want('web'):
-        g = G(p); me = g.last(); g.send('askdep'); g.dep(*g.fr()); k = g.items()[0]; g.book(k[0], round(k[2] * g.E("__t.C().going") - 100, 2)); g.E("__t.ACT.credit('kitty')"); g.page.wait_for_timeout(150); c = g.E("__t.invitePublic().cost"); d, b = g.E("__t.depAmtOf('" + me + "')"), g.E("__t.balOf ? __t.balOf() : null"); m = g.E("__t.moneyPublic ? __t.moneyPublic() : null")
+        g = G(p); me = g.last(); g.send('askdep'); g.dep(*g.fr()); k = g.items()[0]; g.book(k[0], round(k[2] * g.E("__t.C().going") - 100, 2)); g.E("(__t.st.credit = 'kitty', __t.st.creditSeen = true, __t.render())"); g.page.wait_for_timeout(150); c = g.E("__t.invitePublic().cost"); d, b = g.E("__t.depAmtOf('" + me + "')"), g.E("__t.balOf ? __t.balOf() : null"); m = g.E("__t.moneyPublic ? __t.moneyPublic() : null")
         ok(b and near(c['deposit'] + c['rest'], d + b, .02) and near(c['rest'], b, .02) and near(c.get('kitty') or 0, round(d + b - g.share(), 2), .02), f"web: the friends' page is sent £{b} as the rest, with the kitty part named ({c}; share £{g.share()})"); g.close()
 
 print('\nALL PASSED' if not FAILS else f"\n{len(FAILS)} FAILED:\n" + '\n'.join(FAILS)); sys.exit(1 if FAILS else 0)

@@ -27,11 +27,11 @@ with sync_playwright() as p:
     # 10 Dec: flights are live prices now, so the sample has none until the organiser adds one (as if they had: £120)
     page.evaluate("__t.st.flights = 120; __t.st.flLater = false; __t.st.noFl = false; __t.render()"); page.wait_for_timeout(200)
     v = page.inner_text('#view')
-    m = re.search(r'About £(\d+) each, all in', v)
+    m = re.search(r'You pay Sam about £(\d+), plus flights, about £\d+', v)
     ok(m is not None, f"Invite: the cost all in, first ({v[:200]!r})")
     page.click('#view [data-sheet="gCost"]'); page.wait_for_timeout(300); v = v + '\n' + page.inner_text('.sheet')  # 27 Dec: the price once on the poster, How it's made up opens the rest
     page.evaluate("__t.st.sheet = null; __t.render()")
-    ok(re.search(r'Plus about £\d+ for flights, which you book\.', v) is not None, "Flights: everyone books their own, and the flight cost is an estimate (9 Dec, 22:19: one line, quicker to read)")
+    ok(re.search(r'plus flights, about £\d+, which you book', v) is not None, "Flights: everyone books their own, and the flight cost is an estimate (9 Dec, 22:19: one line, quicker to read)")
     ok(re.search(r'You pay Sam: about £\d+ as a deposit once the guest list is locked, then about £\d+ four weeks before the trip\.', v) is not None, "What you pay Sam, and when (the weekend only, not flights)")
     ok('\nTravel\n' not in v and '\nCost\n' not in v, "No separate Travel or Cost rows")
     pos = page.evaluate("""(() => { const c = [...document.querySelectorAll('#view .card')].find(e => /When/i.test(e.innerText) && /Where/i.test(e.innerText)); return [c.getBoundingClientRect().bottom, document.querySelector('#gAns').getBoundingClientRect().top]; })()""")

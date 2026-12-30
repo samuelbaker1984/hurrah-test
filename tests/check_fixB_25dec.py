@@ -41,7 +41,7 @@ with sync_playwright() as p:
     pid = E("__t.payIds().find(i => i !== 'SB')")
     E(f"(() => {{ __t.setBal('{pid}', 'paid'); __t.render(); }})()")
     low = E(f"__t.balPaidOf('{pid}')")
-    E("(() => { __t.ACT.credit('kitty'); })()"); page.wait_for_timeout(300)
+    E("(() => { (__t.st.credit = 'kitty', __t.st.creditSeen = true, __t.render()); })()"); page.wait_for_timeout(300)
     ok(E(f"__t.kCredit('{pid}')") == 0 and E(f"__t.kCredit('SB')") >= 0.5, f"6: who paid the lower balance (£{low}) owes nothing more; the others' saving goes into the kitty")
     E("(() => { __t.st.mSeg = 'bal'; __t.st.balReq = true; __t.go('money'); })()"); page.wait_for_timeout(200)
     v = page.inner_text('#view')

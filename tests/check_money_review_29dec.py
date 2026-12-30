@@ -103,12 +103,12 @@ with sync_playwright() as p:
             E("__t.tabTo('money')"); page.wait_for_timeout(200); v = V()
             m = re.search(r'£([\d.]+) less each than the £([\d,.]+) when you locked', v)
             ok(m and near(money(m.group(1)), sv) and near(money(m.group(2)) - money(m.group(1)), E("__t.share()")), f"5: Premium split {split}: '£{sv} less each than the £{ls}', which less the saving is the share now ({m and m.groups()})")
-            k0 = E("__t.kIn()"); E("__t.ACT.credit('kitty')"); ki = round(E("__t.kIn()") - k0, 2)
+            k0 = E("__t.kIn()"); E("(__t.st.credit = 'kitty', __t.st.creditSeen = true, __t.render())"); ki = round(E("__t.kIn()") - k0, 2)
             ok(near(ki, sv * pay, 0.05), f"5: Premium split {split}: into the kitty: £{sv * pay:.2f} goes in ({ki})")
 
     if want('6'):
         # ---- fault 6: one payment, into the kitty: the one payment is the share plus the kitty part, so the kitty holds only what was collected
-        locked(E, one=True); cost(E, -150); k0 = E("__t.kIn()"); E("__t.ACT.credit('kitty')")
+        locked(E, one=True); cost(E, -150); k0 = E("__t.kIn()"); E("(__t.st.credit = 'kitty', __t.st.creditSeen = true, __t.render())")
         sv = E("__t.saving()"); n = E("__t.share()"); one_ = E("__t.depOf()")
         ok(near(one_, n + sv), f"6: into the kitty, the one payment asked is the share £{n} plus £{sv} for the kitty ({one_})")
         E("(() => { __t.payIds().forEach(i => { __t.st.dep[i] = 'paid'; }); __t.render(); })()")
@@ -215,7 +215,7 @@ with sync_playwright() as p:
     if want('10'):
         # ---- fault 10: costs came in lower, into the kitty: someone left out of the kitty gets theirs back
         E("__t.ACT.timeTo(6)"); ids = E("__t.payIds()"); kai = ids[6]; kn = E(f"__t.PN('{kai}')")
-        E(f"(() => {{ __t.payIds().forEach(i => {{ if (i !== 'SB') __t.setBal(i, undefined); }}); __t.ACT.credit('kitty'); __t.payIds().forEach(i => {{ if (i !== 'SB') __t.setBal(i, 'paid'); }}); __t.st.kitty.pick = __t.kittyIn().filter(i => i !== '{kai}'); __t.render(); }})()")
+        E(f"(() => {{ __t.payIds().forEach(i => {{ if (i !== 'SB') __t.setBal(i, undefined); }}); (__t.st.credit = 'kitty', __t.st.creditSeen = true, __t.render()); __t.payIds().forEach(i => {{ if (i !== 'SB') __t.setBal(i, 'paid'); }}); __t.st.kitty.pick = __t.kittyIn().filter(i => i !== '{kai}'); __t.render(); }})()")
         sv = E("__t.saving()"); ok(sv >= 0.5, f"10: costs came in £{sv} lower each, into the kitty")
         ok(E(f"__t.kCredit('{kai}')") == 0 and near(E(f"__t.backOf('{kai}')"), sv), f"10: {kn}, out of the kitty, has nothing in it and £{sv} to come back ({E(f'__t.backOf(\'{kai}\')')})")
         E("__t.st.stage = 'after'; __t.st.nowD += 4; __t.render()")
@@ -245,7 +245,7 @@ with sync_playwright() as p:
         E(f"(() => {{ __t.st.dep['{me}'] = 'paid'; __t.render(); }})()"); chk('deposit paid')
         E(f"(() => {{ __t.st.balReq = true; __t.setBal('{me}', 'paid'); __t.render(); }})()"); cost(E, 300); chk('paid in full, then costs up')
         E("__t.ACT.pTimeTo(3)"); E(f"(() => {{ __t.st.dep['{me}'] = 'paid'; __t.st.balReq = true; __t.setBal('{me}', 'paid'); __t.render(); }})()"); cost(E, -300); chk('paid in full, then costs down, back to them')
-        E("__t.ACT.pTimeTo(3)"); E(f"(() => {{ __t.st.dep['{me}'] = 'paid'; __t.ACT.credit && __t.ACT.credit('kitty'); __t.render(); }})()"); cost(E, -300); chk('deposit paid, costs down, into the kitty')
+        E("__t.ACT.pTimeTo(3)"); E(f"(() => {{ __t.st.dep['{me}'] = 'paid'; __t.ACT.credit && (__t.st.credit = 'kitty', __t.st.creditSeen = true, __t.render()); __t.render(); }})()"); cost(E, -300); chk('deposit paid, costs down, into the kitty')
         E("__t.ACT.pTimeTo(3)"); E(f"(() => {{ __t.st.dep['{me}'] = 'said'; __t.render(); }})()"); chk('deposit said paid')
 
     if want('13'):
@@ -265,11 +265,11 @@ with sync_playwright() as p:
     if want('14'):
         # ---- fault 14: Home's price says when it includes flights
         E("__t.ACT.timeTo(3)"); E("(() => { __t.st.flights = 180; __t.st.flFor = __t.flTrip(); __t.st.flPicked = true; __t.render(); })()")
-        hp = E("__t.homePx()"); ok('with flights' in hp, f"14: before locking, Home's price says 'with flights' ({hp!r})")
+        hp = E("__t.homePx()"); ok('plus flights, about £' in hp, f"14 (B330.3): before locking, Home's price has flights beside it ({hp!r})")
         E("__t.ACT.timeTo(4)"); E("(() => { __t.st.flights = 180; __t.st.flFor = __t.flTrip(); __t.st.flPicked = true; __t.render(); })()")
         hp = E("__t.homePx()"); al = E("__t.share() + __t.flPart()")
-        ok('with flights' in hp and f'£{al:,.2f}' in hp, f"14: after locking it says £{al:,.2f} each with flights ({hp!r})")
-        E("__t.st.flights = 0; __t.render()"); hp = E("__t.homePx()"); ok('flights' not in hp, f"14: no flights, no mention ({hp!r})")
+        ok('plus flights, about £' in hp and f'£{al:,.2f}' not in hp, f"14 (B330.3): after locking too, never £{al:,.2f} in one ({hp!r})")
+        E("__t.st.flights = 0; __t.render()"); hp = E("__t.homePx()"); ok('plus flights' in hp and 'about £' not in hp.split('plus flights')[1], f"14 (B330.3): no price yet: plus flights ({hp!r})")
 
     if want('15'):
         # ---- fault 15: outside the sample, the kitty counts only money that's in, names nobody wrongly, and top-ups only when there are any
@@ -466,7 +466,7 @@ with sync_playwright() as p:
         ok(all(near(E(f"__t.backOf('{i}')"), cut) for i in three) and near(E("__t.balOf()"), b0 - cut), f"N5: the three who paid get £{cut} back and the balance drops by it")
         E("__t.sheet('depOrg')"); page.wait_for_timeout(100); ok(f'{nm} (taken out since)' in page.inner_text('div.sheet'), "N5: the deposit's workings say it was taken out since"); E("__t.st.sheet = null; __t.render()")
         cost(E, -80); ok(near(E("__t.saving()"), 80 / len(ids), 0.02), f"N5: a cheaper booking after that is still a saving, £80 ÷ {len(ids)} ({E('__t.saving()')})")
-        E("__t.ACT.credit('kitty')"); ok(all(near(E(f"__t.kCredit('{i}')"), E("__t.saving()"), 0.02) and near(E(f"__t.backOf('{i}')"), cut, 0.02) for i in three), "N5: into the kitty takes only the saving; the rest still comes back")
+        E("(__t.st.credit = 'kitty', __t.st.creditSeen = true, __t.render())"); ok(all(near(E(f"__t.kCredit('{i}')"), E("__t.saving()"), 0.02) and near(E(f"__t.backOf('{i}')"), cut, 0.02) for i in three), "N5: into the kitty takes only the saving; the rest still comes back")
 
     if want('n6'):
         for sp in (False, True):
