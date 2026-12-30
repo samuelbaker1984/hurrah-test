@@ -82,7 +82,7 @@ with sync_playwright() as p:
     ok(page.locator('#view .p1k').count() >= 3 and 'Tap anything to change it.' in v, "What we heard: label on the left, value on the right, tap to change")
 
     open_(page, "(() => { __t.ACT.timeTo(1); __t.st.signed = false; __t.go('plan'); })()"); v = V()
-    ok(re.search(r'About £[\d,]+ each', v) is not None and 'Day by day' in v.replace('DAY BY DAY', 'Day by day'), "The plan: “About £X each” and Day by day")
+    ok(re.search(r'Each person pays[\s\S]*?About £[\d,]+', v, re.I) is not None and 'Day by day' in v.replace('DAY BY DAY', 'Day by day'), "The plan: “About £X each” and Day by day")
     ok(page.locator('#view [data-sheet="nextSteps"]').count() == 1, "The plan: What happens next is one row")
 
     open_(page, "(() => { __t.ACT.timeTo(1); __t.go('datesQ'); })()")
