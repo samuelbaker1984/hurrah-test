@@ -7,7 +7,7 @@ All outside requests are blocked or mocked, so no test ever writes to the
 feedback sheet (Google Form) or hits the map servers.
 """
 import json
-import re
+import re, sys
 from urllib.parse import urlparse, parse_qs
 
 from playwright.sync_api import sync_playwright
@@ -98,6 +98,7 @@ def serve_index(route):
     route.fulfill(status=200, content_type="text/html; charset=utf-8", body=html)
 
 
+FOLDS = 'check_b330' not in ' '.join(sys.argv) and 'check_b326' not in ' '.join(sys.argv)
 def new_page(p, w=390, h=844, storage_clear=True):
     browser = p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
     ctx = browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=2,
@@ -110,6 +111,7 @@ def new_page(p, w=390, h=844, storage_clear=True):
     # Live flight prices (functions/v1/flights): a fixed test answer, registered last so it wins over the 503 above.
     ctx.route(re.compile(r".*supabase\.co/functions/v1/flights.*"), fake_flights)
     ctx.add_init_script("window.__noHonAsk = true")  # B255's surprise question is tested in check_b247_b266_22dec; older checks go straight to Invite
+    if FOLDS: ctx.add_init_script("window.__p1open = true")  # B330.7 (30 Dec): the first page's rows and the must-do cards are folded; older checks look at them open. check_b330 looks at them as they are
     page = ctx.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
