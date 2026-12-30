@@ -34,9 +34,9 @@ with sync_playwright() as p:
         t = g.tab('group'); shot(g, 'group'); ok(t.count('honour') >= 2 and 'Jonny' in t and 'Chloe' in t, "plan: Group lists both as guests of honour")
         ini = E("[...document.querySelectorAll('#view .av')].map(x => x.textContent.trim())"); ok('JO' in ini and 'CH' in ini and 'TS' not in ini and 'T2' not in ini, f"plan: their own initials ({ini[:5]})")
         # no surprises: one link that asks which of them it is
-        E("(() => { __t.st.honMode = 'none'; __t.st.honSees = 'plan'; })()"); t = g.go('invite'); shot(g, 'invite1'); ok('it asks if it’s Jonny or Chloe' in t, "plan: one link asks if it's Jonny or Chloe")
+        E("(() => { __t.st.honMode = 'none'; __t.st.honSees = 'plan'; })()"); t = g.go('invite'); shot(g, 'invite1'); ok('It asks if it’s Jonny or Chloe' in t, "plan: one link asks if it's Jonny or Chloe")
         # surprises: a link each
-        E("(() => { __t.st.honMode = 'some'; __t.st.honSees = 'plan'; __t.render(); })()"); t = g.V(); shot(g, 'invite2'); ok('Send Jonny’s link' in t and 'Send Chloe’s link' in t and 'A link each' in t, f"plan: a link each to send ({[l for l in t.split(chr(10)) if 'link' in l.lower()][:8]})")
+        E("(() => { __t.st.honMode = 'some'; __t.st.honSees = 'plan'; const x = __t.allItems().find(([k, it]) => it && k !== 'stay'); __t.st.surp = {[x[0]]: {n: x[1].n0 || x[1].n}}; __t.render(); })()"); t = g.V(); shot(g, 'invite2'); ok('Send 3 links' in t and g.page.locator('#view [data-act="shareHon"]').count() == 2, f"plan: a link each to send ({[l for l in t.split(chr(10)) if 'link' in l.lower()][:8]})")
         m1, m2 = E("[__t.honMsg('TS'), __t.honMsg('T2')]"); u = lambda m: re.search(r'hurrahapp\.com/\S+', m).group(0); ok(m1.startswith('Jonny, ') and m2.startswith('Chloe, ') and u(m1) != u(m2), f"plan: each message is to one of them, with their own link ({m1[:80]!r} / {m2[:80]!r})")
         E("(() => { window.__sent = []; navigator.share = async o => { window.__sent.push(o.text); }; })()"); tap(g.page, '#view [data-act="shareHon"][data-arg="T2"]', wait=300); s0 = E("window.__sent"); t = g.V()
         ok(len(s0) == 1 and s0[0].startswith('Chloe, ') and 'Send Chloe’s link again' in t and 'Send Jonny’s link again' not in t, f"plan: sending Chloe's link sends only hers ({[x[:40] for x in s0]})")

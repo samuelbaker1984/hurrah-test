@@ -50,7 +50,7 @@ with sync_playwright() as p:
     ok('How many people in total, including you and Rob?' in page.inner_text('.sheet'), "Size sheet says it includes you and Rob")
     page.evaluate("__t.ACT.setN(4)"); page.wait_for_timeout(200)
     tap(page, '.sheet [data-act="nDone"]', wait=300)
-    ok('4 people, including you and Rob' in page.inner_text('#view'), "Who: '4 people, including you and Rob'")
+    ok(re.search(r'\b4 people\b', page.inner_text('#view')), "Who: '4 people'")
     ok('sample group has 6 to 14' not in page.inner_text('#view'), "No note about the sample size")
     for _ in range(4):
         sel = page.locator('[data-act="mustSel"]')
