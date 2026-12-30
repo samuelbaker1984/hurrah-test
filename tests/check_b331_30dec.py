@@ -1,4 +1,4 @@
-"""B330 (Samuel, 30 Dec, 16:16): no ready-made versions anywhere: they didn't say what they took out. Every change in Make it cheaper and Add something is named, saving changes
+"""B331 (Samuel, 30 Dec, 16:16): no ready-made versions anywhere: they didn't say what they took out. Every change in Make it cheaper and Add something is named, saving changes
 only that, and the price is the one shown, also once late partner prices arrive. Made-up products in a real town."""
 import json, os, re, sys
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'check_b328_30dec.py')).read().split("\nwith sync_playwright() as p:")[0]; exec(src)
