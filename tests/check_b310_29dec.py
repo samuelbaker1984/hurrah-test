@@ -39,7 +39,7 @@ with sync_playwright() as p:
         E("(() => { __t.st.honMode = 'some'; __t.st.honSees = 'plan'; const x = __t.allItems().find(([k, it]) => it && k !== 'stay'); __t.st.surp = {[x[0]]: {n: x[1].n0 || x[1].n}}; __t.render(); })()"); t = g.V(); shot(g, 'invite2'); ok('Send 3 links' in t and g.page.locator('#view [data-act="shareHon"]').count() == 2, f"plan: a link each to send ({[l for l in t.split(chr(10)) if 'link' in l.lower()][:8]})")
         m1, m2 = E("[__t.honMsg('TS'), __t.honMsg('T2')]"); u = lambda m: re.search(r'hurrahapp\.com/\S+', m).group(0); ok(m1.startswith('Jonny, ') and m2.startswith('Chloe, ') and u(m1) != u(m2), f"plan: each message is to one of them, with their own link ({m1[:80]!r} / {m2[:80]!r})")
         E("(() => { window.__sent = []; navigator.share = async o => { window.__sent.push(o.text); }; })()"); tap(g.page, '#view [data-act="shareHon"][data-arg="T2"]', wait=300); s0 = E("window.__sent"); t = g.V()
-        ok(len(s0) == 1 and s0[0].startswith('Chloe, ') and 'Send Chloe’s link again' in t and 'Send Jonny’s link again' not in t, f"plan: sending Chloe's link sends only hers ({[x[:40] for x in s0]})")
+        ok(len(s0) == 1 and s0[0].startswith('Chloe, ') and g.page.locator('#view [data-lkrow]').nth(2).inner_text().endswith('Sent') and g.page.locator('#view [data-lkrow]').nth(1).inner_text().endswith('Share'), f"plan: sending Chloe's link sends only hers ({[x[:40] for x in s0]})")
         ok(not g.errs, f"plan: no page errors ({g.errs[:2]})"); g.close()
 
     if want('answers'):
@@ -55,7 +55,7 @@ with sync_playwright() as p:
         n = E("a => __t.canFor(a).length", r['a']); line = E("a => __t.whoGoing(__t.canFor(a).length, __t.canFor(a))", r['a']); ok('Jonny' in line and 'Chloe' not in line and n == 3, f"answers: who can make it names only Jonny ({n}: {line})")
         E("(() => { __t.st.honMember2 = null; __t.render(); })()"); w = E("__t.waitWho()"); ok('Chloe' in w and 'Jonny' not in w, f"answers: waiting on Chloe by name ({w})")
         E("(() => { __t.st.honMode = 'none'; })()"); v = E("(() => { const v = __t.invitePublic(); return [v.oneLink, v.honCode, v.honCode2, v.hons, __t.invitePublic('hon').honCode2]; })()"); ok(v == [True, 'aaaaaa111111', 'bbbbbb222222', ['Jonny', 'Chloe'], None], f"answers: the group's page gets both codes, their own pages neither ({v})")
-        E("(() => { __t.st.honCode2 = null; __t.st.honMode = 'some'; __t.st.honSees = 'plan'; })()"); t = g.go('invite'); ok('Send Jonny and Chloe their link' in t and 'Send Chloe’s link' not in t, "answers: until the second link exists, one link for both")
+        E("(() => { __t.st.honCode2 = null; __t.st.honMode = 'some'; __t.st.honSees = 'plan'; })()"); t = g.go('invite'); ok('Jonny and Chloe' in t and g.page.locator('#view [data-lkrow]').count() == 2, "answers: until the second link exists, one link for both")
         ok(not g.errs, f"answers: no page errors ({g.errs[:2]})"); g.close()
 
     if want('join'):
@@ -84,7 +84,7 @@ with sync_playwright() as p:
 
     if want('one'):
         g = G(p, "Hen do for Nadia in Leeds, 8 of us, May 2027, 2 nights, £450 each. Go-karting.", lock=False); E = g.E
-        E("(() => { __t.st.honMode = 'some'; __t.st.honSees = 'plan'; })()"); t = g.go('invite'); ok('Send Nadia her link' in t and 'Her own link' in t and 'A link each' not in t, "one: a hen's own link, as before")
+        E("(() => { __t.st.honMode = 'some'; __t.st.honSees = 'plan'; })()"); t = g.go('invite'); ok('Send 2 links' in t and 'Nadia' in t and g.page.locator('#view [data-lkrow]').count() == 2, "one: a hen's own link, as before")
         E("(() => { const s = __t.st; s.honMode = 'none'; s.guest = null; s.gStep = 0; s.gIsHon = null; s.viewAs = 'friend'; __t.go('guest'); })()"); t = g.V(); ok('Are you Nadia?' in t and 'Yes, I’m Nadia' in t and 'Neither' not in t, "one: 'Are you Nadia?', as before")
         g.org() if E("!!window.__own") else None; ok('last fling' in E("document.body.innerText.toLowerCase()"), "one: Nadia's last fling"); ok(not g.errs, f"one: no page errors ({g.errs[:2]})"); g.close()
 

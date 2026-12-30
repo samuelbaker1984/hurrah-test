@@ -36,7 +36,7 @@ with sync_playwright() as p:
     E("__t.ACT.timeTo(4)"); page.wait_for_timeout(400)
     ls = E("__t.st.lockShare"); sh = E("__t.share()")
     E("__t.tabTo('home')"); page.wait_for_timeout(300); home = pounds(page.inner_text('#view'))
-    E("__t.tabTo('money')"); page.wait_for_timeout(300); coll = pounds(page.inner_text('#view'))
+    E("__t.tabTo('money')"); page.wait_for_timeout(300); coll = pounds(re.sub(r'Still to come in\s+£[\d,.]+', '', page.inner_text('#view')))
     E("__t.sheet('moneyHow')"); page.wait_for_timeout(300); how = re.findall(r'Each person pays\n(£[\d,.]+)', page.inner_text('div.sheet')); E("__t.st.sheet = null; __t.render()")
     ok(ls == 325.45 and sh == 325.45 and home == {'£325.45'} and coll == {'£325.45'} and how and set(how) == {'£325.45'},
        f"B297: after locking, Home, Collect the money and How it's worked out all say £325.45, the figure stored at locking ({ls}, {sh}, {home}, {coll}, {how})")

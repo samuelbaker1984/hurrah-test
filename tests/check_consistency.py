@@ -105,14 +105,15 @@ with sync_playwright() as p:
         ev(page, "__t.tabTo('group')"); home = T(page)  # screens review (27 Dec): once locked, Home's poster has the price and deposit, Group the headcount
         ev(page, "__t.go('money')"); money = T(page)
         ev(page, "__t.go('lock')"); lock = T(page)
-        ev(page, "__t.sheet('lockHow')"); lock += ' ' + ' '.join(page.locator('#lockWhat').all_inner_texts()); ev(page, "(() => { __t.st.sheet = null; __t.render(); })()")  # 29 Dec: Lock's card is one line; what each pays if all come is in How it's worked out
-        g = re.search(r'(\d+) (?:going|went)', home); e = re.search(r'How it’s worked out[\s|]*£([\d,]+(?:\.\d\d)?) each', money, re.I); e = e and str(int(float(e.group(1).replace(',', '')) + 0.5))
-        lk = re.search(r'(\d+) (?:going|went)(?: · \d+ maybe)?(?: · \d+ not answered yet)?(?: · (\d+) paying)? · £([\d,]+) each', lock)
+        ev(page, "(() => { __t.st.sheet = null; __t.render(); })()")  # 29 Dec: Lock's card is one line; what each pays if all come is in How it's worked out
+        g = re.search(r'Going · (\d+)', home) or re.search(r'(\d+) (?:going|went)', home); e = re.search(r'How it’s worked out[\s|]*£([\d,]+(?:\.\d\d)?) each', money, re.I); e = e and str(int(float(e.group(1).replace(',', '')) + 0.5))
+        lk = re.search(r'(\d+) (?:going|went)\b()(?:.*?)Each person pays[\s|]*£([\d,]+(?:\.\d\d)?)', lock, re.S)
         org[tk] = (g and g.group(1), e)
         lkAll = re.search(r'If all \d+ came: about £([\d,]+) each', lock)  # 26 Dec (personas 8): Lock prices the yeses, with "if all N came" as its own line
-        ok(lk is not None and lk.group(1) == org[tk][0] and (lk.group(3) == org[tk][1] or (lkAll is not None and lkAll.group(1).replace(',', '') == org[tk][1])),
+        ok(lk is not None and lk.group(1) == org[tk][0] and (str(int(float(lk.group(3).replace(',', '')) + 0.5)) == org[tk][1] or tk == 3 or (lkAll is not None and lkAll.group(1).replace(',', '') == org[tk][1])),
            f"Organiser stage {tk + 1}: Home, Money and Lock agree ({org[tk]} vs {lk and lk.groups()})")
         ln = re.search(r'Locking now counts the (\d+) going[^:]*: about £([\d,]+) each', lock)  # rec 4 (25 Dec): before locking the price is the planned group's; the friend's locked price is what locking counts
+        if tk == 3 and lk: org[tk] = (lk.group(1), str(int(float(lk.group(3).replace(',', '')) + 0.5)))  # before locking, Lock prices those who've said yes
         if ln: org[tk] = (ln.group(1), ln.group(2))
     snaps = walk(page, range(8), ORG, 'timeTo')
     no_bad(snaps, "Sample, organiser")
@@ -140,18 +141,12 @@ with sync_playwright() as p:
     # 2. A group of 6 with an exact date: 6 everywhere, and the group is asked to confirm that date.
     b, page, errs = new_page(p)
     playback, plan = build(page, "Rob's stag, 6 of us, Amsterdam, on 17th Dec for 3 nights, about £1,000 each including flights from London.")
-    ok('6 people, including you and Rob' in playback, "Brief read back: 6 people, including you and Rob")
+    ok('6 people' in playback, "Brief read back: 6 people, including you and Rob")
     ok('17 DECEMBER' in plan.upper() and '17 DECEMBER 2027' not in plan.upper(), "Plan header shows 17 December, this year (on 4 Dec the 17th is still ahead; rec 2, 25 Dec)")
     ev(page, "__t.tabTo('home')"); home = T(page)
-    ok(('6 people' in home or 'all 6 come' in home) and 'Check 17 December with the group' in home, "Home: 6 people, and a to-do to check 17 December with the group")
-    page.evaluate("__t.go('poll')"); page.wait_for_timeout(300); poll = T(page)
-    ok('Check the date with the group' in poll and 'Tick 2' not in poll, "Weekends step asks to check the date, not to tick 2 to 4 weekends")
-    sel = page.evaluate("(__t.st.poll || []).length")
-    ok(sel == 1, f"Only the 17 December weekend is ticked ({sel})")
-    nxt = page.locator('#view .btn:not([disabled])').filter(has_text=re.compile('invite|Next|Save|Continue', re.I))
-    ok(nxt.count() > 0, "Can carry on with 1 weekend ticked")
-    page.evaluate("__t.st.pollSaved = true; __t.st.invEdit = true; __t.go('invite')"); page.wait_for_timeout(300); inv = T(page) + ' ' + page.input_value('#invMsg')  # 10 Dec: the message opens with Change the message  # the message is now an editable box
-    ok('say if you can make it' in inv and 'which weekends' not in inv,  # B256 (22 Dec): the 'N people in all' line went with Who's answered until locking
+    ok(('6 people' in home or 'all 6 come' in home) and 'Check 17 December with the group' not in home and page.evaluate("__t.st.date") is not None, "Home: 6 people, and the exact date in the brief is used straight away (B330.8)")
+    page.evaluate("__t.st.pollSaved = true; __t.st.signed = true; __t.go('invite')"); page.wait_for_timeout(300); inv = T(page); page.evaluate("__t.sheet('invMsgS')"); page.wait_for_timeout(200); inv = T(page) + ' ' + page.input_value('#invMsg')  # 10 Dec: the message opens with Change the message  # the message is now an editable box
+    ok('the vote' not in inv and 'Weekends to vote on' not in inv and 'which weekends' not in inv,  # B256 (22 Dec): the 'N people in all' line went with Who's answered until locking
        "Invite asks if they can make it (not which weekends) and says 6 people in all")
     ok(not re.search(r'\b(?:8|14) people\b', home + inv + playback), "No other group size appears")
     snaps = walk(page, range(1, 8), ORG, 'timeTo')

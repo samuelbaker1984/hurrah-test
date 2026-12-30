@@ -5,7 +5,7 @@ price says who it's for; "Already booked?" on every Bookings row; going means ye
 pounds without ".00"; "Is it a stag do or a hen do?"; no "What everyone sees" pill."""
 import re
 
-from common import new_page, sync_playwright, tap
+from common import new_page, sync_playwright, tap, confirm_pay, pay_totals
 
 fails = []
 
@@ -49,15 +49,15 @@ with sync_playwright() as p:
     ok(v.count(f"{going} going · {len(mb)} maybe") >= 1, f"Home: '{going} going · {len(mb)} maybe…'")
     page.evaluate("__t.go('lock')"); page.wait_for_timeout(250)
     v = T(page)
-    m0 = re.search(r'(\d+) going · £([\d,]+) each', v)  # night run 26 Dec (L3): Lock leads with "12 going · about £X each · deposit …"
+    m0 = re.search(r'(\d+) going\b.*?Each person pays\s+£([\d,]+)', v, re.S)  # night run 26 Dec (L3): Lock leads with "12 going · about £X each · deposit …"
     ok(m0 is not None and int(m0.group(1)) == going, f"Lock: '{going} going, {len(mb)} maybe' ({m0 and m0.group(0)})")
     n0 = m0
-    ok(n0 is not None and 'deposit £' in v.lower(), f"Lock: what locking now counts, with the deposit ({n0 and n0.group(0)})")
-    ok(v.count(' said maybe') == len(mb) and page.locator('#view [data-act="inclMaybe"]').count() == len(mb), "Lock: the maybes, a row each with a tick box (27 Dec)")
+    ok(n0 is not None and 'Deposit' in v, f"Lock: what locking now counts, with the deposit ({n0 and n0.group(0)})")
+    ok(v.count(' said maybe') == len(mb) and page.locator('#view [data-act="inclMaybe"]').count() >= len(mb), "Lock: the maybes, a row each to add (B326.16)")
     price0 = money(n0.group(2)) if n0 else None
     tap(page, '#view [data-act="inclMaybe"]', wait=300)
     v = T(page)
-    n1 = re.search(r'(\d+) going · £([\d,]+) each', v)
+    n1 = re.search(r'(\d+) going\b.*?Each person pays\s+£([\d,]+)', v, re.S)
     ok(page.evaluate("__t.yesIds().length") == going + 1 and (n1 is None or int(n1.group(1)) == going + 1), f"Ticking a maybe counts them in ({n1 and n1.group(0)})")
     ok(price0 is not None and (n1 is None or money(n1.group(2)) < price0), "...and the share for locking now goes down")
     tap(page, '#view [data-act="inclMaybe"]', wait=300)
@@ -90,13 +90,13 @@ with sync_playwright() as p:
     lst = page.evaluate("(() => { const out = []; for (const x of ['Deposits still to come', 'Book everything']) out.push(x); return out; })()")
     todo_titles = page.evaluate("__t.st.screen = 'todo'; __t.render(); [...document.querySelectorAll('#view .t')].map(x => x.innerText)")
     di = next((n for n, t in enumerate(todo_titles) if 'Deposits still to come' in t), None)
-    bi = next((n for n, t in enumerate(todo_titles) if 'Book everything' in t), None)
+    bi = next((n for n, t in enumerate(todo_titles) if re.match(r'Book (?:everything|\d+ things?)', t)), None)
     ok(di is not None and bi is not None and di < bi, f"To do: deposits before booking ({di}, {bi})")
     # a friend says they've paid: confirming comes before booking
     page.evaluate("__t.st.dep[__t.PAYS ? 'RK' : 'RK'] = 'said'; __t.st.screen = 'todo'; __t.render()"); page.wait_for_timeout(200)
     todo_titles = page.evaluate("[...document.querySelectorAll('#view .t')].map(x => x.innerText)")
     ci = next((n for n, t in enumerate(todo_titles) if 'Confirm' in t and 'deposit' in t), None)
-    bi = next((n for n, t in enumerate(todo_titles) if 'Book everything' in t), None)
+    bi = next((n for n, t in enumerate(todo_titles) if re.match(r'Book (?:everything|\d+ things?)', t)), None)
     ok(ci is not None and bi is not None and ci < bi, f"To do: confirming a deposit before booking ({ci}, {bi})")
     ok(not errs, f"No page errors: {errs}")
     b.close()
@@ -119,10 +119,10 @@ with sync_playwright() as p:
     ok(sv and s and abs(lock_each - money(sv.group(1)) - money(s.group(1))) < 0.001, f"Share at locking − the saving = the share now ({lock_each} − {sv and sv.group(1)} vs {s and s.group(1)})")
     pay = page.evaluate("__t.C().pay")
     ok(sv and abs(money(sv.group(1)) * pay - money(sv.group(2))) < 0.001, f"The saving's total is the rounded saving × {pay} ({sv and sv.groups()})")
-    come = re.search(r'STILL TO COME IN\s+(?:Action needed\s+)?£([\d,]+(?:\.\d\d)?)', vb, re.I); pdn = re.search(r'\d+ paid · £([\d,]+(?:\.\d\d)?)', vb)
-    tot_due = (money(come.group(1)) if come else 0) + (money(pdn.group(1)) if pdn else 0)
-    tot_due -= page.evaluate("__t.payIds().filter(i => __t.st.dep[i] !== 'paid' && !['paid', 'said'].includes(__t.st.bal[i])).length * __t.depOf()")  # B298 (27 Dec) and money review fault 3 (28 Dec): a deposit not yet confirmed, or never paid, stays in Still to come in
-    ok(bal and (come or pdn) and abs(tot_due - money(bal.group(1)) * pay) < 0.011, f"Balance due (still to come in + paid) = the balance each × {pay} ({tot_due})")
+    come, pdn = pay_totals(vb)
+    tot_due = come + pdn
+    tot_due -= page.evaluate("__t.payIds().filter(i => i !== 'SB').reduce((a, i) => a + (__t.paidOf(i) > __t.depAmtOf(i) + 0.01 ? __t.paidOf(i) - __t.balOf() : __t.st.dep[i] === 'paid' ? __t.depAmtOf(i) : __t.share() - __t.balOf()), 0)")
+    ok(bal and (come or pdn) and abs(tot_due - money(bal.group(1)) * (pay - 1)) < 0.011, f"Balance due (still to come in + paid) = the balance each × {pay} ({tot_due})")
     page.evaluate("(() => { __t.st.mSeg = null; __t.sheet('balWhy'); })()"); page.wait_for_timeout(300)
     sh = page.inner_text('.sheet')
     lines = [money(x) for x in re.findall(r'£([\d,]+(?:\.\d\d)?)', sh)]

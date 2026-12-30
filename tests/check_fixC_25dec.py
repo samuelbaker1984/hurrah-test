@@ -54,8 +54,8 @@ with sync_playwright() as p:
     seg = page.locator('#view button.seg').first
     ok(seg.count() and E("getComputedStyle(document.querySelector('#view button.seg')).justifyContent") == 'center', "5: Deposit and Remaining balance are centred")
     E("(() => { const s = __t.st; s.depAsked = true; const ids = __t.payIds().filter(i => i !== 'SB'); s.dep = {SB: 'paid', [ids[0]]: 'paid'}; __t.render(); })()"); page.wait_for_timeout(200)
-    r = page.locator('#view [data-act="remindUnpaid"]')
-    ok(r.count() == 1 and 'Remind everyone who hasn’t paid' in r.inner_text(), "6: 'Remind everyone who hasn't paid' on the deposit")
+    E("(() => { __t.st.balReq = false; __t.go('group'); })()"); page.wait_for_timeout(200); r = page.locator('#view [data-act="remindUnpaid"]')
+    ok(r.count() == 1 and 'Remind all' in r.inner_text(), "6: 'Remind everyone who hasn't paid' on the deposit")
     if r.count():
         r.click(); page.wait_for_timeout(300)
         ok(E("__t.st.sheet") == 'remindFree' and E("__t.st.arg") == 'deposit', "6: it opens the reminder message")

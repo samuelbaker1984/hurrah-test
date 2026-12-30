@@ -1,7 +1,7 @@
 """26 Dec (Samuel, 11:41): fixes from Claude's two runs on v201 (the test sheet run and the ten personas),
 and decisions D1 and D3 to D12 (D2 as Samuel wrote it). Run from the repo root with the local server on 8765."""
 import sys, re, json, urllib.parse
-from common import new_page, sync_playwright, tap, screen
+from common import new_page, sync_playwright, tap, screen, confirm_pay, pay_totals
 
 fails = []
 def ok(c, m):
@@ -67,8 +67,8 @@ with sync_playwright() as p:
     E("ids => { ids.forEach(i => { __t.st.dep[i] = 'said'; (__t.st.paidOn = __t.st.paidOn || {})[i + ':dep'] = 'Thu 24 Dec'; }); __t.st.screen = 'money'; __t.st.sheet = null; __t.render(); }", ids)
     page.wait_for_timeout(300)
     # screens review (27 Dec) replaces D11's tick boxes: each claim is a row with its own Confirm
-    ok(page.locator('#view [data-stillcome] [data-act="okPay"]').count() == len(E("__t.sayingPaid()")) >= 3, "each claim gets its own Confirm")
-    tap(page, f'#view [data-act="okPay"][data-arg="{ids[0]}"]', wait=300); tap(page, f'#view [data-act="okPay"][data-arg="{ids[2]}"]', wait=300)
+    ok(f'{len(E("__t.sayingPaid()"))} to confirm' in page.inner_text('#view') and len(E("__t.sayingPaid()")) >= 3, "every claim is counted")
+    confirm_pay(page, ids[0]); confirm_pay(page, ids[2])
     ok(E("ids => ids.map(i => __t.st.dep[i])", ids) == ['paid', 'said', 'paid'], "Confirm marks only that person as paid")
     ok(page.locator('text=mark all as paid').count() == 0 and page.locator('text=Mark all').count() == 0, "D11: there's no mark all as paid")
 
@@ -82,7 +82,7 @@ with sync_playwright() as p:
     # D5 and D4: telling friends, and the guest of honour's note
     E("() => { __t.st.honMode = 'all'; __t.st.honSees = 'dates'; __t.st.honNote = 'Bring your passport.'; }")
     E("__t.st.screen = 'invite'; __t.render()"); page.wait_for_timeout(300)
-    ok(page.locator('#honNote').count() == 1, "D4: Invite has an optional note for the guest of honour")
+    page.click('#view [data-sheet="honNoteS"]'); page.wait_for_timeout(200); ok(page.locator('#honNote').count() == 1, "D4: Invite has an optional note for the guest of honour")
     E("__t.ACT.timeTo(6)"); page.wait_for_timeout(300)
     E("() => { __t.st.honMode = 'all'; __t.st.honSees = 'dates'; __t.st.asHon = true; __t.st.viewAs = 'back'; __t.st.screen = 'plan'; __t.render(); }"); page.wait_for_timeout(300)
     t = page.inner_text('#view')

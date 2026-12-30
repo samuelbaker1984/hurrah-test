@@ -35,7 +35,7 @@ with sync_playwright() as p:
     # 453: the invite page says there are two links, before anything else
     page.evaluate("__t.st.date = null; __t.go('invite'); __t.render()"); page.wait_for_timeout(200)
     t = page.inner_text('#view')
-    ok('Everyone else' in t and 'own link' in t.lower() and 'group chat' not in t.lower(),  # screens review (27 Dec): Everyone else first, then his card with "His own link"
+    ok('Send 2 links' in t and 'Your friends' in t and 'group chat' not in t.lower(),  # screens review (27 Dec): Everyone else first, then his card with "His own link"
        f"B255 (L8: in the group's box, not a banner): the different link is said first, never 'group chat' ({t[:300]!r})")
     box = page.evaluate("(() => { const el = document.getElementById('invGroup'); return el ? el.getBoundingClientRect().bottom : 9999; })()")
     ok(box < 800, f"the group's box, with the warning, is on the first screen at 360x800 (ends at {box})")

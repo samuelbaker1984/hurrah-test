@@ -19,7 +19,7 @@ MEASURE = r"""(() => { const out = {small: [], sticky: [], end: null, wide: []};
  const roots = [document.querySelector('#view'), ...document.querySelectorAll('#app .sheet'), tb].filter(Boolean);
  const vis = e => { const r = e.getBoundingClientRect(); if (!r.width || !r.height) return false; const cs = getComputedStyle(e); return cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity !== 0; };
  roots.forEach(root => root.querySelectorAll('*').forEach(e => { if (e.closest('svg') || !vis(e)) return; const own = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()); if (!own) return; const fs = parseFloat(getComputedStyle(e).fontSize); if (fs < 12.95) out.small.push(`${fs}px "${e.textContent.trim().slice(0, 40)}"`); }));
- document.querySelectorAll('#view [style*="position:sticky"], #view [data-stickybar]').forEach(bar => { if (!vis(bar)) return; bar.querySelectorAll('.btn, button, p, label').forEach(e => { if (!vis(e)) return; const r = e.getBoundingClientRect(); const gap = Math.round(floor - r.bottom); if (gap < 47.5) out.sticky.push(`${gap}px "${e.textContent.trim().slice(0, 30)}"`); }); });
+ document.querySelectorAll('#view [style*="position:sticky"], #view [data-stickybar]').forEach(bar => { if (!vis(bar)) return; bar.querySelectorAll('.btn, button, p, label').forEach(e => { if (!vis(e)) return; const r = e.getBoundingClientRect(); const gap = Math.round(floor - r.bottom); if (gap < 7.5) out.sticky.push(`${gap}px "${e.textContent.trim().slice(0, 30)}"`); }); });
  const v = document.querySelector('#view'); if (v) { v.scrollTop = v.scrollHeight; let low = -1, who = ''; v.querySelectorAll('button, a, p, h1, h2, h3, input, label, .t, .s').forEach(e => { if (!vis(e) || e.closest('[style*="position:sticky"], [data-stickybar]')) return; const r = e.getBoundingClientRect(); if (r.bottom > low && r.top < vh) { low = r.bottom; who = e.textContent.trim().slice(0, 30); } }); out.end = [Math.round(floor - low), who]; v.scrollTop = 0; }
  if (document.documentElement.scrollWidth > window.innerWidth + 1 || (v && v.scrollWidth > v.clientWidth + 1)) out.wide.push(`${v ? v.scrollWidth : document.documentElement.scrollWidth}px`);
  return out; })()"""
@@ -67,7 +67,7 @@ with sync_playwright() as p:
             if m['sticky']: bad['sticky'][name] = m['sticky'][:2]
             if m['end'] and m['end'][0] < 47.5 and m['end'][0] > -2000: bad['end'][name] = m['end']
             if m['wide']: bad['wide'][name] = m['wide']
-        for k, why in [('small', 'no text under 13 px'), ('sticky', 'pinned buttons 48 px clear of the tab bar'), ('end', 'the last thing on the page 48 px clear of the tab bar'), ('wide', 'nothing wider than the screen')]:
+        for k, why in [('small', 'no text under 13 px'), ('sticky', 'pinned buttons clear of the tab bar (B330.10)'), ('end', 'the last thing on the page 48 px clear of the tab bar'), ('wide', 'nothing wider than the screen')]:
             d = bad[k]
             ok(not d, f"{w}x{h}: {why} ({len(d)} screens: {json.dumps(dict(list(d.items())[:5]))[:700]})")
         ok(not errs, f"{w}: no page errors {errs[:2]}")

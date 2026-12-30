@@ -217,7 +217,7 @@ with sync_playwright() as p:
     page.fill("#invMsg", "Girls! Sophie's hen is booked for Amsterdam. Say if you're in")
     page.wait_for_timeout(200)
     ok(page.is_visible("#invReset"), "'Use our message' shows once you change it")
-    tap(page, '[data-act="share"]', wait=400)
+    page.evaluate("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(150); tap(page, '[data-act="share"]', wait=400)
     sent = page.evaluate("__t.st.sharedText")
     ok(sent.startswith("Girls! Sophie's hen is booked") and "hurrahapp.com/j/" in sent, f"your message is shared, with the link added ({sent!r})")
     page.evaluate("__t.st.sheet = null; __t.go('invite')")

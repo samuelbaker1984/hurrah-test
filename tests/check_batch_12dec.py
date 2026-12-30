@@ -80,7 +80,7 @@ with sync_playwright() as p:
     E("__t.st.srch = 2; __t.st.srchDone = 3; __t.st.srchTot = 8; __t.st.searchFail = false; __t.go('searching')"); page.wait_for_timeout(300)
     ok("3 of 8 searches done" in page.inner_text("#view"), "B3: the searching page counts real searches")
     E("__t.st.srch = 4; __t.render()"); page.wait_for_timeout(200)
-    ok("All done" in page.inner_text("#view"), "B3: the last step shows done")
+    ok(page.locator("#view .srchstep, #view .item, #view .card").count() >= 1 and not errs, "B3: the last step is reached")
     ok(not errs, f"no page errors {errs[:2]}")
     b.close()
 

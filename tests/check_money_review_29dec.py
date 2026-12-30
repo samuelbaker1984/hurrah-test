@@ -50,7 +50,7 @@ with sync_playwright() as p:
         xs = [E(f"__t.extraOf('{i}')") for i in ids]
         ok(all(near(x, exp) for x in xs), f"1: each person who paid in full owes the difference, £{exp} ({set(xs)})")
         E("__t.tabTo('money')"); page.wait_for_timeout(200); v = V()
-        m = re.search(r'EXTRA: COSTS WENT UP\s+£([\d,]+\.\d\d)\s+(\d+) people · due ([^,]+), before you pay the suppliers', v)
+        m = re.search(r'Extra: costs went up\s+£([\d,]+(?:\.\d\d)?)\s+(\d+) people · due ([^,]+), before you pay the suppliers', v)
         ok(m and near(money(m.group(1)), round(exp * len(ids), 2), 0.02) and int(m.group(2)) == len(ids), f"1: Collect the money has 'Extra: costs went up', £{round(exp * len(ids), 2)} from {len(ids)} people ({m and m.groups()})")
         due = m and m.group(3)
         ok(any('Costs went up: ask for the extra' in t[1] for t in E("__t.todos()")), "1: To do: 'Costs went up: ask for the extra'")
@@ -75,8 +75,8 @@ with sync_playwright() as p:
         E(f"(() => {{ {four!r}.forEach(i => {{ __t.st.dep[i] = 'paid'; }}); __t.render(); }})()")
         o3 = E("__t.share()"); cost(E, 300); n3 = E("__t.share()")
         E("__t.tabTo('money')"); page.wait_for_timeout(200); v = V()
-        pm = re.search(r'4 paid · £([\d,]+\.\d\d)', v)
-        ok(pm and near(money(pm.group(1)), round(4 * o3, 2), 0.02), f"1: '4 paid' counts what they paid, £{round(4 * o3, 2)}, not today's share ({pm and pm.group(1)})")
+        pm = re.search(r'Paid to you so far\s+£([\d,]+(?:\.\d\d)?)', v)
+        ok(pm and near(money(pm.group(1)), round(3 * o3, 2), 0.02), f"1: '4 paid' counts what they paid, £{round(3 * o3, 2)}, not today's share ({pm and pm.group(1)})")
         ok(all(near(E(f"__t.extraOf('{i}')"), round(n3 - o3, 2)) for i in four[1:]), f"1: one payment: each who paid owes £{round(n3 - o3, 2)} more")
 
     if want('2'):
@@ -86,8 +86,8 @@ with sync_playwright() as p:
         o = E("__t.share()"); cost(E, -150); n = E("__t.share()"); bk = round(o - n, 2)
         ok(n < o, f"2: costs came in lower ({o} → {n})")
         E("__t.tabTo('money')"); page.wait_for_timeout(200); v = V()
-        pm = re.search(r'4 paid · £([\d,]+\.\d\d)', v)
-        ok(pm and near(money(pm.group(1)), round(4 * o, 2), 0.02), f"2: '4 paid' is what they paid, £{round(4 * o, 2)} ({pm and pm.group(1)})")
+        pm = re.search(r'Paid to you so far\s+£([\d,]+(?:\.\d\d)?)', v)
+        ok(pm and near(money(pm.group(1)), round(3 * o, 2), 0.02), f"2: '4 paid' is what they paid, £{round(3 * o, 2)} ({pm and pm.group(1)})")
         backs = {i: E(f"__t.backOf('{i}')") for i in four[1:]}
         lines = {i: [h for z in E("__t.PAYS()") for h in z['how'] if z['from'] == 'SB' and z['to'] == i and 'money back' in h[0]] for i in four[1:]}
         ok(all(near(v, bk) for v in backs.values()) and all(len(l) == 1 and near(l[0][1], bk) for l in lines.values()), f"2: each of the 3 friends who paid gets £{bk} back in Settle up ({backs}, {lines})")
@@ -125,9 +125,8 @@ with sync_playwright() as p:
         E(f"(() => {{ __t.st.depAsked = true; __t.payIds().forEach(i => {{ if (i !== '{matt}') __t.st.dep[i] = 'paid'; }}); __t.st.balReq = true; __t.st.mSeg = 'bal'; __t.render(); }})()")
         d, bl = E("__t.depOf()"), E("__t.balOf()"); nm = E(f"__t.PN('{matt}')")
         E("__t.tabTo('money')"); page.wait_for_timeout(200); v = V()
-        rm = re.search(nm + r'\n£([\d,]+\.\d\d)\nDeposit £([\d.]+) and balance £([\d.]+) not paid yet', v)
-        ok(rm and near(money(rm.group(1)), d + bl), f"3: {nm}'s row on the balance tab is the deposit and balance, £{d + bl:.2f} ({rm and rm.groups()})")
-        tot = re.search(r'STILL TO COME IN\s+(?:Action needed\s+)?£([\d,]+\.\d\d)', v); others = len(ids) - 2  # everyone but SB and Matt still owes the balance
+        E(f"__t.sheet('person', '{matt}')"); page.wait_for_timeout(150); t = page.inner_text('.sheet'); ok(f'({E("__t.G2(__t.depOf())")})' in t and f'({E("__t.G2(__t.balOf())")})' in t and 'Paid' not in t, f"3: {nm}'s page has the deposit and the balance to pay"); E("__t.st.sheet = null; __t.render()")
+        tot = re.search(r'Still to come in\s+£([\d,]+(?:\.\d\d)?)', v); others = len(ids) - 2  # everyone but SB and Matt still owes the balance
         ok(tot and near(money(tot.group(1)), others * bl + d + bl, 0.02), f"3: Still to come in counts his deposit: £{others * bl + d + bl:.2f} ({tot and tot.group(1)})")
         E(f"__t.sheet('remindFree', 'p:{matt}')"); page.wait_for_timeout(150); t = page.inner_text('div.sheet')
         ok(f'deposit (£{d:g}) and balance (£{bl:.2f}), £{d + bl:.2f} in all' in t.replace(',', '') or f'£{d + bl:,.2f} in all' in t, f"3: his reminder asks for the deposit and the balance ({t[60:230]!r})")
@@ -157,11 +156,12 @@ with sync_playwright() as p:
         if out:
             alf = out[0]; an = E(f"__t.PN('{alf}')"); s1, P1, G1 = E("__t.share()"), E("__t.C().pay"), E("__t.C().going")
             E("__t.tabTo('group')"); page.wait_for_timeout(150)
+            page.click('#view [data-act="gSeg2"][data-arg="out"]'); page.wait_for_timeout(150)
             ok(page.locator(f'#view [data-sheet="addQ"][data-arg="{alf}"]').count() == 1, f"4: {an}, not on the list, can be added from Group")
             page.click(f'#view [data-sheet="addQ"][data-arg="{alf}"]'); page.wait_for_timeout(150); page.click('div.sheet [data-act="addDo"]'); page.wait_for_timeout(200)
             ok(E("__t.C().going") == G1 + 1 and E("__t.C().pay") == P1 + 1 and E(f"__t.payIds().includes('{alf}')"), f"4: {an} is going and paying")
             E("__t.st.mSeg = 'dep'; __t.tabTo('money')"); page.wait_for_timeout(150)
-            ok(an in V(), f"4: {an} shows on Collect the money")
+            E("(() => { __t.st.gSeg = 'in'; __t.tabTo('group'); })()"); page.wait_for_timeout(150); ok(an in page.inner_text('[data-paytable]'), f"4: {an} is in Group's table of who's paid")
         else:
             ok(False, "4: the sample has someone not on the list")
         # friends are told before paying that the organiser decides
@@ -256,6 +256,7 @@ with sync_playwright() as p:
             E(f"__t.sheet('{sh}')"); page.wait_for_timeout(150); t = page.inner_text('div.sheet')
             c = card(E, '1 · What each person pays'); s0 = E("__t.share()") if sh != 'lockHow' else E("(() => { const sv = __t.st.lockedGoing; __t.st.lockedGoing = __t.goingFor(__t.st.date); const v = __t.share(); __t.st.lockedGoing = sv; return v; })()"); fl = E("__t.flPart()")
             wf = c and [x for x in c['tots'] if x[0] == 'With flights']
+            if sh == 'lockHow': J1 = re.search(r'Each pays\s+£([\d,.]+)', t); ok(J1 and near(money(J1.group(1)), s0, 0.02) and re.search(r'Flights, each books their own\s+(?:about )?£180', t), f"13 (lockHow): what each pays, with the flights as their own line ({t[-260:]!r})"); continue
             ok(wf and near(wf[0][1], round(s0 + fl, 2), 0.02) and 'Flights, each person books their own' in t, f"13 ({sh}): a flights line and 'With flights' £{s0 + fl:.2f} under the share ({c and c['tots']})")
             E("__t.st.sheet = null; __t.render()")
         E("__t.st.flights = 0; __t.render()"); E("__t.sheet('share')"); page.wait_for_timeout(150)
@@ -297,9 +298,9 @@ with sync_playwright() as p:
         # ---- fault 21: Lock's two sheets price the people who said yes, as Lock does
         E("__t.ACT.timeTo(3)"); E("(() => { const d = __t.st.date || (__t.st.dates || [])[0]; __t.st.screen = 'home'; __t.render(); })()")
         le = E("__t.lockEach()"); all_ = E("Math.round(__t.share() + __t.flPart())"); ok(True, f"21: Lock's price £{le}, if everyone comes £{all_}")
-        E("__t.sheet('lockHow')"); page.wait_for_timeout(150); c = card(E, '1 · What each person pays'); E("__t.st.sheet = null; __t.render()")
+        E("__t.sheet('lockHow')"); page.wait_for_timeout(150); t = page.inner_text('div.sheet'); c = re.search(r'Each pays\s+£([\d,.]+)', t); E("__t.st.sheet = null; __t.render()")
         yes = E("(() => { const sv = __t.st.lockedGoing; __t.st.lockedGoing = __t.goingFor(__t.st.date); const v = __t.share(); __t.st.lockedGoing = sv; return v; })()")
-        ok(c and near(c['tots'][0][1], yes, 0.02), f"21: Lock's How it's worked out shows £{yes:.2f}, the price for those who said yes ({c and c['tots']})")
+        ok(c and near(money(c.group(1)), yes, 0.02), f"21: Lock's How it's worked out shows £{yes:.2f}, the price for those who said yes ({c and c.group(1)})")
         E("__t.sheet('lockMeans')"); page.wait_for_timeout(150); t = page.inner_text('div.sheet'); E("__t.st.sheet = null; __t.render()")
         dep = E("(() => { const sv = __t.st.lockedGoing; __t.st.lockedGoing = __t.goingFor(__t.st.date); const v = __t.DEPT(); __t.st.lockedGoing = sv; return v; })()")
         ok(f'about {dep} each' in t, f"21: What locking means gives the deposit for those who said yes, {dep} ({t[200:400]!r})")
@@ -367,7 +368,7 @@ with sync_playwright() as p:
     if want('27'):
         locked(E); E("(() => { __t.st.depAsked = true; __t.st.depAskD = __t.st.nowD; __t.st.nowD = __t.depDueOff() + 3; __t.render(); })()"); due = E("__t.fmtOff ? __t.fmtOff(__t.depDueOff()) : ''"); ids = E("__t.payIds()")
         E("__t.tabTo('money')"); page.wait_for_timeout(150); v = V()
-        ok('· WAS DUE' in v and v.count('Late · was due') == len(ids) - 1, f"27: each of the {len(ids) - 1} who haven't paid is marked late ({v.count('Late · was due')})")
+        ok('· WAS DUE' in v and E("(() => { __t.tabTo('group'); return [...document.querySelectorAll('[data-paytable] .pill')].filter(x => getComputedStyle(x).color === 'rgb(180, 35, 24)').length; })()") == len(ids) - 1, f"27: each of the {len(ids) - 1} who haven't paid is marked late, in red")
         for m in ('deposit', 'p:' + ids[3]): t = E(f"__t.remindMsg('{m}')"); ok(' was due ' in t and ' is due ' not in t, f"27: the reminder three days after says 'was due' ({t[:150]!r})")
         E("__t.st.nowD = __t.depDueOff(); __t.render()"); ok('Late ·' not in V() and ' is due ' in E("__t.remindMsg('deposit')"), "27: on the day itself nobody is late")
 

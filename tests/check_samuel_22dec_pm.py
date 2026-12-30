@@ -110,8 +110,8 @@ with sync_playwright() as p:
     ml.click(); page.wait_for_timeout(400)
     ok(E("__t.st.screen") == 'wmap', f"F2: tapping it opens the weekend map ({E('__t.st.screen')})")
     E("__t.go('invite')"); page.wait_for_timeout(400)
-    ok(page.locator('#view [data-act="seeHon"]').count() == 1, "F1: See it as Tom sees it on Invite")
-    page.locator('#view [data-act="seeHon"]').click(); page.wait_for_timeout(400)
+    ok(page.locator('#view [data-sheet="invPrev"]').count() == 1, "F1: See it as Tom sees it on Invite")
+    page.click('#view [data-sheet="invPrev"]'); page.wait_for_timeout(200); page.locator('.sheet [data-act="seeHon"]').click(); page.wait_for_timeout(400)
     ok(E("__t.st.asHon") and 'Back to your view' in page.inner_text('#view'), "F1: it opens the Plan as Tom sees it, with Back to your view")
     E("__t.ACT.seeMine && __t.ACT.seeMine()")
     # A4 (the same going words on Home, Plan, Lock and Group) is checked in check_e2e72_10dec

@@ -101,7 +101,7 @@ with sync_playwright() as p:
     if want('8'):
         for w in (320, 360, 390):
             b, page, errs = new_page(p, w=w, h=800); E = page.evaluate; E("__t.ACT.timeTo(3)"); E("__t.go('lock')"); page.wait_for_timeout(200); t = page.inner_text('#lockNow').replace('\n', ' ').strip()
-            ok(re.fullmatch(r'\d+ going · £[\d,]+ each(?:[^·]*) · (?:deposit|one payment of) £[\d.,]+ by \w{3} \d+ \w+', t) and page.locator('#lockNow p').count() == 1, f"8 ({w} wide): Lock's top card is the one line ({t!r})")
+            ok(re.search(r'\d+ going .*(?:Deposit|One payment), by \w{3} \d+ \w+ £[\d.,]+ .*Each person pays £[\d.,]+', t), f"8 ({w} wide): Lock's top card is one sum: deposit, balance, each pays (B326.16) ({t!r})")
             ok(page.locator('#lockNow').evaluate("e => e.scrollWidth <= e.clientWidth"), f"8 ({w} wide): it fits")
             if w == 360: E("__t.sheet('lockHow')"); page.wait_for_timeout(120); ok(page.locator('#lockWhat').count() == 1, "8: what each pays if more or fewer come is in How it's worked out")
             b.close()

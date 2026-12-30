@@ -62,7 +62,7 @@ with sync_playwright() as p:
     print("   after save:", screen(page))
     page.evaluate("__t.tabTo('home')")
     page.wait_for_timeout(300)
-    on = page.evaluate("(document.getElementById('view').innerText.match(/On step (\\d+) of/) || [])[1] || ''")
+    on = page.evaluate("(document.getElementById('view').innerText.match(/Step (\\d+) of/) || [])[1] || ''")
     ok(on == '3' and page.evaluate("__t.sCur() + 1") == 3, f"A: after saving, Home and tool both say step 3 ({on})")
     hv = page.inner_text('#view'); poster = hv.split('NEXT')[0]  # agreed Home while planning (screens review, 27 Dec): "About £X each if all N come"
     ok(re.search(r'About £[\d,]+ each if all 10 come', poster) and 'answered' not in poster,
