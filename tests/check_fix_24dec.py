@@ -53,8 +53,8 @@ with sync_playwright() as p:
     E("__t.go('money')"); page.wait_for_timeout(400)
     v = page.inner_text('#view')
     ok(page.locator('#view [data-act="askDep"]').count() >= 1 and 'not asked for yet' in v.lower(), "2: Collect the money's deposit says not asked, with the button")
-    me_row = page.locator('#view .item').filter(has_text='You')  # screens review (27 Dec): one row each
-    ok(me_row.count() >= 1 and 'Paid' in me_row.first.inner_text() and 'to pay' not in me_row.first.inner_text(), f"4: you show as Paid ({me_row.first.inner_text() if me_row.count() else ''})")
+    E("__t.go('group')"); page.wait_for_timeout(200); me_row = page.locator('[data-paytable] button').filter(has_text='You')  # screens review (27 Dec): one row each
+    ok(me_row.count() >= 1 and 'Paid' in me_row.first.inner_text() and 'to pay' not in me_row.first.inner_text(), f"4: you show as Paid ({me_row.first.inner_text() if me_row.count() else ''})"); E("__t.go('money')"); page.wait_for_timeout(300)
     page.locator('#view [data-act="askDep"]').first.click(); page.wait_for_timeout(300)
     ok(E("__t.st.sheet") == 'remindFree' and E("__t.st.arg") == 'askdep', "2: the button opens the deposit message")
     E("(() => { __t.st.sheet = null; __t.render(); })()")

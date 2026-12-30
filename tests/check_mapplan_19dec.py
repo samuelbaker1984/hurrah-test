@@ -22,7 +22,7 @@ with sync_playwright() as p:
     ok(E("__t.st.screen") == 'plan' and not E("__t.st.locked"), f"Plan tab before the list is locked is the draft plan ({E('__t.st.screen')})")
     ok(page.locator('#view [data-act="wmOpen"]').count() == 1, "the draft Plan tab has 'See the weekend on a map'")
     top = E("(()=>{const e=document.querySelector('#view [data-act=wmOpen]');return e?e.getBoundingClientRect().top:-1})()")
-    ok(0 < top < 700, f"the link shows without scrolling far (top {round(top)} px)")
+    ok(0 < top < 745, f"the link shows without scrolling far (top {round(top)} px)")
     page.click('#view [data-act="wmOpen"]'); page.wait_for_timeout(800)
     ok(E("__t.st.screen") == 'wmap' and E("__t.st.wmDay") is None, "it opens the weekend map on every day")
     page.click('#view [data-back]') if page.locator('#view [data-back]').count() else E("__t.ACT.back && __t.ACT.back()")

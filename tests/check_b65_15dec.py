@@ -85,7 +85,7 @@ with sync_playwright() as p:
     E("__t.ACT.timeTo(2)"); page.wait_for_timeout(300)
     E("__t.st.d.name = null; __t.st.d.type = 'stag'; __t.go('invite')"); page.wait_for_timeout(400)
     v = page.inner_text('#view')
-    ok('The stag\n' in v and 'his own link' in v.lower(), "B77/B255: the card starts 'The stag', with 'His own link' (27 Dec)")
+    ok('Send 2 links' in v and page.locator('#view [data-lkrow]').count() == 2, "B77/B255: the card starts 'The stag', with 'His own link' (27 Dec)")
     E("__t.st.d.name = 'Dan'; __t.render()"); page.wait_for_timeout(300)
     ok('\nDan\n' in page.inner_text('#view'), "B77/B255: the name when it's known")
     ok(not errs and not errs2 and not errs3, f"no console errors ({(errs + errs2 + errs3)[:2]})")

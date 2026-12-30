@@ -110,7 +110,7 @@ with sync_playwright() as p:
     page.click('#view [data-sheet="lockHow"]'); page.wait_for_timeout(300)
     t = page.inner_text('.sheet')
     tu = t.upper()  # running sums (22 Dec): what each pays, then each person's part of what each booking needs (the deposit)
-    ok('WHAT EACH PERSON PAYS' in tu and 'PART OF WHAT EACH BOOKING NEEDS' in tu and tu.find('WHAT EACH PERSON PAYS') < tu.find('PART OF WHAT EACH BOOKING NEEDS') and t.count('Close') == 1, "it explains the total, then the deposit, with one Close")
+    ok('SHARE' in tu and 'DEPOSIT' in tu and tu.find('SHARE') < tu.find('DEPOSIT') and page.locator('.sheet [data-close]').count() == 1, "it explains the total, then the deposit, with one Close")
     E("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(200)
     E("__t.tabTo('group')"); page.wait_for_timeout(200)  # night run 26 Dec (L3): the names are on the Group tab
     if page.locator('#view [data-act="whoOpen"]').count(): page.click('#view [data-act="whoOpen"]'); page.wait_for_timeout(200)  # 27 Dec: one row until tapped

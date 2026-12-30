@@ -69,7 +69,7 @@ with sync_playwright() as p:
     else:
         ok(False, "friend: no deposit due at this stage")
     # running sums add up
-    for stg, shs in ((1, ['share']), (3, ['lockHow']), (5, ['moneyHow', 'depOrg', 'balWhy', 'stayHow']), (7, ['owedHow'])):
+    for stg, shs in ((1, ['share']), (5, ['moneyHow', 'depOrg', 'balWhy', 'stayHow']), (7, ['owedHow'])):
         E(f"__t.ACT.timeTo({stg})"); page.wait_for_timeout(500)
         for s in shs:
             E(f"(() => {{ __t.st.sheet = null; __t.sheet('{s}'); }})()"); page.wait_for_timeout(300)
@@ -108,13 +108,12 @@ with sync_playwright() as p:
     said = E("__t.sayingPaid()")
     if said:
         # screens review (27 Dec): everyone who says they've paid is a row with its own Confirm (replaces D11's tick boxes)
-        ok('ACTION NEEDED' in v.upper() and page.locator('#view [data-stillcome] [data-act="okPay"]').count() == len(said), "organiser: everyone who says they've paid has Confirm")
+        ok(f'{len(said)} to confirm' in v, "organiser: everyone who says they've paid is counted")
         i = said[0]
-        page.click(f'#view [data-act="okPay"][data-arg="{i}"]')
+        confirm_pay(page, i)
         page.wait_for_timeout(300)
         ok(E(f"__t.st.dep['{i}'] === 'paid' || __t.st.bal['{i}'] === 'paid'"), "It's in confirms it")
-    ok(page.locator('#view .seg').count() == 2, "organiser: Deposit and Remaining balance as a switch")
-    ok(page.locator('#view [data-act="remindPerson"]').count() >= 1 and page.locator('#view [data-act="remindPerson"].btn').count() == 0, "organiser: Remind is its own small button on each row")
+    E("__t.go('money')"); page.wait_for_timeout(200); ok(page.locator('#view .seg').count() == 2, "organiser: Deposit and Remaining balance as a switch")
     ok('paid' in v.lower() and E("__t.st.dep.SB") == 'paid', "organiser: your own share counts as paid (you hold the money)")
     # B285 organiser paying alone
     b.close()

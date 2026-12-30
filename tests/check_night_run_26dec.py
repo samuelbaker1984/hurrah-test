@@ -44,7 +44,7 @@ with sync_playwright() as p:
     b.close()
     # 5: into the kitty
     b, page, errs2 = new_page(p, 390, 844); E = page.evaluate; errs += errs2
-    E("__t.ACT.timeTo(5)"); page.wait_for_timeout(300); E("__t.go('money')"); page.wait_for_timeout(200)
+    E("__t.ACT.timeTo(5)"); page.wait_for_timeout(300); E("(() => { __t.st.balReq = false; __t.payIds().forEach(i => { delete __t.st.bal[i]; }); __t.go('money'); })()"); page.wait_for_timeout(200)  # B330.1: the choice is open until the balance is asked for
     page.locator('[data-act="credit"][data-arg="kitty"]').first.click(); page.wait_for_timeout(300)
     tot = re.search(r'£([\d.,]+) goes in the kitty', toast(page) if 'toast' in dir() else page.evaluate("(document.querySelector('.toast')||{}).innerText||''"))
     v = page.inner_text('#view')

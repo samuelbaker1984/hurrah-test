@@ -124,5 +124,5 @@ with sync_playwright() as p:
         b, page, errs, asked = build(p, "Stag do for Tom in Cardiff, 8 of us, May 2027, 2 nights, £600 each. Go-karting.", PR=[("8301P1", "Cardiff Go-Karting Grand Prix", 44, 180, [6])]); E = page.evaluate
         r = E("""async () => { const s = __t.st; const k = __t.allItems().find(([, x]) => x && x.must)[0]; s.date = null; __t.ACT; return k; }"""); E("(() => { const s = __t.st; s.datesAgreed = true; })()"); E("__t.go('datesQ')"); page.wait_for_timeout(200)
         if page.locator('[data-act="datesYes"]').count(): tap(page, '[data-act="datesYes"]', wait=300)
-        page.fill('#fixDate', '2027-05-14'); page.fill('#fixDep', '2027-05-16'); tap(page, '[data-act="datesSet"]', wait=2500); v = J(page.inner_text('#view')); ok('Nothing like it runs' not in v and ('there’s no room that day' in v or 'Move it' in v), f"16: it runs that day but there's no room: said so ({screen(page)}: {v[:330]})"); b.close()
+        page.fill('#fixDate', '2027-05-14'); page.fill('#fixDep', '2027-05-16'); tap(page, '[data-act="datesSet"]', wait=2500); v = J(page.inner_text('#view')); ok('Nothing like it runs' not in v and ('but that day is full' in v or 'Move it' in v), f"16: it runs that day but there's no room: said so ({screen(page)}: {v[:330]})"); b.close()
 print('ALL PASSED' if not FAILS else f'{len(FAILS)} FAILED'); sys.exit(1 if FAILS else 0)

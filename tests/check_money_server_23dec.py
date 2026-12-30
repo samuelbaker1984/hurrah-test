@@ -7,7 +7,7 @@ friends from our server; built for the 23 Dec 18:30 phone build). With a real gu
 - bank details go to window.hurrahBank once per change, never in the saved state.
 - B286: a friend's "Bills and kitty: to Sam" row opens how it's worked out, as a running sum."""
 import re, sys
-from common import new_page, sync_playwright
+from common import new_page, sync_playwright, confirm_pay, pay_totals
 FAILS = []
 def ok(c, m):
     print(('PASS ' if c else 'FAIL ') + m)
@@ -39,8 +39,8 @@ with sync_playwright() as p:
     ok(E("__t.st.dep.RK") == 'said' and E("__t.st.paidOn['RK:dep']") == 'Wed 23 Dec', f"Raj's claim shows as Says paid with the day ({E('__t.st.dep.RK')})")
     E("__t.go('money')"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
-    ok('ACTION NEEDED' in v.upper() and 'Raj' in v and 'Wed 23 Dec' in v, "organiser: Raj's row says he paid, with the day, and needs action")
-    page.click('#view [data-act="okPay"][data-arg="RK"]')  # screens review (27 Dec): Confirm on his row
+    ok('to confirm' in v, "organiser: Money says there's one to confirm"); page.evaluate("__t.sheet('person', 'RK')"); page.wait_for_timeout(200); ok('Says paid Wed 23 Dec' in page.inner_text('.sheet'), "organiser: Raj's page says he paid, with the day"); page.evaluate("__t.st.sheet = null; __t.render()")
+    confirm_pay(page, 'RK')  # screens review (27 Dec): Confirm on his row
     page.wait_for_timeout(300)
     ok(E("__t.st.dep.RK") == 'paid' and E("__t.moneyPublic().conf['11111111-1111-1111-1111-111111111111']") == {'dep': 'paid'}, "It's in: confirmed, and the friend's page sees it")
     E("__t.render()"); ok(E("__t.st.dep.RK") == 'paid', "a confirmed payment stays confirmed")
@@ -48,7 +48,7 @@ with sync_playwright() as p:
     E("""(() => { __t.st.members[1].answers = {paid: {dep: {on: 'Tue 22 Dec', at: '2026-12-23T10:05:00Z'}}}; __t.render(); })()"""); page.wait_for_timeout(200)
     ok(E("__t.st.dep.DM") == 'said', "Dan's claim shows")
     E("__t.go('money')"); page.wait_for_timeout(200)
-    page.click('#view [data-sheet="person"][data-arg="DM"]'); page.wait_for_timeout(300)  # screens review (27 Dec): "Not in my bank yet" is on his page
+    page.evaluate("__t.st.sheet = null; __t.tabTo('group')"); page.wait_for_timeout(200); page.click('#view [data-sheet="person"][data-arg="DM"]'); page.wait_for_timeout(300)  # screens review (27 Dec): "Not in my bank yet" is on his page
     page.click('.sheet [data-act="notYet"]'); page.wait_for_timeout(300)
     E("__t.render()"); page.wait_for_timeout(100)
     ok(E("__t.st.dep.DM") != 'said', "Not yet: the same claim doesn't come back")

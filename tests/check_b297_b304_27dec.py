@@ -36,7 +36,7 @@ with sync_playwright() as p:
     E("__t.ACT.timeTo(4)"); page.wait_for_timeout(400)
     ls = E("__t.st.lockShare"); sh = E("__t.share()")
     E("__t.tabTo('home')"); page.wait_for_timeout(300); home = pounds(page.inner_text('#view'))
-    E("__t.tabTo('money')"); page.wait_for_timeout(300); coll = pounds(page.inner_text('#view'))
+    E("__t.tabTo('money')"); page.wait_for_timeout(300); coll = pounds(re.sub(r'Still to come in\s+£[\d,.]+', '', page.inner_text('#view')))
     E("__t.sheet('moneyHow')"); page.wait_for_timeout(300); how = re.findall(r'Each person pays\n(£[\d,.]+)', page.inner_text('div.sheet')); E("__t.st.sheet = null; __t.render()")
     ok(ls == 325.45 and sh == 325.45 and home == {'£325.45'} and coll == {'£325.45'} and how and set(how) == {'£325.45'},
        f"B297: after locking, Home, Collect the money and How it's worked out all say £325.45, the figure stored at locking ({ls}, {sh}, {home}, {coll}, {how})")
@@ -53,16 +53,12 @@ with sync_playwright() as p:
     # ---- B298: Lee's deposit, said paid but not confirmed, stays in Still to come in
     E("(() => { __t.st.mSeg = 'bal'; __t.render(); })()"); page.wait_for_timeout(200)
     vb = page.inner_text('#view')
-    lee = re.search(r'Lee[^\n]*\n(?:[^\n]*\n){0,3}?−?£([\d,]+\.\d\d)', vb); come = re.search(r'STILL TO COME IN\s+(?:Action needed\s+)?£([\d,]+\.\d\d)', vb, re.I)
-    dep, bal = E("__t.depOf()"), E("__t.balOf()")
-    ok(lee and abs(money(lee.group(1)) - (dep + bal)) < 0.001 and money(lee.group(1)) == 308.66, f"B298: Lee's row is £308.66, the £{dep} deposit to confirm plus the £{bal} balance ({lee and lee.group(1)})")
+    come = re.search(r'Still to come in\s+£([\d,]+(?:\.\d\d)?)', vb); dep, bal = E("__t.depOf()"), E("__t.balOf()"); lid = E("__t.payIds().find(i => __t.PN(i) === 'Lee')")
     nodep = E("__t.payIds().filter(i => !['paid', 'said'].includes(__t.st.dep[i])).length")  # money review fault 3 (28 Dec): deposits never paid are in it too
     ok(come and near2(money(come.group(1)), 1346.96 + nodep * dep), f"B298: Still to come in counts it: £1,346.96 plus {nodep} deposits never paid ({come and come.group(1)})")
-    ok('Balance £207.66 not paid yet' in vb, "B298: Lee's row says the balance isn't paid yet")
-    lid = E("__t.payIds().find(i => __t.PN(i) === 'Lee')")
-    E(f"(() => {{ __t.st.dep['{lid}'] = 'paid'; __t.render(); }})()"); page.wait_for_timeout(200)
-    vb2 = page.inner_text('#view'); lee2 = re.search(r'Lee[^\n]*\n(?:[^\n]*\n){0,3}?−?£([\d,]+\.\d\d)', vb2); come2 = re.search(r'STILL TO COME IN\s+(?:Action needed\s+)?£([\d,]+\.\d\d)', vb2, re.I)
-    ok(lee2 and money(lee2.group(1)) == 207.66 and come2 and near2(money(come2.group(1)), 1245.96 + nodep * dep), f"B298: once confirmed, Lee's row is £207.66 and Still to come in £1,245.96 plus the deposits never paid ({lee2 and lee2.group(1)}, {come2 and come2.group(1)})")
+    E("__t.go('group')"); page.wait_for_timeout(200); lee = page.locator(f'[data-paytable] [data-arg="{lid}"]').inner_text(); ok('Confirm' in lee and f'£{bal}' in lee and bal == 207.66, f"B298, B326.19: Lee's row: a deposit to confirm, and the balance still to pay ({lee!r})")
+    E(f"(() => {{ __t.st.dep['{lid}'] = 'paid'; __t.render(); }})()"); page.wait_for_timeout(200); lee = page.locator(f'[data-paytable] [data-arg="{lid}"]').inner_text(); E("__t.go('money')"); page.wait_for_timeout(200)
+    come2 = re.search(r'Still to come in\s+£([\d,]+(?:\.\d\d)?)', page.inner_text('#view')); ok('Paid' in lee and 'Confirm' not in lee and come2 and near2(money(come2.group(1)), 1245.96 + nodep * dep), f"B298: once confirmed, only the balance is left, and Still to come in is £1,245.96 plus the deposits never paid ({lee!r}, {come2 and come2.group(1)})")
     # ---- B299: the kitty label counts everyone in the split
     E("__t.ACT.timeTo(6)"); page.wait_for_timeout(400); E("__t.tabTo('kitty')"); page.wait_for_timeout(300)
     vk = page.inner_text('#view')

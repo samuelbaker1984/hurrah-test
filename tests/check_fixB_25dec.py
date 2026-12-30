@@ -45,10 +45,10 @@ with sync_playwright() as p:
     ok(E(f"__t.kCredit('{pid}')") == 0 and E(f"__t.kCredit('SB')") >= 0.5, f"6: who paid the lower balance (£{low}) owes nothing more; the others' saving goes into the kitty")
     E("(() => { __t.st.mSeg = 'bal'; __t.st.balReq = true; __t.go('money'); })()"); page.wait_for_timeout(200)
     v = page.inner_text('#view')
-    come = re.search(r'STILL TO COME IN\s+(?:Action needed\s+)?£([\d,.]+)', v, re.I); pdn = re.search(r'\d+ paid · £([\d,.]+)', v)  # 27 Dec: still to come in + paid
-    tot = (float(come.group(1).replace(',', '')) if come else 0) + (float(pdn.group(1).replace(',', '')) if pdn else 0)
+    come, pdn = pay_totals(v)
+    tot = come + pdn
     per = E("__t.balOf()"); n = E("__t.payIds().length")
-    exp = round(low + per * (n - 1) + E("__t.payIds().filter(i => __t.st.dep[i] !== 'paid' && !['paid', 'said'].includes(__t.st.bal[i])).length * __t.depOf()"), 2)  # B298 (27 Dec) and money review fault 3 (28 Dec): a deposit not yet confirmed, or never paid, is still to come in
+    exp = E("Math.round(__t.payIds().filter(i => i !== 'SB').reduce((a, i) => a + Math.max(__t.share(), __t.paidOf(i)), 0) * 100) / 100")  # B330.13: everything paid so far, and everything still to come
     ok((come or pdn) and abs(tot - exp) < 0.02, f"6: the total due counts what was paid (£{exp}; {tot})")
     E("(() => { __t.st.sheet = 'moneyHow'; __t.render(); })()"); page.wait_for_timeout(200)
     sh = page.inner_text('.sheet')

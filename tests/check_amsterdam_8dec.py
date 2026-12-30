@@ -210,20 +210,20 @@ with sync_playwright() as p:
     # 6. invite
     page.evaluate("__t.st.poll = ['14–16 October']; __t.ACT.sendPoll()")
     page.wait_for_timeout(400)
-    tap(page, '[data-act="invEdit"]', wait=300)  # 10 Dec: the message is behind Change the message
+    tap(page, '[data-sheet="invMsgS"]', wait=300)  # 10 Dec: the message is behind Change the message
     default = page.input_value("#invMsg")
     ok("hurrahapp.com/j/" in default and "is happening" in default, f"the invite starts with our message ({default[:80]!r})")
     ok(not page.is_visible("#invReset"), "no 'Use our message' until you change it")
     page.fill("#invMsg", "Girls! Sophie's hen is booked for Amsterdam. Say if you're in")
     page.wait_for_timeout(200)
     ok(page.is_visible("#invReset"), "'Use our message' shows once you change it")
-    tap(page, '[data-act="share"]', wait=400)
+    page.evaluate("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(150); tap(page, '[data-act="share"]', wait=400)
     sent = page.evaluate("__t.st.sharedText")
     ok(sent.startswith("Girls! Sophie's hen is booked") and "hurrahapp.com/j/" in sent, f"your message is shared, with the link added ({sent!r})")
     page.evaluate("__t.st.sheet = null; __t.go('invite')")
     page.wait_for_timeout(300)
     if not page.locator("#invMsg").count():
-        tap(page, '[data-act="invEdit"]', wait=300)
+        tap(page, '[data-sheet="invMsgS"]', wait=300)
     ok(page.input_value("#invMsg").startswith("Girls!"), "your message is kept")
     if SHOTS:
         page.screenshot(path="/tmp/ams_invite.png", full_page=True)

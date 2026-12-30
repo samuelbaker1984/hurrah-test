@@ -67,7 +67,7 @@ with sync_playwright() as p:
     print("  other kinds searched:", sorted(kinds))
     ok(len(kinds) >= 2, f"other towns search more kinds of activity, even with 3 must-dos ({sorted(kinds)})")
     keys = page.evaluate("Object.keys(localStorage).filter(k => k.startsWith('hurrah-search-'))")
-    ok(keys and all(k.startswith("hurrah-search-v5-") for k in keys), f"searches are saved under the new key, so older thin ones aren't reused ({keys[:2]})")
+    ok(keys and all(k.startswith("hurrah-search-v6-") for k in keys), f"searches are saved under the new key, so older thin ones aren't reused ({keys[:2]})")
     browser.close()
 
     # 2 and 3. Lisbon (on our list, no activities); the activity searches find nothing at first

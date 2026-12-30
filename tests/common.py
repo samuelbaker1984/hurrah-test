@@ -7,7 +7,7 @@ All outside requests are blocked or mocked, so no test ever writes to the
 feedback sheet (Google Form) or hits the map servers.
 """
 import json
-import re
+import re, sys
 from urllib.parse import urlparse, parse_qs
 
 from playwright.sync_api import sync_playwright
@@ -98,6 +98,7 @@ def serve_index(route):
     route.fulfill(status=200, content_type="text/html; charset=utf-8", body=html)
 
 
+FOLDS = 'check_b330' not in ' '.join(sys.argv) and 'check_b326' not in ' '.join(sys.argv)
 def new_page(p, w=390, h=844, storage_clear=True):
     browser = p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
     ctx = browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=2,
@@ -110,6 +111,7 @@ def new_page(p, w=390, h=844, storage_clear=True):
     # Live flight prices (functions/v1/flights): a fixed test answer, registered last so it wins over the 503 above.
     ctx.route(re.compile(r".*supabase\.co/functions/v1/flights.*"), fake_flights)
     ctx.add_init_script("window.__noHonAsk = true")  # B255's surprise question is tested in check_b247_b266_22dec; older checks go straight to Invite
+    if FOLDS: ctx.add_init_script("window.__p1open = true")  # B330.7 (30 Dec): the first page's rows and the must-do cards are folded; older checks look at them open. check_b330 looks at them as they are
     page = ctx.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -149,3 +151,14 @@ def tap(page, selector, nth=0, wait=250):
 # Screens review (27 Dec): page 1's chips became one card of rows (label on the left, value on the right).
 # P1CHIPS reads the rows back as the old chip words ("Where: Magaluf", "People? Add it", "Must bring: Passport").
 P1CHIPS = """[...document.querySelectorAll('#view .p1r')].map(r => { const k = ((r.querySelector('.p1k') || {}).innerText || '').trim(); const v = ((r.querySelector('.p1v') || {}).innerText || '').replace(/\\s+/g, ' ').trim(); const l = ({Bring: 'Must bring'})[k] || k; return /\\?/.test(v) ? v : `${l}: ${v}`; })"""
+
+
+# B330.13, B326.19 (30 Dec): Money has totals only; names, deposits and balances are in Group's table, and a name opens the person's page
+def confirm_pay(page, i):
+    page.evaluate("__t.st.sheet = null; __t.tabTo('group')"); page.wait_for_timeout(200)
+    page.click(f'[data-paytable] [data-arg="{i}"]'); page.wait_for_timeout(200); page.click('.sheet [data-act="okPay"]'); page.wait_for_timeout(300)
+
+
+def pay_totals(text):
+    f = lambda n: (lambda m: float(m.group(1).replace(',', '')) if m else 0.0)(re.search(n + r'[\s|]+£([\d,]+(?:\.\d\d)?)', text))
+    return f('Still to come in'), f('Paid to you so far')

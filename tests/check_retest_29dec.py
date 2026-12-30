@@ -97,7 +97,7 @@ with sync_playwright() as p:
         for one in (False, True):
             for prem in ('dep', 'bal'):
                 g = G(p, HEN.replace('May', 'January') if one else HEN, date='2027-01-22' if one else '2027-05-14', prem=prem); g.send('askdep'); g.dep(*g.fr()); n = len(g.ids()); per = g.E(f"__t.paidOf('{g.fr()[0]}')")
-                m = re.search(r'(\d+) paid · £([\d,.]+)', J(g.tab('money'))); ok(m and near(money(m.group(2)), n * per, .02) and near(g.E("__t.paidOf('SB')"), per), f"7 {prem}{' one payment' if one else ''}: {n} × £{per} = £{n * per:.2f} ({m and m.group(0)}, you £{g.E('__t.paidOf(\'SB\')')})")
+                m = re.search(r'(Paid to you so far) \|? ?£([\d,.]+)', J(g.tab('money'))); ok(m and near(money(m.group(2)), (n - 1) * per, .02) and near(g.E("__t.paidOf('SB')"), per), f"7 {prem}{' one payment' if one else ''}: {n} × £{per} = £{n * per:.2f} ({m and m.group(0)}, you £{g.E('__t.paidOf(\'SB\')')})")
                 if one and prem == 'dep':
                     k, nm, px = g.items()[0]; g.book(k, round(px * g.E("__t.C().going") - 150, 2)); g.E("(__t.st.credit = 'kitty', __t.st.creditSeen = true, __t.render())"); t = g.E("__t.payIds().reduce((a, i) => a + __t.kCredit(i), 0)"); ok(near(t, 150, .06), f"7: £150 lower into the kitty is £150 ({t})")
                 W(g, '7'); g.close()

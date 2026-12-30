@@ -104,7 +104,7 @@ with sync_playwright() as p:
         page.evaluate(f"__t.ACT.timeTo({k})")
         page.wait_for_timeout(250)
         tool = page.evaluate("__t.sCur() + 1")
-        on = page.evaluate("(document.getElementById('view').innerText.match(/On step (\\d+) of/) || [])[1] || ''")
+        on = page.evaluate("(document.getElementById('view').innerText.match(/Step (\\d+) of/) || [])[1] || ''")
         scr = screen(page)
         if k == 0:
             ok(scr == 'playback' and tool == 1, f"Stage 1 opens on What we heard (screen {scr}, tool {tool})")

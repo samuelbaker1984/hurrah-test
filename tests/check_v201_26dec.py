@@ -76,7 +76,7 @@ with sync_playwright() as p:
     b, page, errs = new_page(p); E = page.evaluate
     page.goto(BASE + '?invite'); page.wait_for_timeout(700)
     v = page.inner_text('#view')
-    m = re.search(r'About £(\d+) each', v)  # 27 Dec: the price once, on the poster
+    m = re.search(r'about £(\d+)', v, re.I)  # 27 Dec: the price once, on the poster
     exp = E("Math.round(__t.share() + (__t.flPart ? __t.flPart() : 0))")
     ok(bool(m) and abs(int(m.group(1)) - exp) <= 1, f"Change 2: the friend's cost leaves out the kitty ({m.group(1) if m else None} vs {exp})")
     w = E("""(() => { const s = document.querySelector('#gAns'); if (!s) return null; const r = s.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), innerWidth, document.getElementById('view').scrollWidth]; })()""")

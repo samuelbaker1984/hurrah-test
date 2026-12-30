@@ -26,9 +26,9 @@ with sync_playwright() as p:
     page.locator('#view [data-act="resOpen"]').first.click(); page.wait_for_timeout(250)  # 27 Dec: tap a weekend for its price and names
     v = page.inner_text('#view')
     ok('for the 1 paying' not in v and 'for the 2 paying' in v, f"434 Dates screen: 'for the 2 paying' ({re.findall(r'for the \\d+ paying', v)[:3]})")
-    page.evaluate(f"__t.st.d.budget = 50; __t.sheet('overWk', '{w0}')"); page.wait_for_timeout(300)
+    page.evaluate(f"__t.st.d.hi = 50; __t.sheet('confirmWk', '{w0}')"); page.wait_for_timeout(300)
     sh = page.evaluate("(document.querySelector('.sheet') || {}).innerText || ''")
-    ok('for the 1 paying' not in sh and ('for the 2 paying (Sarah goes free)' in sh or 'over' not in sh), f"434 Over-budget sheet: the same count ({re.findall(r'for the \\d+ paying[^.]*', sh)[:2]})")
+    ok(re.search(r'Paying \(Sarah goes free\)\s+2 people', sh), f"434 The confirm pop-up: the same count ({sh[:120]!r})")
     page.evaluate("__t.st.sheet = null; __t.render()")
 
     # lock: Sarah counted, not under "Not on the list"; she hasn't answered
@@ -36,9 +36,9 @@ with sync_playwright() as p:
     v = page.inner_text('#view')
     nl = v[v.find('Not counted'):].split('\n')[0] if 'Not counted' in v else ''
     ok('Sarah' not in nl, f"435 Lock: Sarah isn't under Not on the list ({nl!r})")
-    ok('Sarah goes free' in v and 'Sarah hasn’t said which weekends work yet' in v, "435 Lock: Sarah goes free, and hasn't said which weekends work yet")
-    ok(re.search(r'Priya[^;]*can’t make it', nl) is not None, "Lock: Priya is still under Not on the list")
-    ok(page.evaluate('__t.payN(__t.yesIds())') == 2 and (page.evaluate('__t.yesIds().length') == page.evaluate('__t.C().going') or re.search(r'\d+ going · ', v) is not None), "434 Lock: 2 paying once locked, and Lock says what locking now counts (rec 4, 25 Dec)")
+    ok('Sarah goes free' in v and 'Sarah hasn’t answered yet' in v, "435 Lock: Sarah goes free, and hasn't said which weekends work yet")
+    ok(re.search(r'Can’t make it: .*Priya', v) is not None, "Lock: Priya is still under Not on the list")
+    ok(page.evaluate('__t.payN(__t.yesIds())') == 2 and (page.evaluate('__t.yesIds().length') == page.evaluate('__t.C().going') or re.search(r'\d+ going', v) is not None), "434 Lock: 2 paying once locked, and Lock says what locking now counts (rec 4, 25 Dec)")
 
     # photos preview: only Sarah and the people going, once each, no one made up
     page.evaluate("__t.ACT.lock ? 0 : 0; __t.st.pass = false; __t.tabTo('photos')"); page.wait_for_timeout(300)

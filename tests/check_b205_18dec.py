@@ -51,7 +51,7 @@ with sync_playwright() as p:
         ok(1 + 2 + k == n, f"'{n} can make it: {line}' adds up")
     E(f"__t.st.date = {W[0]!r}; __t.go('lock')"); page.wait_for_timeout(300)
     t = page.inner_text('#view').replace('\n', ' ')
-    ok('Do Jonny and Chloe pay their own share?' in t, "lock: 'Do Jonny and Chloe pay their own share?'")
+    ok('Jonny and Chloe go free' in t, "lock: 'Jonny and Chloe go free', a switch")
     g, pay = E("[__t.goingIds().length, __t.C().pay]")  # rec 4 (25 Dec): before locking Lock shows who's said yes; the paying count is in the price basis
     ok(pay == g - 2, f"lock counts both: {g} in the plan, {pay} paying")
     m2 = re.search(r'[Yy]ou, Jonny, Chloe and (\d+) friends?', t)
