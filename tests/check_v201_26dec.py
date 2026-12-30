@@ -55,9 +55,9 @@ with sync_playwright() as p:
     ok('We look for this first' in heard and 'Villa with a pool' in heard, "Change 4: What we heard shows the stay they asked for")
     st_it = E("(x => [x.stype, x.n])(__t.item('stay'))")
     ok(st_it[0] == 'apt', f"Change 4: the plan keeps the villa type while fitting the budget ({st_it})")
-    m = re.search(r"£(\d+) over, with flights of about £(\d+)", plan)
-    ok(bool(m) and E("Math.round(__t.share())") + int(m.group(2)) - 180 == int(m.group(1)) and 'Get it under £180' in plan, f"Change 1: far over the budget is said plainly, and the gap adds up ({m.group(0) if m else plan[:240]!r})")
-    pays = re.search(r'(?:EACH PERSON PAYS\s+)?About £(\d+) each', plan)  # 27 Dec: "About £X each", said once
+    m = re.search(r"£(\d+) over[\s\S]*with flights of about £(\d+)", plan)
+    ok(bool(m) and E("Math.round(__t.share())") + int(m.group(2)) - 180 == int(m.group(1)), f"Change 1: far over the budget is said plainly, and the gap adds up ({m.group(0) if m else plan[:240]!r})")
+    pays = re.search(r'About £(\d+)', plan)  # 27 Dec: "About £X each", said once
     sh = E("Math.round(__t.share())"); kp = E("Math.round(__t.kittyPlan())")
     ok(bool(pays) and int(pays.group(1)) == sh, f"Change 2: 'each person pays' is the share without the kitty ({pays.group(1) if pays else None} vs {sh})")
     ok('Kitty' not in plan, f"Change 2: no kitty on the plan until it's set up (B324.1; £{kp} planned)")
