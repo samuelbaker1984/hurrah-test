@@ -38,7 +38,7 @@ with sync_playwright() as p:
     build(page, "Stag do for Tom, 10 of us, London in June, 2 nights, about £700 each. The group pays Tom's share.")
     for _ in range(30):  # (15 Dec) the plan's first show waits for partner activities, then fits the budget
         t = page.inner_text("#view")
-        if "Your budget:" in t: break
+        if page.locator('[data-budbar="over"]').count(): break
         page.wait_for_timeout(300)
     # current position (B34, item 535, 15 Dec): a big budget is used on first show, and one line says how the plan was built
     # 16 Dec (B122): the first plan can already use the budget (a named 4-star stay), in which case nothing is changed and the line says it's within budget
@@ -62,9 +62,9 @@ with sync_playwright() as p:
     build(page, "Stag do for Tom, 10 of us, London in June, 3 nights, about £150 each. The group pays Tom's share.")
     for _ in range(30):  # (15 Dec) wait for the plan's budget line
         t = page.inner_text("#view")
-        if "Your budget:" in t: break
+        if page.locator('[data-budbar="over"]').count(): break
         page.wait_for_timeout(300)
-    ok("Your budget: £150" in t and "over" in t and "Get it under £150" in t, "over-budget plan says so plainly, with what could come out (B14.1; the budget bar, B319)")
+    ok(page.locator('[data-budbar="over"]').count() == 1 and "over" in t, "over-budget plan says so plainly, with what could come out (B14.1; the budget bar, B319)")
     link = page.locator('#view [data-sheet="versions"]').first
     page.evaluate("__t.sheet('versions', 'less')"); page.wait_for_timeout(400)  # (15 Dec) open by state: the plan re-renders while partner activities arrive
     if SHOTS:

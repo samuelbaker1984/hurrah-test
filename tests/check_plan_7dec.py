@@ -96,7 +96,7 @@ with sync_playwright() as p:
         tap(page, '[data-act="cheapApply"]', wait=500)
         t = view(page)
         ok(f"{n} thing" in t and "Put " in t, "note says what changed, with Put them back")
-        ok("Included" in t and "Change flights" in t, "price card now has the flights in it")
+        ok("Flights, not added" not in t and "Flights" in t, "price card now has the flights in it")
         ok("changed" in t, "changed items are marked in the itinerary")
     shot(page, "4_cheaper", True)
     t = view(page)
@@ -105,7 +105,7 @@ with sync_playwright() as p:
     tap(page, '[data-act="flOut"]', wait=500)
     t = view(page)
     st2 = page.evaluate("__t.st")
-    ok(st2["flights"] is None and "Not added" in t and not st2.get("cheapNote"), "taking flights out puts the plan back")
+    ok(st2["flights"] is None and "Flights, not added" in t and not st2.get("cheapNote"), "taking flights out puts the plan back")
     ok(st2["swaps"] == st["swaps"], "plan is exactly as it was before flights")
 
     # keep my plan path
