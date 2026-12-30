@@ -64,7 +64,7 @@ with sync_playwright() as p:
     if part('dates'):
         for w in (320, 360, 390):
             b, page, errs = page0(p, w=w, h=800); E = page.evaluate; E("(() => { __t.ACT.timeTo(1); const s = __t.st; s.signed = false; s.preDates = true; s.date = __t.pollList()[0]; s.times = {arr: '14:30', dep: '11:00'}; s.timesGrp = {arr: true, dep: true}; __t.sheet('agreed'); })()"); page.wait_for_timeout(300)
-            r = E("[...document.querySelectorAll('.sheet .tfield')].map(e => [e.textContent, e.scrollWidth <= e.clientWidth])"); ok(len(r) == 2 and all(x[1] for x in r) and all(('About' in x[0]) == (w >= 350) for x in r), f"6: at {w} wide the times fit ({r})"); ok(not errs, f"no page errors ({errs[:2]})"); b.close()
+            r = E("[...document.querySelectorAll('.sheet .tfield')].map(e => [e.textContent, e.scrollWidth <= e.clientWidth])"); ok(len(r) == 2 and all(x[1] for x in r) and all(('About' in x[0]) == (w >= 375) for x in r), f"6: at {w} wide the times fit ({r})"); ok(not errs, f"no page errors ({errs[:2]})"); b.close()
     if part('note'):
         b, page, errs, asked = build(p, "Stag do for Tom in Cardiff, 8 of us, May 2027, 2 nights, £400 each. Go-karting.", PR=KART, w=320); E = page.evaluate; E("(() => { const s = __t.st; s.d.hi = Math.round(__t.share() * 1.7); s.d.lo = null; __t.render(); })()"); page.wait_for_timeout(150)
         v = page.inner_text('[data-pricecard]'); ok('Nothing dearer' in E("__t.budgetLine()") and 'Nothing dearer' not in v, f"7: the note isn't on the price card ({J(v)[-80:]})"); page.locator('[data-budbar="spare"]').click(); page.wait_for_timeout(250)
