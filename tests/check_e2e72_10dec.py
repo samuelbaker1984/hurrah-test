@@ -46,7 +46,7 @@ with sync_playwright() as p:
     ok(gt.startswith(f"{going} going · {len(mb)} maybe") and gt in v, f"Group: the same words as Home and Plan, 'N going · M maybe…' (Samuel, 22 Dec test A4) ({gt})")
     page.evaluate("__t.tabTo('home')"); page.wait_for_timeout(250)
     v = T(page)
-    ok(v.count(f"{going} going · {len(mb)} maybe") >= 1, f"Home: '{going} going · {len(mb)} maybe…'")
+    ok(f"{len(mb)} maybe" in v and f"{going} of " in v, f"Home: '{going} of N are going', '{len(mb)} maybe' (B332.10)")
     page.evaluate("__t.go('lock')"); page.wait_for_timeout(250)
     v = T(page)
     m0 = re.search(r'(\d+) going\b.*?Each person pays\s+£([\d,]+)', v, re.S)  # night run 26 Dec (L3): Lock leads with "12 going · about £X each · deposit …"

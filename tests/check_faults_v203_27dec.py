@@ -127,7 +127,7 @@ with sync_playwright() as p:
     E("__t.st.signed = true; __t.go('datesQ'); __t.ACT.datesYes()"); page.wait_for_timeout(200)
     page.fill('#fixDate', '2028-05-05'); E("document.getElementById('fixDep').value = '2028-05-07'"); page.fill('#fixArrT', '15:30'); page.fill('#fixDepT', '19:00'); E("__t.ACT.datesSet()"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
-    ok('Arriving Fri 5 May, leaving Sun 7 May' in v, f"9: agreed 5 to 7 May 2028: Invite says Friday to Sunday ({[l for l in v.split(chr(10)) if 'Arriving' in l]})")
+    ok('Fri 5 – Sun 7 May' in v, f"9: agreed 5 to 7 May 2028: Invite says Friday to Sunday ({[l for l in v.split(chr(10)) if 'Arriving' in l]})")
     ok(not errs, f"9: no page errors {errs[:2]}")
     b.close()
 print('\nALL PASSED' if not FAILS else f'FAILED: {FAILS}')

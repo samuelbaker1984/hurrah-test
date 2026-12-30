@@ -26,10 +26,10 @@ with sync_playwright() as p:
     tap(page, '#buildBtn', wait=1500)
     if page.locator('[data-act="honPick"]').count(): tap(page, '[data-act="honPick"][data-arg="0"]')
     v = page.inner_text('#view')
-    ok(v.count('Including flights?') == 1 and v.count('Where are you flying from') == 0, "B85/B248: page 2 asks once whether the budget includes flights, and not the airport")
+    ok(v.count('With flights?') == 1 and v.count('Where are you flying from') == 0, "B85/B248: page 2 asks once whether the budget includes flights, and not the airport")
     tap(page, '#view [data-act="budFl"][data-arg="in"]', wait=300)
     v = page.inner_text('#view')
-    ok('Including flights?' not in v and 'Where are you flying from' not in v and 'with flights' in v, "B85: once answered on page 2, nothing more is asked")
+    ok('With flights?' not in v and 'Where are you flying from' not in v and 'with flights' in v, "B85: once answered on page 2, nothing more is asked")
     ok('Magaluf, Majorca' in v, "B82: page 2 shows Magaluf, with its island (B311, 29 Dec)")
     for typed in ['Benidorm', 'Sant Antoni de Portmany', 'Magaluf']:
         tap(page, '#view [data-sheet="editchip"][data-arg="where|0"]', wait=400)

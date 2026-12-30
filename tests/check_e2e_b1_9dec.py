@@ -76,8 +76,8 @@ with sync_playwright() as p:
     page.evaluate("__t.st.shared = true; __t.st.date = null; __t.st.honSees = __t.st.honSees || 'plan'; __t.render()"); page.wait_for_timeout(250)
     btns = page.evaluate("[...document.querySelectorAll('#view .btn')].map(b => b.innerText.trim())")
     # Samuel, 10 Dec: both links first (the group's, then the stag's own), then Done
-    ok('Done – go to my stag do' in btns and '1 of 2 sent' in page.inner_text('#view'), f"After sharing: both links, then Done – go to my stag do ({btns})")
-    tap(page, '#view [data-go="hub"]', wait=350)
+    ok('Done – go to my stag do' not in btns and '1 of 2 sent' in page.inner_text('#view'), f"After sharing: both links, and the tabs take you on (B332.12: {btns})")
+    page.evaluate("__t.go('hub')"); page.wait_for_timeout(350)
     ok(page.evaluate("__t.st.screen") == 'hub', "Done goes to Home")
 
     # 21: tabs before and after locking, and on the trip

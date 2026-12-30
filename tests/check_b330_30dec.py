@@ -113,7 +113,7 @@ with sync_playwright() as p:
             for _ in range(60):
                 if screen(page) == 'playback': break
                 page.wait_for_timeout(250)
-            ml = page.locator('[data-mline]'); hs = [ml.nth(i).bounding_box()['height'] for i in range(ml.count())]; ok(ml.count() == E("__t.st.d.must.length") and all(x < 62 for x in hs), f"7: {w}: What we heard has one line per must-do ({hs})"); ok(E("document.documentElement.scrollWidth") <= w and not errs, f"7: nothing wider than {w} ({errs[:2]})"); b.close()
+            (page.locator('[data-mfold]').click(), page.wait_for_timeout(150)) if page.locator('[data-mfold]').count() else None; ml = page.locator('[data-mline]'); hs = [ml.nth(i).bounding_box()['height'] for i in range(ml.count())]; ok(ml.count() == E("__t.st.d.must.length") and all(x < 62 for x in hs), f"7: {w}: What we heard has one line per must-do ({hs})"); ok(E("document.documentElement.scrollWidth") <= w and not errs, f"7: nothing wider than {w} ({errs[:2]})"); b.close()
     if part('8'):
         def heard(p, brief):
             b, page, errs = page0(p, w=360, h=800); page.click('[data-go="brief"]'); page.fill('#notes', brief); page.wait_for_timeout(400); tap(page, '#buildBtn', wait=900)
@@ -148,7 +148,7 @@ with sync_playwright() as p:
             b, page, errs, E = fresh(p, 2, w); E("([h, f]) => { const s = __t.st; s.d.type = h; s.honPays = f; s.d.min = null; s.d.total = false; s.d.incl = false; s.d.lo = null; s.date = null; s.poll = s.poll || __t.pollList(); __t.render(); }", [hon, fr]); x = E(PX, 0)
             for d, lab in ((1.02, '2% over'), (1.2, '20% over')):
                 E("b => { __t.st.d.hi = b; __t.st.sheet = null; __t.render(); }", round(x['each'] / d)); E("w => __t.ACT.tryDate(w)", x['w']); page.wait_for_timeout(200); c = page.locator('[data-wkover]').count(); ok(c == (1 if d > 1.05 else 0), f"15 {hon} {w}: {lab}: {'warns' if d > 1.05 else 'no warning'} ({c})")
-            y = E(PX, 0); t = S(page); ok(f"£{y['over']} each over budget" in t, f"15: how much over ({y['over']})")
+            y = E(PX, 0); t = S(page); ok(f"£{y['over']} each over" in t, f"15: how much over ({y['over']})")
             for hi, want in ((round((y['all'] + y['each']) / 2 / 1.05) if y['all'] < y['each'] else None, 'split fewer ways'), (max(1, round(y['all'] / 1.3)), 'even if all')):
                 if not hi: continue
                 E("b => { __t.st.d.hi = b; __t.render(); }", hi); z = E(PX, 0); t = S(page); 

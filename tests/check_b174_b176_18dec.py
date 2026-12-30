@@ -26,8 +26,8 @@ with sync_playwright() as p:
     ok(E("__t.st.d.nights") == 2 and E("__t.st.times.arr") == '15:30' and E("__t.st.times.dep") == '19:00', f"B254: nights from the two days, and the arrival and leaving times kept ({E('__t.st.d.nights')}, {E('JSON.stringify(__t.st.times)')})")
     t = page.inner_text('#view')
     ok(E("__t.st.screen") == 'invite' and E("!!__t.st.date") and E("__t.st.datesFixed") is True, f"B175: straight to Invite with the dates set ({E('__t.st.screen')}, {E('__t.st.date')})")
-    ok(re.search(r'Arriving \w{3} \d+ \w{3}, leaving \w{3} \d+ \w{3}', t) and 'in the group, including you' in t and 'no vote' in t, f"B175: Invite shows the exact dates and the number in the group ({t[:200]})")
-    ok('Send 2 links' in t and 'Your friends' in t, "B175: the two links as now")
+    ok(re.search(r'\w{3} \d+( \w+)? – \w{3} \d+ \w+', t) and re.search(r'Your \d+ friends', t) and 'vote' not in t.lower(), f"B175: Invite shows the exact dates and the number in the group ({t[:200]})")
+    ok('Send 2 links' in t and re.search(r'Your \d+ friends', t), "B175: the two links as now")
     ok(E("__t.st.poll.length") == 1, "B175: one weekend only, so friends just say if they're in")
     # page 2's fixed date answers yes already
     E("(() => { __t.st.date = null; __t.st.datesFixed = true; __t.st.d.day = 11; __t.st.d.month = 'June'; })()")
@@ -74,7 +74,7 @@ with sync_playwright() as p:
     ok(c1['going'] == c0['going'] and c1['pay'] == c0['pay'], f"B196: still {c0['going']} going and {c0['pay']} paying after Yes ({c1})")
     ok(each1 == each0, f"B196: the price each is the same before and after Yes (£{each0} → £{each1})")
     t = page.inner_text('#view')
-    ok('8 people' in t and '10 going' not in t, "rec 4 (25 Dec): Invite counts the friends to ask, and never 10 going (going = said yes)")
+    ok(re.search(r'Your 8 friends', t) and '10 going' not in t, "rec 4 (25 Dec): Invite counts the friends to ask, and never 10 going (going = said yes)")
     ok('Who’s answered' not in t and 'of them are going' not in t, "B256: Invite has no 'Who's answered' until the list is locked")
     money = f"£{each0:,}"
     for tab, nm in [('home', 'Home'), ('itin', 'Plan'), ('group', 'Group'), ('money', 'Money')]:

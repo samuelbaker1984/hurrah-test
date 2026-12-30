@@ -45,9 +45,9 @@ with sync_playwright() as p:
     v = page.inner_text('#view')
     hon = page.evaluate("__t.st.d.name")
     # screens review (27 Dec): one card for everyone else, then his own card
-    i1, i2, i3 = v.find('Your friends'), v.find(f'{hon}\n'), v.find('Who’s answered')
+    i1, i2, i3 = v.find(' friends\n'), v.find(f'{hon}\n'), v.find('Who’s answered')
     ok(0 <= i1 < i2 and i3 == -1, f"Invite: the group's link, then {hon}'s own link; who's answered only once the list is locked (B256) ({i1}, {i2}, {i3})")
-    ok(page.locator('#view [data-lkrow]').count() == 2 and page.locator('#view [data-act="share"], #view [data-sheet="orgNameAsk"]').count() >= 1 and ('Sees ' in v or 'Choose what to show' in v or 'Just the dates' in v), "Invite: each link says who it's for, with its own button (B225: what he sees is asked first)")
+    ok(page.locator('#view [data-lkrow]').count() == 2 and page.locator('#view [data-act="share"], #view [data-sheet="orgNameAsk"]').count() >= 1 and ('Sees ' in v or 'Not chosen yet' in v or 'Just the dates' in v), "Invite: each link says who it's for, with its own button (B225: what he sees is asked first)")
     # 4. the brief's chips
     page.evaluate("__t.ACT.restart && __t.ACT.restart()"); page.wait_for_timeout(300)
     page.evaluate("__t.st.sheet = null; __t.go('brief')"); page.wait_for_timeout(300)

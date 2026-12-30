@@ -45,7 +45,7 @@ with sync_playwright() as p:
     ok('Send 2 links' in v and f"\n{hon}\n" in v, "The invite screen has his own link, in his own card")
     page.evaluate("(() => { window.__shared = []; navigator.share = async d => { window.__shared.push(d.text); }; return true; })()")
     # B225 (19 Dec): what he sees is asked here first; until then his link shows only the dates and can't be sent
-    ok('Choose what to show' in page.inner_text('#view') and page.locator('#view [data-act="shareHon"]').count() == 0 and page.evaluate("__t.honDatesOnly()"), "B225: Invite asks what he sees first; until then only the dates, and no send button")
+    ok('Not chosen yet' in page.inner_text('#view') and page.locator('#view [data-act="shareHon"]').count() == 0 and page.evaluate("__t.honDatesOnly()"), "B225: Invite asks what he sees first; until then only the dates, and no send button")
     page.evaluate("__t.ACT.honSees ? __t.ACT.honSees('plan') : 0; __t.st.honSees = 'plan'; __t.st.sheet = null; __t.render()"); page.wait_for_timeout(200)
     page.click('#view [data-act="shareHon"]'); page.wait_for_timeout(300)
     ok(page.evaluate("window.__shared.length") == 0, "No saved link yet: nothing shared (the app says to check the connection)")

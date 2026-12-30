@@ -29,9 +29,9 @@ with sync_playwright() as p:
     E("__t.go('invite')"); page.wait_for_timeout(300)
     while page.locator('#view [data-act="nfDrop"]').count(): page.locator('#view [data-act="nfDrop"]').first.click(); page.wait_for_timeout(200)  # B330.4: what we couldn't find is settled first
     v = page.inner_text('#view')
-    ok('Just the dates, from your brief' in v and E("__t.st.honSees") == 'dates', "B230: Invite shows Just the dates, picked from the brief (the choice is one line with Change, 27 Dec)")
+    ok('Just the dates' in v and E("__t.st.honSees") == 'dates', "B230: Invite shows Just the dates, picked from the brief (the choice is one line with Change, 27 Dec)")
     E("__t.st.honSees = undefined; __t.render()"); page.wait_for_timeout(200)
-    ok('Choose what to show' in page.inner_text('#view') and page.locator('#view [data-act="shareHon"]').count() == 0 and E("__t.invitePublic('hon').planHidden") is True, "B225: unanswered: asked on Invite, his link shows only the dates, no send button yet")
+    ok('Not chosen yet' in page.inner_text('#view') and page.locator('#view [data-act="shareHon"]').count() == 0 and E("__t.invitePublic('hon').planHidden") is True, "B225: unanswered: asked on Invite, his link shows only the dates, no send button yet")
     page.click('#view [data-sheet="honAsk"] >> nth=0'); page.wait_for_timeout(200); page.click('.sheet [data-arg="some"]'); page.wait_for_timeout(200); page.locator('.sheet [data-act="surpTog"]').first.click(); page.wait_for_timeout(150); page.locator('.sheet .sfoot .btn').click(); page.wait_for_timeout(200)
     ok(E("__t.st.honSees") == 'plan' and page.locator('#view [data-act="shareHon"]').count() == 1 and not E("__t.honDatesOnly()"), "B225: once answered, the send button shows")
     ok(E("__t.surpriseSaid()") and not E("(() => { const o = __t.st.notes; __t.st.notes = 'Stag do in Bath, a few surprises on the night'; const r = __t.surpriseSaid(); __t.st.notes = o; return r; })()"), "B230: 'a few surprises on the night' isn't a surprise stag")

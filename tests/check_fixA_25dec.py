@@ -75,7 +75,7 @@ with sync_playwright() as p:
     ok(re.search(rf'{yes} going\s+(?:Deposit|One payment)[^£]*£[\d,.]+.*?Each person pays\s+£[\d,.]+', v, re.S), f"4: Lock counts the {yes} who said yes, with the deposit (L3)")
     E("__t.sheet('lockHow')"); page.wait_for_timeout(150); lw = ' '.join(page.locator('#lockWhat').all_inner_texts()); E("__t.st.sheet = null; __t.render()")  # 29 Dec: in How it's worked out
     m = re.search(rf'If all {plan} came: about £([\d,]+) each', lw)
-    ok((m and int(m.group(1).replace(',', '')) == each) or re.search(r'With \d+ going: about £', lw), f"4: Lock's 'if all {plan} came' is the planned group's price (£{each}; {m and m.group(0)})")
+    ok('came: about' not in lw and not re.search(r'With \d+ going: about', lw), "4: Lock's sheet has no extra line about other numbers (B332.11; the price if all come is on Confirm)")
     ok(page.locator('#lockNow').count() == 1 and f"{yes} going" in v, "4: Lock says what locking now counts")
     E("__t.tabTo('home')"); page.wait_for_timeout(300)
     hv = page.inner_text('#view')
