@@ -47,7 +47,7 @@ with sync_playwright() as p:
     page.click('[data-act="toPlan"]')
     page.wait_for_timeout(500)
     ok(screen(page) == 'flights', f"A: travel step shown ({screen(page)})")
-    page.locator('[data-act="flLater"]').first.click()
+    page.locator('[data-act="flLater"], [data-act="flBuild"]').first.click()
     page.wait_for_timeout(600)
     for _ in range(80):
         if screen(page) == 'plan':

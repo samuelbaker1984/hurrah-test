@@ -70,8 +70,8 @@ with sync_playwright() as p:
     if page.locator('[data-act="honPick"]').count():
         tap(page, '[data-act="honPick"][data-arg="0"]')
     tap(page, '[data-act="toPlan"]', wait=600)
-    if page.locator('[data-act="flLater"]').count():
-        tap(page, '[data-act="flLater"]', wait=1200)
+    if page.locator('[data-act="flLater"], [data-act="flBuild"]').count():
+        tap(page, '[data-act="flLater"], [data-act="flBuild"]', wait=1200)
     its = page.evaluate("__t.DAYS().flatMap((d, di) => __t.dayItems(di).map(([k, it]) => [it.n, !!it.must, !!it.nf, it.s || '']))")
     musts = [x for x in its if x[1]]
     ok(any(x[0] == 'Wine tasting' and x[2] for x in musts), f"384: Wine tasting is on the plan as not found yet ({musts})")

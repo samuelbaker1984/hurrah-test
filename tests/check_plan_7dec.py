@@ -43,7 +43,7 @@ with sync_playwright() as p:
     tap(page, '[data-act="toPlan"]', wait=600)
     t = view(page)
     ok("Add flights later" in t and "We’re not flying" in t, "flights step: Add flights later and We're not flying as small links (27 Dec: no footnote)")
-    tap(page, '[data-act="flLater"]', wait=600)
+    tap(page, '[data-act="flLater"], [data-act="flBuild"]', wait=600)
     for _ in range(40):
         if page.locator('[data-act="save"]').count():
             break

@@ -104,8 +104,8 @@ def build(page, brief, log):
         answer(); tap(page, '[data-act="toPlan"]', wait=800)
     if page.locator('[data-act="travelPick"][data-arg="train"]').count():
         tap(page, '[data-act="travelPick"][data-arg="train"]', wait=800)
-    if page.locator('[data-act="flLater"]').count():
-        tap(page, '[data-act="flLater"]', wait=800)
+    if page.locator('[data-act="flLater"], [data-act="flBuild"]').count():
+        tap(page, '[data-act="flLater"], [data-act="flBuild"]', wait=800)
     t0 = time.time()
     while time.time() - t0 < 120 and E("__t.st.screen") != 'plan':
         page.wait_for_timeout(500)
@@ -230,8 +230,8 @@ if __name__ == '__main__':
                     E("__t.st.sheet = null; __t.st.screen = 'playback'; __t.render()"); page.wait_for_timeout(800)
                     E("__t.ACT.whenNights(3)"); page.wait_for_timeout(500)
                     tap(page, '[data-act="toPlan"]', wait=800)
-                    if page.locator('[data-act="flLater"]').count():
-                        tap(page, '[data-act="flLater"]', wait=800)
+                    if page.locator('[data-act="flLater"], [data-act="flBuild"]').count():
+                        tap(page, '[data-act="flLater"], [data-act="flBuild"]', wait=800)
                     t0 = time.time()
                     while time.time() - t0 < 120 and E("__t.st.screen") != 'plan':
                         page.wait_for_timeout(500)

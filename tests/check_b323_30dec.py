@@ -36,13 +36,13 @@ def build(p, brief, agreed=None, PR=A, travel='Train', w=360, places=None):
     for sel in ('[data-act="whereOk"]', '[data-act="budNone"]'):
         if page.locator(sel).count(): page.locator(sel).first.click(); page.wait_for_timeout(250)
     if agreed:
-        page.locator('[data-agreed] button', has_text='Yes, add them').click(); page.wait_for_timeout(250)
+        page.locator('[data-agreed] button', has_text='Add them').click(); page.wait_for_timeout(250)
         for k, v in agreed.items(): page.fill('#' + k, v)
         page.click('.sheet >> text=Use these dates'); page.wait_for_timeout(300)
     elif page.locator('[data-agreed] button', has_text='Not yet').count(): page.locator('[data-agreed] button', has_text='Not yet').first.click(); page.wait_for_timeout(200)
     page.click('[data-act="toPlan"]'); page.wait_for_timeout(600)
     if page.locator('.sheet [data-act="travelPick"]').count(): page.locator('.sheet [data-act="travelPick"]', has_text=travel).first.click(); page.wait_for_timeout(600)
-    if screen(page) == 'flights': page.locator('[data-act="flLater"]').first.click()
+    if screen(page) == 'flights': page.locator('[data-act="flLater"], [data-act="flBuild"]').first.click()
     for _ in range(100):
         if screen(page) == 'plan': break
         page.wait_for_timeout(400)
@@ -83,20 +83,16 @@ with sync_playwright() as p:
         for x in ('7–10 May', '14–17 May'): tap(page, f'[data-act="pollTog"][data-arg="{x}"]', wait=200)
         tap(page, '[data-act="sendPoll"]', wait=600); E("__t.ACT.share()"); page.wait_for_timeout(300); E("(() => { __t.st.sheet = null; __t.render() })()"); E("__t.ACT.ff('answers')"); page.wait_for_timeout(200); E("__t.ACT.ffGo()"); page.wait_for_timeout(500); E("__t.go('results')"); page.wait_for_timeout(300)
         page.locator('#view [data-act="tryDate"][data-arg="14–17 May"], #view [data-act="tryDate"]').first.click(); page.wait_for_timeout(500); s = J(page.inner_text('.sheet')) if page.locator('.sheet').count() else ''
-        for _ in range(3):
-            z = page.locator('.sheet [data-act]').filter(has_text='onfirm')
-            if not z.count(): break
-            if 'answered yet' in page.inner_text('.sheet'): s = J(page.inner_text('.sheet'))
-            z.first.click(); page.wait_for_timeout(800)
+        page.click('.sheet [data-act="confirmDate"]'); page.wait_for_timeout(800)
         page.wait_for_timeout(3500); v = J(page.inner_text('#view')); ok(screen(page) == 'dchk' and 'Swap it' in v and 'Indoor Karting Race Night' in v, f"15: the alternatives are asked about, and Swap it appears ({v[:420]})")
-        ifm = re.search(r'If all (\d+) come \| About (£\d+)', s); nx = re.search(r'The plan \| About (£\d+) each( if all \d+ come)?', v); ok(bool(ifm and nx and nx.group(2) and ifm.group(2) == nx.group(1)), f"18: both screens give the price if all come ({ifm and ifm.group(0)}; {nx and nx.group(0)})")
+        pm = re.search(r'Each person pays \| About (£\d+)', s); nx = re.search(r'Each, with (\d+) going \|(?: plus flights[^|]*\|)?(?: £\d+ \|)* ?(£\d+)', v); gm = re.search(r'Going \| (\d+) people', s); share = E("Math.round(__t.share())"); ok(bool(pm and gm and nx and nx.group(1) == gm.group(1) and pm.group(1) == f'£{share}' and f'£{share}' in v[nx.start():]), f"18, B330.15: the confirm pop-up and the next screen give the same price for those going ({pm and pm.group(0)}; {v[nx.start():nx.end() + 20] if nx else v[-200:]}; {share})")
         snap = E("JSON.stringify(__t.st)"); bad = E("__t.dIssues().bad.map(b => [b.it.n0 || b.it.n, b.to, !!b.sw])"); print('   ', bad)
-        for _ in range(5):
-            q = page.locator('[data-dbad] button', has_text='Keep it')
-            if not q.count(): break
-            q.first.click(); page.wait_for_timeout(400)
+        q = page.locator('[data-dbad] button', has_text='Keep it')
+        for z in range(q.count()): q.nth(z).click(); page.wait_for_timeout(300)
+        ok(E("JSON.stringify(__t.dIssues().bad.length)") == str(len(bad)), "B326.15: nothing changes until Save")
+        page.click('[data-act="dSave"]'); page.wait_for_timeout(500); E("(() => { __t.st.sheet = null; __t.st.dThen = 'plan'; __t.st.screen = 'dchk'; __t.render(); })()"); page.wait_for_timeout(300)
         v = J(page.inner_text('#view')); ok('They all run' not in v and 'You’re keeping' in v, f"17: what you keep isn't counted as running ({v[:200]})"); E("__t.go('plan')"); page.wait_for_timeout(500); v = page.inner_text('#view'); ok('not running on' in v.lower(), "17: and the plan says so"); E("s => { __t.st = JSON.parse(s); __t.render(); }", snap); page.wait_for_timeout(400)
-        q = page.locator('[data-dbad] button', has_text='Swap it'); q.first.click(); page.wait_for_timeout(800); r = [x for x in E(ITEMS) if 'Karting' in x['t']]; ok(len(r) == 1 and r[0]['t'] == 'Cardiff Indoor Karting Race Night' and r[0]['runs'] == 'Runs on Saturday 15 May', f"15: Swap it puts it in, on a day it runs ({r})"); ok(not errs, f"no page errors ({errs[:2]})"); b.close()
+        q = page.locator('[data-dbad] button', has_text='Swap it'); q.first.click(); page.wait_for_timeout(300); page.click('[data-act="dSave"]'); page.wait_for_timeout(800); r = [x for x in E(ITEMS) if 'Karting' in x['t']]; ok(len(r) == 1 and r[0]['t'] == 'Cardiff Indoor Karting Race Night' and r[0]['runs'] == 'Runs on Saturday 15 May', f"15: Swap it puts it in, on a day it runs ({r})"); ok(not errs, f"no page errors ({errs[:2]})"); b.close()
         # 16: it runs, but only on the arrival day, which is full
         r_ = None; b, page, errs, asked = build(p, BR, agreed={'fixDate': '2027-05-14', 'fixDep': '2027-05-17'}); E = page.evaluate
         L = E(ITEMS); mu = [x for x in L if x['must'] and x['t']]; ok(mu and all(x['runs'] for x in mu) and all('Runs on' in E("k => { const [, it] = __t.allItems().find(z => z[0] === k); return __t.rowSub(k, it); }", x['k']) for x in mu), f"12: a must-do's row says the day it runs ({[(x['n'], x['runs']) for x in mu]})")

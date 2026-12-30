@@ -166,7 +166,7 @@ with sync_playwright() as p:
         tap(pg, '[data-go="brief"]'); pg.fill("#notes", brief); tap(pg, "#buildBtn", wait=1500)
         if pg.locator('[data-act="honPick"]').count(): tap(pg, '[data-act="honPick"][data-arg="0"]')
         tap(pg, '[data-act="toPlan"]', wait=600)
-        if pg.locator('[data-act="flLater"]').count(): tap(pg, '[data-act="flLater"]', wait=1500)
+        if pg.locator('[data-act="flLater"], [data-act="flBuild"]').count(): tap(pg, '[data-act="flLater"], [data-act="flBuild"]', wait=1500)
         for _ in range(40):
             if pg.evaluate("__t.st.screen") == 'plan' and pg.locator('#sec-stay').count(): break
             pg.wait_for_timeout(300)

@@ -38,8 +38,8 @@ with sync_playwright() as p:
             break
         if page.locator('[data-act="travelPick"][data-arg="train"]').count():  # UK trips ask how everyone's getting there first (v74 test 383)
             tap(page, '[data-act="travelPick"][data-arg="train"]', wait=600)
-        if page.locator('[data-act="flLater"]').count():
-            tap(page, '[data-act="flLater"]', wait=600)
+        if page.locator('[data-act="flLater"], [data-act="flBuild"]').count():
+            tap(page, '[data-act="flLater"], [data-act="flBuild"]', wait=600)
         page.wait_for_timeout(500)
     musts = page.evaluate("__t.DAYS().map((d, di) => __t.dayItems(di).filter(([k, it]) => it.must).length)")
     print('   must-dos per day:', musts)

@@ -25,7 +25,7 @@ with sync_playwright() as p:
     tap(page, '#buildBtn', wait=1500)
     if page.locator('[data-act="honPick"]').count(): tap(page, '[data-act="honPick"][data-arg="0"]')
     tap(page, '[data-act="toPlan"]', wait=600)
-    if page.locator('[data-act="flLater"]').count(): tap(page, '[data-act="flLater"]', wait=600)
+    if page.locator('[data-act="flLater"], [data-act="flBuild"]').count(): tap(page, '[data-act="flLater"], [data-act="flBuild"]', wait=600)
     for _ in range(60):
         if E("__t.st.screen") == 'plan' and page.locator('#sec-stay').count(): break
         page.wait_for_timeout(300)

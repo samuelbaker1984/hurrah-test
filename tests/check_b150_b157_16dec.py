@@ -67,7 +67,7 @@ with sync_playwright() as p:
     two = a['pct']
     E("__t.st.sheet = null; __t.st.screen = 'playback'; __t.render()"); page.wait_for_timeout(500); E("__t.ACT.whenNights(3)"); page.wait_for_timeout(300)
     page.locator('[data-act="toPlan"]').first.click(); page.wait_for_timeout(600)
-    if page.locator('[data-act="flLater"]').count(): page.locator('[data-act="flLater"]').first.click()
+    if page.locator('[data-act="flLater"], [data-act="flBuild"]').count(): page.locator('[data-act="flLater"], [data-act="flBuild"]').first.click()
     for _ in range(60):
         if E("__t.st.screen") == 'plan': break
         page.wait_for_timeout(300)

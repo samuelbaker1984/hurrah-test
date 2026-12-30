@@ -22,7 +22,7 @@ def run(p, answer):
     page.evaluate("(() => { const d = __t.st.d; d.where = \"Playa d'en Bossa\"; d.country = 'Spain'; d.cityGuess = false; d.whereOk = true; d.whereNew = true; d.whereFound = null; d.uk = false; __t.render(); })()")
     page.wait_for_timeout(300)
     tap(page, '[data-act="toPlan"]', wait=600)
-    if page.locator('[data-act="flLater"]').count(): tap(page, '[data-act="flLater"]', wait=600)
+    if page.locator('[data-act="flLater"], [data-act="flBuild"]').count(): tap(page, '[data-act="flLater"], [data-act="flBuild"]', wait=600)
     seen_err = False; page.srchmax = 0
     for _ in range(200):
         page.srchmax = max(page.srchmax, page.evaluate("__t.st.srch || 0"))
