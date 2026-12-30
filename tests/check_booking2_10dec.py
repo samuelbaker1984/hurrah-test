@@ -105,11 +105,11 @@ with sync_playwright() as p:
     st = page.evaluate("Object.fromEntries(Object.entries(__t.st.bk).map(([k, b]) => [k, b.s]))")
     ok('quad' not in st and 'stay' not in st and st.get('dinner') == 'noreply', f"Suppliers emailed only where no partner books it ({st})")
     page.evaluate("__t.tabTo('itin'); __t.ACT.itDay(1)"); page.wait_for_timeout(400)
-    q = card_of(page, 'Quad biking')
+    q = card_of(page, 'Quad biking') or card_of(page, 'FUN Quad Mallorca')  # B323.2: the pick is kept when the plan is put together again
     d = card_of(page, 'Dinner')
     ok(q and 'replied' not in q.lower() and 'No reply' not in q, f"Quad biking's row: nothing about replies ({q[:100]!r})")  # night run 26 Dec (L2): one line per item; how it's booked is on its page
     ok('No reply' in (d or ''), f"Dinner's row: No reply ({(d or '')[:80]!r})")
-    fs = page.evaluate("""(() => { const c = [...document.querySelectorAll('#view [data-sheet="itItem"]')].find(e => e.innerText.includes('Quad biking')); const t = c && c.querySelector('.d'); return t ? t.innerText.replace(/\\n/g, ' ') : null; })()""")
+    fs = page.evaluate("""(() => { const c = [...document.querySelectorAll('#view [data-sheet="itItem"]')].find(e => /Quad (?:biking|Mallorca)/.test(e.innerText)); const t = c && c.querySelector('.d'); return t ? t.innerText.replace(/\\n/g, ' ') : null; })()""")
     ok(fs and fs.startswith('About 10:00'), f"The row starts with the time, About 10:00 ({fs})")
     page.evaluate("__t.ACT.itDay(0)"); page.wait_for_timeout(300)
     s0 = card_of(page, 'Villa Sa Roca') or card_of(page, page.evaluate("__t.item('stay').n"))
