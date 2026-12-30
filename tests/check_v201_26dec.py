@@ -60,7 +60,7 @@ with sync_playwright() as p:
     pays = re.search(r'(?:EACH PERSON PAYS\s+)?About £(\d+) each', plan)  # 27 Dec: "About £X each", said once
     sh = E("Math.round(__t.share())"); kp = E("Math.round(__t.kittyPlan())")
     ok(bool(pays) and int(pays.group(1)) == sh, f"Change 2: 'each person pays' is the share without the kitty ({pays.group(1) if pays else None} vs {sh})")
-    ok(kp > 0 and re.search(rf'Kitty\s+\+£{kp}\s+Optional', plan), f"Change 2: the kitty is its own box, optional (£{kp})")
+    ok('Kitty' not in plan, f"Change 2: no kitty on the plan until it's set up (B324.1; £{kp} planned)")
     ok(not errs, f"No page errors ({errs[:2]})")
     b.close()
 

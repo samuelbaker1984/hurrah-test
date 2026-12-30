@@ -44,7 +44,7 @@ with sync_playwright() as p:
     # 16 Dec (B122): the first plan can already use the budget (a named 4-star stay), in which case nothing is changed and the line says it's within budget
     ok("Your budget: £700" in t and "left" in t or "Right on it" in t, "the plan says it was built to fit the £700 budget, or is already within it")
     kp = page.evaluate("Math.round(__t.kittyPlan())")
-    ok(page.evaluate("__t.share()") <= 701 and (kp == 0 or ('Kitty' in t and f'+£{kp}' in t and 'Optional' in t)), "v201 change 2 (25 Dec, replacing rec 29): the plan fits the budget without the kitty, which is its own optional line")
+    ok(page.evaluate("__t.share()") <= 701 and 'Kitty' not in t, "v201 change 2 (25 Dec, replacing rec 29): the plan fits the budget without the kitty, which isn't on the card until it's set up (B324.1)")
     sh = page.evaluate("__t.share()")
     ok(sh >= 700 * 0.5, f"spare budget goes on a nicer plan (about £{sh:.0f} each of £700)")
     # 16 Dec (B118, B124): spare budget goes on partner activities first; with partners offline (as here), the one-line question
