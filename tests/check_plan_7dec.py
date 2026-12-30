@@ -59,7 +59,7 @@ with sync_playwright() as p:
     ok("Save and pick dates" in t, "Save and pick dates")
     tap(page, '[data-sheet="versions"]', wait=500)
     vs = page.inner_text(".sheet")
-    ok("your plan now" in vs.lower() and ("Use this version" in vs or "No cheaper versions" in vs or "No pricier versions" in vs), "versions open straight to the list, with prices and what's in each")
+    ok("Now, each" in vs and "Keep my plan" in vs and page.locator('.sheet [role="tab"]').count() == 2, "opens straight to the list, with Take out and Add, and the price each now (B326.3)")
     shot(page, "1b_versions")
     tap(page, ".sheet [data-close]", wait=300)
     ok(t.find("Itinerary") < t.lower().find("where you’re staying"), "the days come before the stay (L1)")
@@ -84,14 +84,14 @@ with sync_playwright() as p:
     prop = page.evaluate("__t.st.flProp")
     n = len(prop["ch"]) if prop else 0
     ok("Flights added" in sheet and "Keep my plan" in sheet and "Change my budget" in sheet, "adding flights asks first: keep / budget")
-    ok("never changed" in sheet, "says must-dos and own picks never change")
+    ok(page.locator('.sheet [data-act="flRemove"]').count() == 1, "and Take the flights out again (B326.3)")
     shot(page, "3_choice")
     # 25 Dec: with the plan already fitted with room for the kitty (rec 29) and no hostel nobody asked for (rec 27), there may be nothing cheaper to offer
     if n == 0:
-        ok("Make it cheaper" not in sheet and "couldn’t find cheaper choices" in sheet, "nothing cheaper to offer: says so, with no 'Make it cheaper'")
+        ok("Make room for them" not in sheet, "nothing cheaper to swap: no Make room for them, only things to take out")
         tap(page, '.sheet [data-act="flKeep"]', wait=500)
     else:
-        ok("Make it cheaper" in sheet, "adding flights offers to make it cheaper")
+        ok("Make room for them" in sheet, "adding flights offers to make room for them")
         ok(all(not x["from"].get("must") for x in prop["ch"]), "never proposes changing a must-do")
         tap(page, '[data-act="cheapApply"]', wait=500)
         t = view(page)

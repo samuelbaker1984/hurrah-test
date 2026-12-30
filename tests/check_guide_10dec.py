@@ -42,13 +42,13 @@ with sync_playwright() as p:
     # the type picker
     tap(page, '#sec-stay [data-sheet="stayType"]', wait=300)
     t = page.inner_text('.sheet')
-    ok(t.count("Guide price £") == 6 and "not live prices" in t, "every type in the picker is a guide price")
-    ok(page.locator('.sheet a[data-styreal]').count() == 6, "with a real-prices link for each type")
+    ok("Guide price each" in t and page.locator('.sheet [role="radio"]').count() == 6, "the picker says once that these are guide prices, over all six types (B326.4)")
+    ok(page.locator('.sheet a[data-styreal]').count() == 1, "with one real-prices link, for the type picked")
     page.evaluate("__t.st.sheet = null; __t.render()")
     # versions
     page.evaluate("__t.sheet('versions', 'less')"); page.wait_for_timeout(400)
     t = page.inner_text('.sheet')
-    ok("saves about £" in t and "Guide prices: how they’re worked out" in t, "cheaper places to stay are guide prices too")
+    ok("Cheaper place to stay · guide prices".lower() in t.lower(), "cheaper places to stay are guide prices too")
     page.evaluate("__t.st.sheet = null; __t.render()")
     # dates on the link once agreed
     page.evaluate("__t.st.date = __t.pollList()[0]; __t.render()"); page.wait_for_timeout(200)

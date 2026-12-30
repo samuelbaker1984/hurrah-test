@@ -70,20 +70,15 @@ with sync_playwright() as p:
     # things to take out or other versions as cards, never the four price-level boxes
     page.evaluate("__t.st.flights = null; __t.st.noFl = true; __t.st.found = null; __t.render(); __t.sheet('versions', 'more')"); page.wait_for_timeout(300)
     sh0 = page.inner_text('.sheet')
-    lv0 = re.findall(r'(Cheaper|Pricier) · £[\d,]+ (?:less|more)\s+About £([\d,]+)', sh0)
+    p0 = page.evaluate("__t.eachNow()")
     page.evaluate("__t.st.sheet = null; __t.st.flights = 120; __t.st.noFl = false; __t.render(); __t.sheet('versions', 'more')"); page.wait_for_timeout(300)
     sh = page.inner_text('.sheet')
-    lv = re.findall(r'(Cheaper|Pricier) · £[\d,]+ (?:less|more)\s+About £([\d,]+)', sh)
-    ok(len(lv) >= 1 and all(x[0] == 'Pricier' for x in lv), f"Pricier versions as cards, not boxes ({lv})")
-    ok('Sweet spot' not in sh and 'Priciest' not in sh, "No four price-level boxes")
-    if lv and lv0:
-        d = [int(a[1].replace(',', '')) - int(b0[1].replace(',', '')) for a, b0 in zip(lv, lv0)]
-        ok(all(abs(x - 120) <= 1 for x in d), f"Every version's price includes the £120 flights once they're added ({d})")
-    ok('with flights' in sh and 'without flights' not in sh, "Every price on the same basis as the plan: with flights")
+    p1 = page.evaluate("__t.eachNow()")
+    ok('Add something' in sh and 'Sweet spot' not in sh and 'Priciest' not in sh and 'Pricier' not in sh, "Add something: things and nicer stays, no price-level boxes or versions (B326.3)")
+    ok(p1 - p0 == 120 and f'£{p1}' in sh, f"Its price each includes the £120 flights once they're added ({p0}, {p1})")
     page.evaluate("__t.st.sheet = null; __t.render(); __t.sheet('versions', 'less')"); page.wait_for_timeout(300)
     shl = page.inner_text('.sheet')
-    ok('You could take out' in shl and 'Take it out' in shl, "Making it cheaper lists things to take out")
-    ok(re.search(r'Cheaper · £[\d,]+ less', shl) is not None, "...then cheaper versions as cards")
+    ok('Make it cheaper' in shl and page.locator('.sheet [data-act="verTog"]').count() >= 1, "Making it cheaper lists things to take out")
     ok(not errs, f"No page errors ({errs[:3]})")
     b.close()
 

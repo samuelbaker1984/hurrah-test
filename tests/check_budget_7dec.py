@@ -54,7 +54,7 @@ with sync_playwright() as p:
     st_ = page.inner_text(".sheet")
     if SHOTS:
         page.screenshot(path="/tmp/b7_under.png")
-    ok("Or keep my plan" in st_, "Spend a bit more still opens, with Or keep my plan")
+    ok("Add something" in st_ and "Keep my plan" in st_, "Spend a bit more opens as Add something, with Keep my plan (B326.3)")
     page.evaluate("__t.st.sheet = null; __t.render()")
     page.evaluate("__t.ACT.restart()")
     page.goto(page.url)
@@ -71,8 +71,8 @@ with sync_playwright() as p:
         page.screenshot(path="/tmp/b7_over.png")
     st_ = page.inner_text(".sheet")
     # current position (B1, 12 Dec): your own changes first, then the ready-made versions, "Or keep my plan" set apart at the bottom
-    a, b2, c = st_.find("You could take out"), st_.find("ready-made"), st_.rfind("Or keep my plan")
-    ok(st_.strip() != "" and c > max(a, b2), f"Make it cheaper: changes first, then versions, Or keep my plan last ({a}, {b2}, {c})")
+    a, b2, c = st_.find("Remove"), st_.find("Cheaper place to stay"), st_.rfind("Keep my plan")
+    ok(st_.strip() != "" and a > 0 and c > max(a, b2) and "ready-made" not in st_, f"Make it cheaper: things to take out, then cheaper stays, Keep my plan last (B326.3) ({a}, {b2}, {c})")
     ok(not errs, f"no page errors {errs[:3]}")
     browser.close()
 

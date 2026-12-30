@@ -87,11 +87,12 @@ with sync_playwright() as p:
         page.wait_for_timeout(500)
         if page.evaluate("!!(__t.st.found.ideas && __t.st.found.ideas.length)") and "Finding more ideas" not in page.inner_text(".sheet"):
             break
-    ideas = page.evaluate("(__t.st.extras || []).map(x => x.n)")
+    ideas = page.evaluate("((__t.st.ver || {}).A || []).map(x => x.it.n)")
     print("  ideas now:", ideas)
-    ok(len(ideas) >= 3, f"after searching, at least 3 ideas to add ({len(ideas)})")
+    ok(len(ideas) >= 1, f"after searching, at least 1 idea that fits the free time ({len(ideas)})")
     ok(len(set(i.split(':')[0] for i in ideas)) == len(ideas), "all different kinds")
-    page.locator('.sheet [data-act="addExtra"]').first.click()
+    page.locator('.sheet [data-act="verAdd"]').first.click(); page.wait_for_timeout(300)
+    page.locator('.sheet [data-act="verSave"]').click()
     page.wait_for_timeout(300)
     ok(page.evaluate("__t.allItems().some(x => x[1].mine && /Place/.test(x[1].sup || ''))"), "a searched idea can be added to the plan")
     # Add something with a known activity (go karting) searches; it used to fail with "We couldn't search just now"

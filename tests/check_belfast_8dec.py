@@ -162,7 +162,7 @@ with sync_playwright() as p:
     html = page.evaluate("(() => { __t.st.arg = 'less'; return __t.SH.versions(); })()")
     ok("ready-made" not in html.lower() and "No cheaper versions" not in html and "Each one costs" not in html,
        "with no cheaper versions, the sheet says nothing about versions")
-    ok("You could take out" in html or "Nothing to take out" in html, "it just offers what to take out")
+    ok('data-act="verTog"' in html or "Nothing to take out" in html, "it just offers what to take out")
     if SHOTS:
         page.evaluate("__t.st.arg = 'less'; __t.sheet('versions', 'less')")
         page.wait_for_timeout(400)

@@ -52,7 +52,7 @@ with sync_playwright() as p:
     sh = page.inner_text("#sheet") if page.locator("#sheet").count() else ''
     if not sh: sh = page.locator(".sheet").last.inner_text() if page.locator(".sheet").count() else ''
     print("   sheet:", sh[:300].replace('\n', ' | '))
-    ok("Or keep my plan" in sh, "B1: 'Or keep my plan' at the bottom")
+    ok("Keep my plan" in sh, "B1: 'Keep my plan' at the bottom")
     if "Guide prices" in sh:
         ok(sh.rfind("Guide prices") > sh.find("Or pick a ready-made version") if "Or pick a ready-made version" in sh else True, "B1: guide prices below the ready-made versions")
     E("__t.st.sheet = null; __t.render()")
