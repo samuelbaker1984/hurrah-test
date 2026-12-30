@@ -1,7 +1,7 @@
 """Samuel, 13 Dec 11:47 (Belfast/Marbella test): no beach clubs in UK ideas; a UK trip gets UK alternatives; picking
 somewhere abroad means flying; classes are daytime things and swap for classes; over budget picks cheaper options;
 'Change something' at the top of each day."""
-import sys
+import re, sys
 from common import new_page, sync_playwright, tap
 fails = []
 def ok(c, m):
@@ -38,7 +38,7 @@ with sync_playwright() as p:
     ok(r[2] is not None and r[2] < r[0] and r[3] >= 1, "over budget, cheaper options are picked automatically")
     E("__t.st.screen = 'plan'; __t.st.open = {1:true}; __t.render()"); page.wait_for_timeout(300)
     v = page.inner_text('#view')
-    ok("Your budget:" in v and "Put my plan back" not in v, "the plan says how it sits against the budget (B14.1, 15 Dec: no Put my plan back; the budget bar, B319)")
+    ok(re.search(r"£\d+ (to spare|over)|On budget", v, re.I) and "Put my plan back" not in v, "the plan says how it sits against the budget (B14.1, 15 Dec: no Put my plan back; the top right of the price card, B326.2)")
     # Change something
     ok(page.locator('[data-sheet="dayChange"]').count() >= 1, "an open day has Change something at the top")
     page.locator('[data-sheet="dayChange"]').first.click(); page.wait_for_timeout(250)

@@ -104,7 +104,7 @@ with sync_playwright() as p:
     E("__t.st.sheet = null; __t.render()")
     # F2: a map card at the top of the Plan, with the plan's stops as pins; F1: "See it as Tom sees it" on Invite too
     build(page, "Stag do for Tom in Barcelona, 8 of us, June, 2 nights, £500 each. Go-karting and a boat party.")
-    ml = page.locator('#view button[data-act="wmOpen"]', has_text='See the weekend on a map')
+    ml = page.locator('#view button[data-act="wmOpen"]', has_text='On a map')  # B326.2: beside Day by day
     ok(ml.count() == 1, "F2: the Plan opens with the weekend map link (one line since the night run, 26 Dec L1)")
     ok(ml.bounding_box()['height'] <= 48, "F2: the map link is one compact row")
     ml.click(); page.wait_for_timeout(400)

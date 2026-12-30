@@ -47,7 +47,7 @@ with sync_playwright() as p:
     v = view(page)
     tile = v[v.find('About £'):v.upper().find('DAY BY DAY')]  # 27 Dec: the price said once, before Day by day
     print('   price box:', tile.replace('\n', ' | ')[:300])
-    ok('Included' in tile and 'Not added' not in tile, "Plan: one all-in price; flights listed once, under Costs")
+    ok(len(re.findall('Flights', tile)) == 1 and 'not added' not in tile.lower(), "Plan: one all-in price; flights listed once, as a line of the price (B326.2)")
     ok('Over budget? Tap any item' not in tile, "Plan: no heavy warning when only just over budget")
     ok('within 0 km' not in v, "No 'within 0 km'")
     ok('Step 4 of' not in v, "No setup step counter on the plan")
