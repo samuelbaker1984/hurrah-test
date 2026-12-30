@@ -45,7 +45,7 @@ with sync_playwright() as p:
     if page.locator('[data-act="whereOk"]').count():
         tap(page, '[data-act="whereOk"]')
     v = page.inner_text('#view')
-    ok('Who pays' not in v and 'The group covers Tom’s share' in v and page.locator('#view [data-act="honPay"]').count() == 1, "Tom's share: the group covers it, one line to change")
+    ok('Who pays' not in v and 'Tom goes free' in v and page.locator('#view [data-act="honPay"]').count() == 1, "Tom's share: the group covers it, one line to change")
     ok('share' not in (re.search(r'Before we build:[^\n]*', v).group(0) if 'Before we build' in v else ''), "It never blocks Build the plan")
     tap(page, '#view [data-act="honPay"]', wait=250)
     ok('Tom pays his own share' in page.inner_text('#view') and page.evaluate("__t.st.honPays") is True, "Change: Tom pays his own")

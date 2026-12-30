@@ -48,7 +48,7 @@ with sync_playwright() as p:
     ok(len(names) == 2 and names[0].startswith('Clay shooting') and names[1].startswith('Gun range'),
        f"Shooting shows 2 options, got {names}")
     body = page.inner_text('#view')
-    ok('£350 each, including flights' in body, "Budget is one plain line")
+    ok('£350 each, with flights' in body, "Budget is one plain line")
     ok('Per person' not in body, "No repeated 'Per person' link")
     ok('We’ll pick restaurants' not in body, "No dietary note line")
     ok(page.locator('[data-act="inclToggle"],[data-act="totalToggle"]').count() == 0, "No inline budget toggles")

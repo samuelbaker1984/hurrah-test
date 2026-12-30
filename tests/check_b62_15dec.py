@@ -51,9 +51,9 @@ with sync_playwright() as p:
     to_p2(page)
     v = page.inner_text('#view')
     ok('How many people' not in v, "page 2 doesn't ask how many people (B62)")
-    ok(v.count('include flights?') == 1, "B85: page 2 asks once whether the budget includes flights")
+    ok(v.count('Including flights?') == 1, "B85: page 2 asks once whether the budget includes flights")
     tap(page, '#view [data-act="budFl"][data-arg="in"]', wait=300); v = page.inner_text('#view')
-    ok('include flights?' not in v and '£2,000 each, including flights' in v, "B63/B85: once answered, page 2 shows the answer and doesn't ask again")
+    ok('Including flights?' not in v and '£2,000 each, with flights' in v, "B63/B85: once answered, page 2 shows the answer and doesn't ask again")
     # B64: no asking which they meant; our reading with Change and Remove, their own words kept
     ok('Which do you mean' not in v and 'Best guess' not in v and 'Is this right?' not in v, "no 'Which do you mean?' or 'Best guess' on page 2")
     ok(page.locator('#view [role="radio"]').count() == 0, f"no option lists open ({page.locator('#view [role=radio]').count()} radios)")

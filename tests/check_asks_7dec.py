@@ -35,7 +35,7 @@ with sync_playwright() as p:
     for need in ["How many people", "When is it?", "How many nights?", "What’s the budget?"]:
         ok(any(need in q for q in qs), f"asks: {need}")
     ok("Where are you flying from?" not in card.inner_text(), "B248: page 2 doesn't ask the airport (asked at the flights step)")
-    ok("Who pays" not in t and "The group covers Ollie’s share" in t, "Ollie's share: the group covers it, one line to change (v62 test)")
+    ok("Who pays" not in t and "Ollie goes free" in t, "Ollie's share: the group covers it, one line to change (v62 test)")
     plus_links = card.locator("button.link:not([data-act='honPay'])").count()
     ok(plus_links == 0, f"no purple '+ Add' links left in the table ({plus_links})")
     boxes = card.locator("button.chip").count()
