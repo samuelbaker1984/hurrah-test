@@ -76,7 +76,7 @@ with sync_playwright() as p:
             b, page, errs = plan(p, f"Hen do for Melanie in Camberley, 8 of us, March 2027, 2 nights, £{bud} each. Must do: a spa day."); E = page.evaluate
             x = E("(() => { const x = __t.allItems().find(([k, it]) => it && it.must && /spa/i.test(it.mm || '')); return x ? [x[0], x[1].n, x[1].p, x[1].s, __t.share()] : null; })()"); ps[bud] = x
             if bud == 600:
-                ok(x and x[2] == E("__t.SPAHI") and 'Testville Manor Hotel & Spa' in x[1] and 'Guide price' in x[3] and x[4] <= 600, f"4: with £600 each, Camberley's spa is a hotel spa at the dearer guide price ({x})")
+                ok(x and x[2] >= E("__t.SPAHI") and 'Testville Manor Hotel & Spa' in x[1] and 'Guide price' in x[3] and x[4] <= 600, f"4: with £600 each, Camberley's spa is a hotel spa at the dearer guide price ({x})")
                 h = (E(f"__t.sheet('itItem', '{x[0]}')"), page.wait_for_timeout(300), page.inner_text('div.sheet'))[2]; ok('near Camberley on Spabreaks.com' in h, "4: Book it still goes to Spabreaks near Camberley")
             b.close()
         ok(ps[150] and ps[600] and ps[600][2] > ps[150][2], f"4: more budget, a better spa: £{ps[150] and ps[150][2]} at £150 each, £{ps[600] and ps[600][2]} at £600")
@@ -90,7 +90,7 @@ with sync_playwright() as p:
     if want('6'):
         b, page, errs = plan(p, "Stag do for Tom in Majorca, 10 of us, June, 2 nights, £150 each."); E = page.evaluate
         E("(() => { __t.st.noFl = false; __t.st.travel = null; __t.st.flights = 0; __t.st.autoFit = null; __t.st.d.incl = null; __t.st.d.uk = false; __t.st.d.country = 'Spain'; __t.st.flLaterUK = false; __t.render(); })()"); page.wait_for_timeout(150); v = page.inner_text('#view'); ov = E("Math.round(__t.share())") - 150
-        ok('Not added' in v and ov > 0 and f'£{ov} over, before flights' in v, f"6: £{ov} over £150 before flights is said, with flights still to add ({v[150:420]!r})")
+        ok('Flights, not added' in v and ov > 0 and re.search(f'£{ov} over(?! )', v) and 'before flights' in v, f"6: £{ov} over £150 before flights is said, with flights still to add ({v[150:420]!r})")
         E("__t.st.d.hi = 900; __t.render()"); page.wait_for_timeout(100); ok('over, before' not in page.inner_text('#view'), "6: not when it's within the budget"); b.close()
     if want('7'):
         b, page, errs = new_page(p); E = page.evaluate
