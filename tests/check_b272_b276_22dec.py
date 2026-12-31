@@ -20,6 +20,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(1800)
     ok(E("window.__rv") == 0, "no review card when the plan opens")
     E("__t.sheet('acct')"); page.wait_for_timeout(300)
+    page.click('.sheet [data-arg="help"]'); page.wait_for_timeout(200)
     t = page.inner_text('.sheet')
     ok('Rate hurrah.' in t and 'Tell a friend about hurrah.' in t and 'Log out' in t, "account menu: Rate hurrah., Tell a friend about hurrah., Log out")
     msg = E("__t.tellMsg()"); link = re.findall(r'https://\S+', msg)

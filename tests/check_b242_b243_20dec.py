@@ -2,7 +2,8 @@
 set `started`, so the menu didn't list it as open and dropped it on the next switch; dos with no name are listed by kind, place and month.
 B243 (Samuel, 20 Dec: "anything with the name in it should probably be considered to be the person as opposed to a must do"):
 "just Laura and me" gave the must-do "Just melanie"; "Laura' s hen" (a phone keyboard's space) gave no name."""
-import sys
+import re
+import re, sys
 sys.path.insert(0, 'tests')
 from common import new_page, sync_playwright
 
@@ -32,8 +33,8 @@ with sync_playwright() as p:
     E("""(() => { const st = __t.st; st.signed = true; st.started = false; st.dos = [{d: {type: 'stag', where: 'Hamburg', month: 'February'}, started: true}]; st.d = __t.parse('Stag do in Budapest, in February, 2 nights. A bar crawl.'); st.notes = 'Stag do in Budapest'; })()""")
     E("__t.sheet('acct')"); page.wait_for_timeout(300)
     txt = page.inner_text('body')
-    ok('Stag do · Budapest, February' in txt and 'Open' in txt, "the open do is listed first, by kind, place and month, marked Open")
-    ok('Stag do · Hamburg, February' in txt, "a do with no name is listed by kind, place and month")
+    ok(re.search(r'OPEN NOW\s+THE STAG DO\s+BUDAPEST · FEBRUARY', txt), "the open do is first, by kind, place and month, marked Open now (B340: as a poster)")
+    ok(re.search(r'Stag do\s+Hamburg · February', txt), "a do with no name is listed by kind, place and month")
     E("__t.ACT.doNew()"); page.wait_for_timeout(200)
     ok(E("(__t.st.dos || []).some(x => x.d && x.d.where === 'Budapest')"), "Start a new one keeps the Budapest do in the list")
     ok(E("__t.st.signed === true"), "still signed in after Start a new one")
@@ -41,7 +42,7 @@ with sync_playwright() as p:
     ok(E("__t.st.d.where") == 'Budapest' and E("__t.st.signed === true"), "switching back opens Budapest, still signed in")
     ok(E("(__t.st.dos || []).length") == 1, "the empty new brief isn't kept as a do")
     E("__t.st.d = {...__t.st.d, name: 'Jo'}; __t.sheet('acct')"); page.wait_for_timeout(300)
-    ok('Jo’s stag' in page.inner_text('body'), "a named do keeps its name")
+    ok('JO’S LAST STAND' in page.inner_text('.sheet'), "a named do keeps its name")
     ok(not errs, f"no page errors: {errs[:2]}")
     b.close()
 print('ALL PASS' if not fails else f'{len(fails)} FAILED')

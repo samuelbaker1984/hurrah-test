@@ -18,6 +18,7 @@ with sync_playwright() as p:
     page.set_viewport_size({"width": 360, "height": 800})
     page.evaluate("__t.ACT.timeTo(2)"); page.wait_for_timeout(400)
     page.evaluate("__t.st.members = []; __t.st.orgName = 'Brian'; __t.st.signed = true; __t.st.email = 'brian@example.org'; __t.sheet('acct')"); page.wait_for_timeout(300)
+    page.click('.sheet [data-arg="help"]'); page.wait_for_timeout(200)  # B340: under Help
     a = page.locator('.sheet a[data-fb]')
     ok(a.count() == 1, "Account menu has one Send feedback row")
     href = a.get_attribute('href') or ''
@@ -29,7 +30,7 @@ with sync_playwright() as p:
     gap = page.evaluate("""(() => { const e = document.querySelector('.sheet a[data-fb]'); const s = [...e.querySelectorAll('svg')].pop(); return Math.round(e.getBoundingClientRect().right - s.getBoundingClientRect().right); })()""")
     ok(gap <= 8, f"Its arrow sits on the right ({gap})")
     sheet = page.inner_text('.sheet')
-    ok(sheet.find('How hurrah. works') < sheet.find('Send feedback') < sheet.find('Privacy and your data'), "Under How hurrah. works, above Privacy")
+    ok(0 < sheet.find('How hurrah. works') < sheet.find('Send feedback') < sheet.find('Rate hurrah.'), "Under How hurrah. works (B340: in Help)")
     ok(not errs, f"No page errors ({errs[:2]})")
     b.close()
 

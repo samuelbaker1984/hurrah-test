@@ -1,6 +1,7 @@
 """App notifications (Samuel, 11 Dec): the prompt after the first share says what it does, "Yes" asks the phone
 (window.hurrahPush in the app; faked here), the account menu has a Notifications line on a real do, and the
 day-before deposit reminder gets the right date and only the people who haven't paid. Run from the repo root."""
+import re
 from common import new_page, sync_playwright, tap
 
 fails = []
@@ -45,14 +46,14 @@ with sync_playwright() as p:
     page.evaluate("__t.st.notif = 'no'; __t.render()"); page.wait_for_timeout(150)
     ok(page.evaluate("__t.depRemInfo()") is None and page.evaluate("window.__rem[window.__rem.length - 1]") is None, "Notifications off: no reminder (cancelled)")
     page.evaluate("__t.st.notif = 'yes'; __t.sheet('acct')"); page.wait_for_timeout(250)
-    ok('When friends answer, and deposit reminders' in page.inner_text('.sheet') and 'On' in page.inner_text('.sheet'), "Account menu: the Notifications line, On")
+    ok(re.search(r'Notifications\s+On', page.inner_text('.sheet')), "Account menu: Notifications, On (B340: a tile)")
     ok(not errs, f"No page errors: {errs}")
     b.close()
 
     # the prototype's own sample do never schedules anything (no window.hurrahPush, not a real do)
     b, page, errs = new_page(p)
     page.evaluate("__t.ACT.timeTo(4); __t.st.notif = 'yes'; __t.render()"); page.wait_for_timeout(200)
-    ok(page.evaluate("typeof window.hurrahPush") == 'undefined' and 'When friends answer' not in page.evaluate("(__t.sheet('acct'), document.querySelector('.sheet').innerText)"), "Prototype: no app notification hooks or menu line")
+    ok(page.evaluate("typeof window.hurrahPush") == 'undefined', "Prototype: no app notification hooks (B340: the switches show, for testing)")
     b.close()
 
 print("\nFAILED:" if fails else "\nAll passed", fails if fails else "")
