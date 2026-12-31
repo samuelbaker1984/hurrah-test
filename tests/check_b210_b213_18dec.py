@@ -36,6 +36,9 @@ FREE = {"park": [{"id": "gp1", "name": "Zilker Metropolitan Park", "lat": 30.266
         "beach": [{"id": "gp3", "name": "Secret Beach", "lat": 30.2577, "lon": -97.7195, "type": "beach", "types": ["beach", "natural_feature"], "addr": "Secret Beach, Austin, TX 78702, USA"}],
         "viewpoint": [{"id": "gp4", "name": "Mount Bonnell", "lat": 30.3208, "lon": -97.7734, "type": "tourist_attraction", "types": ["tourist_attraction", "park"], "addr": "3800 Mt Bonnell Rd, Austin, TX 78731, USA"}],
         "landmark": [{"id": "gp5", "name": "Texas State Capitol", "lat": 30.2747, "lon": -97.7404, "type": "tourist_attraction", "types": ["tourist_attraction", "historical_landmark"], "addr": "1100 Congress Ave., Austin, TX 78701, USA"}]}
+# B337 (31 Dec): the plan now keeps a real hotel, and the map's stand-in puts Austin's hotels at London's centre, so the free places go beside them
+for L in FREE.values():
+    for x in L: x['lat'] += 51.5072 - 30.2672; x['lon'] += -0.1276 + 97.7431
 def places(route):
     try: body = json.loads(route.request.post_data or "{}")
     except Exception: body = {}

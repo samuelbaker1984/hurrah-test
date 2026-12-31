@@ -20,6 +20,10 @@ with sync_playwright() as p:
                 if keep == 'all' and E("n => { const T = __t.styOfE ? __t.styOfE : null; const e = __ST.find(x => x.n === n); return !T || __ST.some(x => x.n !== n && T(x) === T(e)); }", first): ok(x[2] and x[2] != first, f"{lab}: another hotel of the same kind ({x[2]})")
             ok(not errs, f"1: {town}: no page errors ({errs[:2]})")
             b.close()
+    if part('fit'):  # found while fixing 1: a plan over budget swapped the hotel for itself, and stayed over
+        for hi in (350, 330, 300):
+            b, page, errs, asked = build(p, f"Hen do for Priya in York, 8 of us, September 2027, 3 nights, £{hi} each. A ghost tour and a boat trip.", PR=[]); E = page.evaluate; px, s, rows = E("[Math.round(__t.share()), " + STAY + ", (__t.st.autoFit || {}).rows || []]"); print('   ', hi, px, s, rows)
+            ok(px <= hi + 1, f"fit £{hi}: the plan starts within its budget (£{px})"); ok(not any(re.search(r'^(.+?)(?: \(.*\))? instead of \1$', r[1]) for r in rows if len(r) > 1), f"fit £{hi}: nothing is swapped for itself ({rows})"); ok(s[1] == s[4], f"fit £{hi}: the stay is at its guide price ({s})"); b.close()
     if part('2'):
         b, page, errs = new_page(p, w=360, h=800); E = page.evaluate
         for town, n, want in (('Cardiff', 'Cardiff Castle', 'Cardiff Castle'), ('Edinburgh', 'Edinburgh Castle', 'Edinburgh Castle'), ('Benidorm', 'Benidorm Quad Biking Tour', 'Quad Biking Tour'), ('Edinburgh', 'Edinburgh Castle: entry ticket', 'Edinburgh Castle')):
