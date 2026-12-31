@@ -89,7 +89,7 @@ with sync_playwright() as p:
     ok(n == 4 and page.locator('[data-act="mustShowAll"]').count() == 1, f"Vague activity: 4 options + more ({n})")
     page.locator('[data-act="mustShowAll"]').click()
     page.wait_for_timeout(200)
-    ok(page.locator('[data-act="mustSel"]').count() == 9, "More options shows all 9")
+    ok(page.locator('[data-act="mustSel"]').count() == 10, "More options shows all 10 (indoor climbing added, B338.9)")
 
     # 4. Flights not said: one-tap chips
     page.evaluate("() => { const st = __t.st; st.d.must = []; st.d.incl = null; __t.render(); }")
