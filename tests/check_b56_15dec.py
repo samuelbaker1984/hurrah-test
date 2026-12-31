@@ -28,7 +28,7 @@ with sync_playwright() as p:
     rest = {}
     for n in range(0, 9):
         E(f"__t.ACT.timeTo({n})"); page.wait_for_timeout(250)
-        for tab in ['home', 'plan', 'group', 'money']:
+        for tab in ['home', 'itin', 'group', 'money']:
             try: E(f"__t.tabTo('{tab}')"); page.wait_for_timeout(120)
             except Exception: continue
             c = E(SMALL)
@@ -37,7 +37,7 @@ with sync_playwright() as p:
     for n in range(0, 6):
         try: E(f"__t.ACT.pTimeTo({n})"); page.wait_for_timeout(250)
         except Exception: continue
-        for tab in ['home', 'plan', 'group', 'money']:
+        for tab in ['home', 'itin', 'money', 'photos']:
             try: E(f"__t.tabTo('{tab}')"); page.wait_for_timeout(120)
             except Exception: continue
             c = E(SMALL)
