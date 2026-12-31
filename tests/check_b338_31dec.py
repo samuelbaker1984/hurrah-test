@@ -52,7 +52,7 @@ with sync_playwright() as p:
             ok(not errs, f"{lab}: no page errors ({errs[:2]})"); b.close()
     if part('2'):
         b, page, errs, E = go("Stag do for Tom in Manchester, 10 of us, 19 to 22 February 2027, £900 each. A Manchester United match and a pub crawl."); e = evs(E)[0]
-        ok(not e['ev'] and 'Manchester United home game' in e['s'] and 'our guess' in e['s'], f"2: no United game: never City's, and the plan says it's a guess ({e['s']})"); ok(round(e['p']) != 150 and e['at'] == '15:00' and DAY(e['iso']) == 5, f"2: Saturday 15:00 at our estimate ({e['iso']} {e['at']} £{e['p']})")
+        ok(not e['ev'] and 'Manchester United home game' in e['s'] and 'Our guess: 15:00' in e['s'], f"2: no United game: never City's, and the plan says it's a guess ({e['s']})"); ok(round(e['p']) != 150 and e['at'] == '15:00' and DAY(e['iso']) == 5, f"2: Saturday 15:00 at our estimate ({e['iso']} {e['at']} £{e['p']})")
         ok(SEEN[-1]['team'] == 'Manchester United' and not any(k in json.dumps(SEEN) for k in ('Tom', 'budget', '"trip')), f"2: asked for the team by name, nothing about the group ({SEEN[-1]})"); b.close()
         # no dates: the right team's cheapest, never another club in the town
         b, page, errs, E = go("Stag do for Ed in Milan, 9 of us, May 2027, 3 nights, £1100 each. An AC Milan match and wine tasting."); e = evs(E)[0]; ok(round(e['p']) == 66 and not e['ev'], f"2: before the dates are set, AC Milan's own cheapest, not Inter's £40 ({e['p']}, {e['s']})")
