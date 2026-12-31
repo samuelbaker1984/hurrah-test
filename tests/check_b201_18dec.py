@@ -48,7 +48,7 @@ with sync_playwright() as p:
     page.reload(); page.wait_for_timeout(600)
     build(page, brief.replace('10 of us', '11 of us'))
     it = match_item(E)
-    ok(it and not it['p1'] and 'P1 Travel' not in it['s'], f"only packages with a hotel: our estimate as now ({it})")
+    ok(it and abs(it['p'] - 410) < 0.01 and 'the price includes a hotel' in it['s'], f"only packages with a hotel: that price, and it says so (B338.2, 31 Dec; was our estimate) ({it})")
     FEED['mode'] = 'none'
     page.reload(); page.wait_for_timeout(600)
     build(page, brief.replace('10 of us', '12 of us'))

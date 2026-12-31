@@ -32,7 +32,7 @@ with sync_playwright() as p:
     h = E(f"__t.p1Sec('quad', {IT})")
     ok(BODIES and BODIES[0].get('kind') == 'football' and 'manchester united' in BODIES[0].get('q', '').lower() and BODIES[0].get('from', '').endswith('-03-01') and BODIES[0].get('to', '').endswith('-03-31'), f"searches P1 for the club in the trip's month ({BODIES[:1]})")
     ok(not any(k in json.dumps(BODIES) for k in ['Dan', 'stag', '10 of us']), "nothing about the person or the group is sent")
-    ok('Manchester United vs Everton' in h and 'Sat 13 Mar' in h and 'Old Trafford' in h and 'Tickets from £167 each, with a hotel from £231 each' in h, "a real fixture with date, venue and price each")
+    ok('Manchester United v Everton' in h and 'Sat 13 Mar' in h and 'Old Trafford' in h and 'Tickets from £167 each, with a hotel from £231 each' in h, "a real fixture with date, venue and price each")
     ok('Sunderland' not in h, "an away game in another town isn't shown")
     hrefs = re.findall(r'href="([^"]+)"', h)
     ok(hrefs and all(x.startswith('https://p1travel.prf.hn/click/camref:1011l6zbtK/adref:football-mustdo/destination:https%3A%2F%2Fwww.p1travel.com%2Fen-GB%2F') for x in hrefs), f"every link: our camref, the football-mustdo adref and P1's en-GB page ({len(hrefs)})")
