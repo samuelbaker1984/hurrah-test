@@ -23,7 +23,7 @@ def sk(route):
     route.fulfill(status=200, content_type='application/json', headers=CORS, body=json.dumps({"list": [e for e in L if q['from'] <= e['d'] <= q['to']]}))
 import common; _np = new_page
 def new_page(p, **k):
-    b, page, errs = _np(p, **k); page.context.route(re.compile(r".*functions/v1/p1$"), p1); page.context.route(re.compile(r".*functions/v1/skiddle$"), sk); return b, page, errs
+    b, page, errs = _np(p, **k); page.context.route(re.compile(r".*functions/v1/p1$"), lambda r: p1(r)); page.context.route(re.compile(r".*functions/v1/skiddle$"), sk); return b, page, errs
 EV = "(() => __t.DAYS().map((d, i) => { const S = __t.daySched(i); return __t.dayItems(i).map(([k, x]) => ({k, d: i, iso: __t.dIso(i), n: x.n, n0: x.n0 || x.n, at: S[k] || '', p: x.p, s: x.s || '', must: !!x.must, ev: x.ev || null, i: x.i, h: __t.actDur(x)})); }).flat())()"
 MIN = lambda t: int(t[:2]) * 60 + int(t[3:5]) + (1440 if t[:2] < '06' else 0)
 def go(brief, **k): b, page, errs, asked = build(p, brief, PR=k.pop('PR', []), **k); return b, page, errs, page.evaluate
@@ -58,6 +58,9 @@ with sync_playwright() as p:
         b, page, errs, E = go("Stag do for Ed in Milan, 9 of us, May 2027, 3 nights, £1100 each. An AC Milan match and wine tasting."); e = evs(E)[0]; ok(round(e['p']) == 66 and not e['ev'], f"2: before the dates are set, AC Milan's own cheapest, not Inter's £40 ({e['p']}, {e['s']})")
         # the dates are agreed later: the match moves to its real day and time, and the plan says so
         E("(() => { const s = __t.st; s.custWk = [{l: 'X30', y: 2027, m: 3, d: 30}]; s.date = 'X30'; __t.render(); })()"); page.wait_for_timeout(2500); E("__t.render()"); e = evs(E)[0]; ok(e['ev'] and (e['iso'], e['at']) == ('2027-05-02', '15:00'), f"2: agreed later, it moves to the real day ({e['iso']} {e['at']} {e['n']})"); ok('is on Sunday 2 May at 15:00' in page.inner_text('body'), "2: and the plan says it moved"); b.close()
+    if part('lost'):  # P1's answer never arrives while the plan is built: the plan is there, says it's a guess, and the real game goes in once P1 answers
+        LOST = [True]; _p1 = p1; p1 = lambda route: route.abort() if LOST[0] else _p1(route)
+        b, page, errs, E = go("Stag do for Tom in London, 10 of us, 22 to 25 January 2027, £900 each. An Arsenal match and a pub crawl."); e = evs(E)[0]; ok(not e['ev'] and 'Our guess: 15:00' in e['s'], f"lost: no answer from P1: a guess, said plainly ({e['s']})"); LOST[0] = False; E("(() => { const n = Date.now; Date.now = () => n() + 40000; __t.render(); })()"); page.wait_for_timeout(1500); E("__t.render()"); e = evs(E)[0]; ok(e['ev'] and (e['iso'], e['at']) == ('2027-01-23', '17:30'), f"lost: asked again, and the real game goes in ({e['n']} {e['iso']} {e['at']})"); ok(not errs, f"lost: no page errors ({errs[:2]})"); b.close(); p1 = _p1
     if part('3'):
         b, page, errs = new_page(p, w=360, h=800); E = page.evaluate
         for t in "Man Utd match|Bournemouth match|Sunderland match|Southampton match|Napoli match|Roma match|Lazio match|Bayern Munich match|Atletico Madrid match|Sevilla match|Feyenoord match|Sporting CP match|Paris Saint-Germain match|PSG match|Spurs match|Real Betis match|Anderlecht match|Gent match|Club Brugge match|AC Milan match|Inter match|Man City match|watch Fulham|Man Utd|Real Sociedad|Villarreal football match|Leeds match|Celtic match|Rangers game|see Juventus|AC Monza match|Málaga match|Real Mallorca match|Borussia Mönchengladbach match|Everton v Testville".split('|'): r = E("t => (__t.evOf(t) || [])[1] || ''", t); ok(r == 'football', f"3: {t} is football ({r})")

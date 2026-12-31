@@ -88,9 +88,9 @@ with sync_playwright() as p:
             o = E("b => { const o = __t.parse(b); return [o.must, o.vibe]; }", br); ok(o[1] == v and not [m for m in o[0] if re.fullmatch(r'(?i)active|sporty|outdoors|chilled|relaxed|party|lively|something sporty', m)], f"5: {br[-48:]!r}: vibe {v}, never a thing to do ({o})")
         o = E("__t.parse('Stag for Tom in Leeds, 9 of us, July. A boat party, an outdoor escape room and a spa day.').must"); ok(len(o) >= 3, f"5: real things with those words in them stay ({o})"); b.close()
     if want('6'):
-        b, page, errs = plan(p, "Stag do for Tom in Majorca, 10 of us, June, 2 nights, £150 each."); E = page.evaluate
-        E("(() => { __t.st.noFl = false; __t.st.travel = null; __t.st.flights = 0; __t.st.autoFit = null; __t.st.d.incl = null; __t.st.d.uk = false; __t.st.d.country = 'Spain'; __t.st.flLaterUK = false; __t.render(); })()"); page.wait_for_timeout(150); v = page.inner_text('#view'); ov = E("Math.round(__t.share())") - 150
-        ok('Flights, not added' in v and ov > 0 and re.search(f'£{ov} over(?! )', v) and 'before flights' in v, f"6: £{ov} over £150 before flights is said, with flights still to add ({v[150:420]!r})")
+        b, page, errs = plan(p, "Stag do for Tom in Majorca, 10 of us, June, 2 nights, £110 each."); E = page.evaluate
+        E("(() => { __t.st.noFl = false; __t.st.travel = null; __t.st.flights = 0; __t.st.autoFit = null; __t.st.d.incl = null; __t.st.d.uk = false; __t.st.d.country = 'Spain'; __t.st.flLaterUK = false; __t.render(); })()"); page.wait_for_timeout(150); v = page.inner_text('#view'); ov = E("Math.round(__t.share())") - 110
+        ok('Flights, not added' in v and ov > 0 and re.search(f'£{ov} over(?! )', v) and 'before flights' in v, f"6: £{ov} over £110 before flights is said, with flights still to add ({v[150:420]!r})")
         E("__t.st.d.hi = 900; __t.render()"); page.wait_for_timeout(100); ok('over, before' not in page.inner_text('#view'), "6: not when it's within the budget"); b.close()
     if want('7'):
         b, page, errs = new_page(p); E = page.evaluate
