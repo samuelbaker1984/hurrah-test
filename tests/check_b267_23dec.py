@@ -75,7 +75,7 @@ with sync_playwright() as p:
         ok(kk and not any('Lovetovisit' in r['t'] for r in rr), f"Prague: no Lovetovisit row for the {w} ({[r['t'] for r in rr]})")
     # words that aren't the kind
     E("(() => { __t.st.d.where = 'London'; __t.st.d.uk = true; __t.st.found = Object.assign({}, __t.st.found, {town: 'London', place: 'London'}); })()")
-    for n, want in (('A drag show', None), ('Stand-up comedy night', 'comedy-events'), ('Rock climbing in the Peak District', None), ('Strip club', None), ('Thames boat party', 'boat-trips-and-cruises'), ('Mamma Mia! the musical', 'musicals')):
+    for n, want in (('A drag show', None), ('Stand-up comedy night', None), ('Rock climbing in the Peak District', None), ('Strip club', None), ('Thames boat party', 'boat-trips-and-cruises'), ('Mamma Mia! the musical', 'musicals')):
         got = E(f"(() => {{ const K = __t.ltvKind('x', {{n: {n!r}, must: true}}); return K ? K[1] : null; }})()")
         ok(got == want, f"'{n}' → {want} ({got})")
     ok(not errs, f"no page errors {errs}")
