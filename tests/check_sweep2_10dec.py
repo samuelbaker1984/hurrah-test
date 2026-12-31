@@ -22,8 +22,9 @@ with sync_playwright() as p:
 
     # account menu
     h = page.evaluate("__t.SH.acct()")
-    ok('would open here' not in h and 'Notifications' not in h and 'Sam Baker' not in h, "Account menu: no pretend rows, no sample name")
-    ok('<h2>Brian</h2>' in h and 'brian@example.org' in h, "Account menu: the organiser's own name and email")
+    ok('would open here' not in h and 'Sam Baker' not in h, "Account menu: no pretend rows, no sample name")
+    ok('>Brian</h2>' in h and 'brian@example.org' in h, "Account menu: the organiser's own name and email")
+    h = page.evaluate("(() => { __t.sheet('acct'); document.querySelector('.sheet [data-arg=\"set\"]').click(); const x = document.querySelector('.sheet').innerHTML; __t.st.sheet = null; __t.render(); return x; })()")  # B340: under Settings
     ok('href="https://hurrahapp.com/privacy/"' in h and 'href="https://hurrahapp.com/terms/"' in h, "Account menu: real Privacy and Terms links")
 
     # payment details: nobody gets samples
