@@ -15,8 +15,8 @@ def viator(route):
     if route.request.method == 'OPTIONS':
         return route.fulfill(status=200, headers={"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*"}, body="ok")
     q = (json.loads(route.request.post_data or '{}').get('q') or '').lower(); QS.append(q)
-    V = lambda c, t, f, r, m=90: {'code': c, 'title': t, 'from': f, 'rating': r, 'reviews': 300, 'minutes': m, 'url': f'https://www.viator.com/tours/{c}', 'image': None}
-    prods = [V('S1', 'Anfield Stadium Tour and Museum', 25, 4.8), V('S2', 'Low rated Stadium Walk', 10, 3.0), V('S3', 'Liverpool Beatles Walking Tour', 15, 4.9)] if 'stadium tour' in q else []
+    V = lambda c, t, f, r, m=90: {'code': c, 'title': t, 'from': f, 'rating': r, 'reviews': 300, 'minutes': m, 'url': f'https://www.viator.com/en-GB/tours/Testville/x/d1-{c}', 'image': None}
+    prods = [V('7700P1', 'Anfield Stadium Tour and Museum', 25, 4.8), V('7701P1', 'Low rated Stadium Walk', 10, 3.0), V('7702P1', 'Liverpool Beatles Walking Tour', 15, 4.9)] if 'stadium tour' in q else []
     route.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"},
                   body=json.dumps({'source': 'viator', 'env': 'live', 'dest': {'id': '1', 'name': 'Liverpool', 'url': '', 'country': 'england', 'km': 1}, 'total': len(prods), 'products': prods, 'tried': []}))
 
@@ -29,11 +29,11 @@ with sync_playwright() as p:
     ok(bool(k), f"the match is in the plan ({k})")
     E(f"__t.sheet('pedit', '{k}')"); page.wait_for_timeout(400)
     sh = page.inner_text('.sheet')
-    ok("can’t find a match" not in sh.lower() and 'no match that weekend?' not in sh.lower(), "before dates are agreed: no replacements offered")
+    ok('do something else' not in sh.lower(), "before dates are agreed: no replacements offered")
     E("__t.st.sheet = null; __t.st.date = __t.WK()[1]; __t.render()"); page.wait_for_timeout(300)
     E(f"__t.sheet('pedit', '{k}')"); page.wait_for_timeout(1500); E("__t.render()"); page.wait_for_timeout(400)
     sh = page.inner_text('.sheet')
-    ok("can’t find a match that weekend?" in sh.lower() or 'no match that weekend?' in sh.lower(), "with dates agreed, the match page offers replacements")
+    ok('or do something else' in sh.lower() or 'do something else instead?' in sh.lower(), "with dates agreed, the match page offers replacements")
     if page.locator('[data-act="noMatchOpen"]').count():
         page.locator('[data-act="noMatchOpen"]').first.click(); page.wait_for_timeout(1200); E("__t.render()"); page.wait_for_timeout(400)
     sh = page.inner_text('.sheet')

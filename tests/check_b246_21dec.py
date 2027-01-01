@@ -65,7 +65,7 @@ with sync_playwright() as p:
     ok(page.evaluate("__t.ptNone('quad', __t.item('quad'))") is False, "so we don't send them to the supplier")
     tap(page, '#view [data-sheet="pedit"][data-arg="quad"]', wait=800)
     t = page.inner_text('.sheet')
-    ok('Book on Tiqets' in t and 'Made-up Quad Safari Ticket' in t and ('£49' in t or '£48' in t), f"the item page shows Book on Tiqets with the ticket and its price ({t[:400]!r})")
+    ok('See it on Tiqets' in t and 'Book on' not in t and 'Made-up Quad Safari Ticket' in t and ('£49' in t or '£48' in t), f"the item page shows Book on Tiqets with the ticket and its price ({t[:400]!r})")
     ok('We may earn a commission. Your price is the same.' in t, "with the commission line")
     hrefs = page.evaluate("[...document.querySelectorAll('.sheet a[href*=\"tiqets.com\"]')].map(a => [a.getAttribute('href'), a.getAttribute('rel'), a.dataset.bkaway])")
     ok(hrefs and all(h[0].endswith('?partner=hurrah.-192456') and 'sponsored' in (h[1] or '') and (h[2] or '').endswith('|Tiqets') for h in hrefs), f"the link is sponsored, carries only our partner ID and asks 'Did you book it?' on return ({hrefs})")

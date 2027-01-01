@@ -54,8 +54,8 @@ with sync_playwright() as p:
     tap(page, '#view [data-sheet="pedit"][data-arg="quad"]', wait=600)
     t = page.inner_text('.sheet')
     low = t.lower()
-    ok(all(x in low for x in ['book it', 'update your plan', 'surprise']), "Plan item: Book it, Update your plan and Surprise (See it only for a real place)")
-    ok(low.index('book it') < low.index('update your plan') < low.index('surprise'), "...in that order")
+    ok(all(x in low for x in ['look for more', 'update your plan', 'surprise']), "Plan item (no dates yet: B353): Look for more, Update your plan and Surprise (See it only for a real place)")
+    ok(low.index('look for more') < low.index('update your plan') < low.index('surprise'), "...in that order")
     # B28 (15 Dec): the item page lists Viator's tours itself; there's no second sheet
     ok('Andratx sightseeing quad tour' in t and 'FUN Quad Mallorca' in t and page.locator('.sheet [data-act="vtOpen"]').count() == 0, f"Book it lists the 2 Viator tours on the item page, no second sheet ({t[:400]!r})")
     asked = [a for a in asked if a.get('q')]  # B321: the same function also gives the true prices
@@ -65,7 +65,7 @@ with sync_playwright() as p:
     ok('Mark as booked' in t and ('Find another thing to do' in t or 'Find another place' in t) and 'Keep it a surprise' in t, "Update your plan: Mark as booked and the plan changes; Surprise")
     links = page.locator('.sheet a[data-bktour]')
     ok('Andratx sightseeing quad tour' in t and 'FUN Quad Mallorca' in t and 'Not on Viator' not in t, "The tours, only Viator's own links")
-    ok('From £50' in t and '5.0 stars (15 reviews)' in t and '1 hour' in t and '3 hours' in t, "Each tour: price, rating and length")
+    ok(('From £50' in t or 'About £50 each' in t) and '5.0 stars (15 reviews)' in t and '1 hour' in t and '3 hours' in t, "Each tour: price, rating and length")
     h0 = links.first.get_attribute('href') or ''
     q = parse_qs(urlparse(h0).query)
     ok(q.get('pid') == ['P00336572'] and q.get('mcid') == ['42383'] and q.get('campaign') == ['hurrah-app'] and 'sponsored' in (links.first.get_attribute('rel') or ''), f"Each tour links straight to it with our code ({h0[:140]})")
@@ -133,8 +133,8 @@ with sync_playwright() as p:
     # D. Bookings page: Viator opens its tours
     page.evaluate("__t.go('bookings')"); page.wait_for_timeout(400)
     tap(page, '#view [data-act="bkRow"][data-arg="quad"]', wait=250)  # 27 Dec: tap the row for its ways to book
-    vb = page.locator('#view [data-act="vtOpen"][data-arg="quad"]')
-    ok(vb.count() == 1, "Bookings: Book on Viator for quad biking")
+    vb = page.locator('#view .btn[data-sheet="itItem"][data-arg="quad"]')
+    ok(vb.count() == 1, "Bookings: How to book it, for quad biking (B353: the button itself is on its page, checked)")
     vb.first.click(); page.wait_for_timeout(400)
     ok(page.evaluate("__t.st.sheet") == 'itItem' and not page.evaluate("__t.st.itView") and 'FUN Quad Mallorca' in page.inner_text('.sheet'), "...which opens the item page, listing the tours (B28)")
     page.evaluate("__t.st.sheet = null; __t.render()"); page.wait_for_timeout(200)

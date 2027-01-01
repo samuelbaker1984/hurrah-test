@@ -30,7 +30,7 @@ with sync_playwright() as p:
     key = E("Object.keys(__t.EVC).find(k => k.endsWith('|basketball'))")
     E(f"""__t.render()"""); page.wait_for_timeout(200)
     t = page.inner_text('.sheet').lower()
-    ok("search for basketball on your dates" in t and page.locator('.sheet a[href*="ticketmaster.co.uk/search?q=basketball"]').count() == 1 and page.locator('.sheet a[href*="getyourguide"]').count() == 0, f"typed words: a Ticketmaster search for them ({t[-400:]!r})")
+    ok("look for more" in t and "we haven’t checked these for your dates" in t and page.locator('.sheet a[href*="ticketmaster.co.uk/search?q=basketball"]').count() == 1 and page.locator('.sheet a[href*="getyourguide"]').count() == 0, f"typed words: a Ticketmaster search for them ({t[-400:]!r})")
     page.fill('#altQ', ''); page.click('[data-act="altSub"][data-arg="football"]'); page.wait_for_timeout(250)
     if page.locator('[data-act="altGo"]').count(): page.click('[data-act="altGo"]'); page.wait_for_timeout(250)
     key = E("Object.keys(__t.EVC).find(k => k.startsWith('football|'))")

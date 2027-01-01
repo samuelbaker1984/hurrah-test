@@ -22,12 +22,12 @@ with sync_playwright() as p:
       __t.st.added[1] = (__t.st.added[1] || []).concat([{n:'Rugby match', s:'', p:60, i:'bolt', must:true, mm:'Rugby match', evWait:true, found:true}]);
       const k = __t.allItems().find(([k, it]) => it.mm === 'Rugby match')[0]; __t.st.screen = 'plan'; __t.sheet('pedit', k); })()"""); page.wait_for_timeout(300)
     t = page.inner_text('.sheet')
-    ok("search for a rugby match on your dates" in t.lower() and page.locator('.sheet a[href="https://www.ticketmaster.co.uk/search?q=rugby%20Cardiff"]').count() == 1, f"rugby: a Search Ticketmaster link for rugby in Cardiff ({t[:200]!r})")
+    ok("for a rugby match on your dates" in t.lower() and page.locator('.sheet a[href="https://www.ticketmaster.co.uk/search?q=rugby%20Cardiff"]').count() == 1, f"rugby: a Search Ticketmaster link for rugby in Cardiff ({t[:200]!r})")
     # Viator tickets show above the links; Add to plan books it on Viator
-    E("""(() => { const k = Object.keys(__t.EVVT).find(x => x.startsWith('rugby|')); __t.EVVT[k] = {key:k, busy:false, list:[{title:'Cardiff Rugby Match Tickets', url:'https://www.viator.com/tours/x?pid=P1', from:45},]};
+    E("""(() => { const k = Object.keys(__t.EVVT).find(x => x.startsWith('rugby|')); __t.EVVT[k] = {key:k, busy:false, list:[{title:'Cardiff Rugby Match Tickets', url:'https://www.viator.com/en-GB/tours/Cardiff/x/d1-7701P1?pid=P1', from:45},]}; const ds = __t.tripIso(), pd = {}; ds.forEach(d => { pd[d] = [[1, null, 45]]; }); const c = __t.pinK('7701P1'); __t.PINF[c] = {cur: 'GBP', from: 45, max: 20, sched: true, opts: [{t: 'P', d: [[1, null, 45]], open: 9, last: null, on: ds, pd}]}; __t.PAT[c] = Date.now();
       const it = __t.allItems().find(([k, it]) => it.mm === 'Rugby match')[0]; __t.sheet('pedit', it); })()"""); page.wait_for_timeout(300)
     t = page.inner_text('.sheet')
-    ok("Cardiff Rugby Match Tickets" in t and "pick the date when you book" in t and page.locator('.sheet a:has-text("Search GetYourGuide")').count() == 0 and page.locator('.sheet a:has-text("Search Ticketmaster")').count() == 1, "Viator tickets listed, with the Ticketmaster search underneath")
+    ok("Cardiff Rugby Match Tickets" in t and "on sale for" in t and page.locator('.sheet a:has-text("Search GetYourGuide")').count() == 0 and page.locator('.sheet a:has-text("Search Ticketmaster")').count() == 1, "Viator tickets listed, with the Ticketmaster search underneath")
     page.click('[data-act="evVtPick"]'); page.wait_for_timeout(300)
     it = E("__t.allItems().find(([k, it]) => it.mm === 'Rugby match')[1]")
     ok(it['n'] == 'Cardiff Rugby Match Tickets' and it['p'] == 45 and it['aff']['url'].startswith('https://www.viator.com'), f"Add to plan puts the Viator tickets in, at £45 ({it.get('n')}, {it.get('p')})")
@@ -39,7 +39,7 @@ with sync_playwright() as p:
     it = E("__t.allItems().find(([k, it]) => it.mm === 'Rugby match')[1]")
     ok(it['n'] == 'Wales v France' and it['p'] == 70, "picking an event puts it in the plan with its price")
     E("(() => { const k = __t.allItems().find(([k, it]) => it.mm === 'Rugby match')[0]; __t.sheet('pedit', k); })()"); page.wait_for_timeout(300)
-    ok(page.locator('.sheet a[href="https://www.ticketmaster.co.uk/y"]').count() == 1 and "book on ticketmaster" in page.inner_text('.sheet').lower(), "with a Book on Ticketmaster link")
+    ok(page.locator('.sheet a[href="https://www.ticketmaster.co.uk/y"]').count() == 1 and "see it on ticketmaster" in page.inner_text('.sheet').lower() and "book on ticketmaster" not in page.inner_text('.sheet').lower(), "with a link to it on Ticketmaster, which we can't check (B353)")
     # Formula 1 from the published calendar: Madrid, Spanish Grand Prix 10-12 Sep 2027
     E("__t.sheet(null)")
     n = E("""(() => { __t.st.d.where = 'Madrid'; return __t.evLoad('f1', '2027-09-01', '2027-09-30').list.map(e => e.n); })()""")

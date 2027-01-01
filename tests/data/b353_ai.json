@@ -1,0 +1,304 @@
+{
+"Rotterdam": {
+"theme": "city stag weekend with go-karting and bars",
+"where": {
+"asked": "Rotterdam",
+"level": "town",
+"fits": true,
+"note": "Rotterdam has bars around the Witte de Withstraat and Oude Haven areas and indoor go-karting venues on the edge of the city.",
+"suggestions": []
+},
+"musts": [
+{
+"asked": "Go-karting",
+"name": "Go-karting",
+"what": "A timed indoor or outdoor kart race session for the group, usually with a heat and a final.",
+"parts": [
+{
+"name": "Kart session, about 30 minutes",
+"per": "person",
+"gbp": 35,
+"optional": false
+}
+],
+"search": [
+"go karting",
+"indoor karting",
+"karten"
+],
+"every_day": false,
+"when": "day",
+"plain_night_out": false,
+"allowed": true,
+"not_allowed_reason": "",
+"venue": ""
+},
+{
+"asked": "a pub crawl",
+"name": "Pub crawl",
+"what": "A walk between several bars in the city centre in one evening, paid for on the night.",
+"parts": [],
+"search": [],
+"every_day": false,
+"when": "evening",
+"plain_night_out": true,
+"allowed": true,
+"not_allowed_reason": "",
+"venue": ""
+}
+],
+"stay": "",
+"ideas": [
+{
+"name": "Rotterdam harbour boat tour",
+"why": "A one-hour boat trip past the Port of Rotterdam and the Erasmus Bridge area.",
+"gbp": 20,
+"search": "Rotterdam harbour cruise"
+},
+{
+"name": "Brewery tasting",
+"why": "A tasting of local Dutch craft beers, usually 1 to 2 hours.",
+"gbp": 25,
+"search": "Rotterdam brewery tour"
+},
+{
+"name": "Axe throwing",
+"why": "A coached indoor session in lanes, about 1 to 2 hours.",
+"gbp": 30,
+"search": "axe throwing Rotterdam"
+},
+{
+"name": "Markthal food stop",
+"why": "A covered market hall with food stalls, suitable for a group lunch.",
+"gbp": 15,
+"search": "Markthal Rotterdam"
+}
+],
+"questions": [],
+"unclear": [],
+"details": {
+"type": "stag",
+"names": [
+"Tom"
+],
+"people": 8,
+"place": "Rotterdam",
+"country": "Netherlands",
+"month": "April",
+"date": "",
+"nights": 2,
+"budget": {
+"amount": 500,
+"per": "person",
+"flights": "unknown"
+},
+"flying_from": "",
+"bring": [],
+"avoid": []
+}
+},
+"Towcester": {
+"theme": "British Grand Prix weekend with a pub crawl",
+"where": {
+"asked": "Towcester",
+"level": "town",
+"fits": true,
+"note": "Towcester is the closest town to Silverstone Circuit, about 10 miles away. The British Grand Prix is held in early July.",
+"suggestions": []
+},
+"musts": [
+{
+"asked": "The British Grand Prix",
+"name": "British Grand Prix",
+"what": "Formula 1 race weekend at Silverstone, with practice and qualifying on Friday and Saturday and the race on Sunday.",
+"parts": [
+{
+"name": "Weekend grandstand ticket",
+"per": "person",
+"gbp": 450,
+"optional": false
+},
+{
+"name": "Taxi or shuttle to the circuit",
+"per": "person_per_day",
+"gbp": 15,
+"optional": false
+}
+],
+"search": [
+"Silverstone Circuit",
+"British Grand Prix tickets"
+],
+"every_day": false,
+"when": "day",
+"plain_night_out": false,
+"allowed": true,
+"not_allowed_reason": "",
+"venue": ""
+},
+{
+"asked": "a pub crawl",
+"name": "Pub crawl",
+"what": "A walk between several pubs in the town, paid for on the night.",
+"parts": [],
+"search": [],
+"every_day": false,
+"when": "evening",
+"plain_night_out": true,
+"allowed": true,
+"not_allowed_reason": "",
+"venue": ""
+}
+],
+"stay": "",
+"ideas": [
+{
+"name": "Silverstone Interactive Museum",
+"why": "Exhibits on British motor racing history at the circuit, open outside race weekends.",
+"gbp": 25,
+"search": "Silverstone Interactive Museum"
+},
+{
+"name": "Go karting",
+"why": "Indoor or outdoor karting near Northampton, a two-hour drive from the group's stay is not needed.",
+"gbp": 45,
+"search": "go karting near Towcester"
+},
+{
+"name": "Group meal",
+"why": "A table for eight on Friday evening before race day starts.",
+"gbp": 30,
+"search": "restaurants Towcester group booking"
+}
+],
+"questions": [],
+"unclear": [],
+"details": {
+"type": "stag",
+"names": [
+"Tom"
+],
+"people": 8,
+"place": "Towcester",
+"country": "England",
+"month": "July",
+"date": "2027-07-02",
+"nights": 3,
+"budget": {
+"amount": 900,
+"per": "person",
+"flights": "unknown"
+},
+"flying_from": "",
+"bring": [],
+"avoid": []
+}
+},
+"Lisbon": {
+"theme": "city break with football and nights out",
+"where": {
+"asked": "Lisbon",
+"level": "town",
+"fits": true,
+"note": "Lisbon has direct UK flights and Sporting CP play home league games in the city; fixtures for 9 to 12 April should be checked.",
+"suggestions": []
+},
+"musts": [
+{
+"asked": "A Sporting Lisbon match",
+"name": "Sporting CP match",
+"what": "Watching a Sporting CP home game at their stadium in Lisbon, subject to the fixture list.",
+"parts": [
+{
+"name": "Match ticket",
+"per": "person",
+"gbp": 45,
+"optional": false
+}
+],
+"search": [
+"Sporting CP tickets",
+"Estádio José Alvalade"
+],
+"every_day": false,
+"when": "evening",
+"plain_night_out": false,
+"allowed": true,
+"not_allowed_reason": "",
+"venue": "Sporting CP | Estádio José Alvalade | Lisbon | Primeira Liga | "
+},
+{
+"asked": "a pub crawl",
+"name": "Pub crawl",
+"what": "A guided group walk through several bars with drinks offers and entry to a club at the end.",
+"parts": [
+{
+"name": "Pub crawl ticket",
+"per": "person",
+"gbp": 25,
+"optional": false
+}
+],
+"search": [
+"pub crawl Lisbon",
+"bar crawl Lisbon"
+],
+"every_day": false,
+"when": "night",
+"plain_night_out": false,
+"allowed": true,
+"not_allowed_reason": "",
+"venue": ""
+}
+],
+"stay": "",
+"ideas": [
+{
+"name": "Tuk tuk tour",
+"why": "A guided ride through the hilly old districts, about 1.5 to 2 hours.",
+"gbp": 25,
+"search": "tuk tuk tour Lisbon"
+},
+{
+"name": "Day trip to Cascais",
+"why": "Seaside town 40 minutes from Lisbon by train, with beaches and restaurants.",
+"gbp": 15,
+"search": "Cascais day trip"
+},
+{
+"name": "Fado dinner",
+"why": "Dinner with live Portuguese fado music in the old town.",
+"gbp": 50,
+"search": "fado dinner Lisbon"
+},
+{
+"name": "Karting",
+"why": "Group race sessions at a kart track near the city.",
+"gbp": 35,
+"search": "karting Lisbon"
+}
+],
+"questions": [],
+"unclear": [],
+"details": {
+"type": "stag",
+"names": [
+"Tom"
+],
+"people": 8,
+"place": "Lisbon",
+"country": "Portugal",
+"month": "April",
+"date": "",
+"nights": 3,
+"budget": {
+"amount": 900,
+"per": "person",
+"flights": "unknown"
+},
+"flying_from": "",
+"bring": [],
+"avoid": []
+}
+}
+}

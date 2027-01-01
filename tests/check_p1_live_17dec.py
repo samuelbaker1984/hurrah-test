@@ -38,7 +38,7 @@ with sync_playwright() as p:
     ok(hrefs and all(x.startswith('https://p1travel.prf.hn/click/camref:1011l6zbtK/adref:football-mustdo/destination:https%3A%2F%2Fwww.p1travel.com%2Fen-GB%2F') for x in hrefs), f"every link: our camref, the football-mustdo adref and P1's en-GB page ({len(hrefs)})")
     ok('manchester-united-vs-everton' in h, "the button opens that match's own page")
     ok('More than your budget each' in h and h.count('More than your budget each') == 1, "the £440 derby is labelled over the £300 budget")
-    ok('The price on P1 Travel is the one you pay' in h and 'All packages on P1 Travel' in h, "price note and a link to everything on P1")
+    ok('The price on P1 Travel is the one you pay' in h and 'Official packages' not in h and 'We haven’t checked these for your dates' in h and 'See football on P1 Travel' in E(f"__t.evGen('quad', {IT}, (i, t) => t).join('|')"), "price note; P1's page for the sport is under Look for more (B353.2)")
     ok(h.count('rel="sponsored noopener"') == len(hrefs), "every P1 link is marked sponsored, so the commission line goes under it")
     # rugby, hotel-only package
     E("(() => { const t = 'Stag do for Jim in Dublin, 8 of us, February, 2 nights, £900 each. Ireland v England rugby.'; __t.st.notes = t; __t.st.d = __t.parse(t); })()")

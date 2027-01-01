@@ -49,7 +49,7 @@ with sync_playwright() as p:
     else: ok(E("__t.gpEach(__t.item('a1_0').aff.gp, 5).each") * 5 > 0, "the price follows the number going")
     # 7. our own pick's link is always on its page, first
     rows = E("(() => __t.bookRows('a1_0', __t.item('a1_0'), (i, t, s, a) => `[${t}|${s}|${a}]`).join('\\n'))()")
-    ok(rows.startswith('[Book on Viator|Testville Tuk Tuk Tour') and '9001P1' in rows.split('\n')[0], f"the pick's own link comes first ({rows[:160]})"); ok('each' in rows.split('\n')[0] and 'From £139' not in rows, "with the price each")
+    ok(rows.startswith('[See it on Viator|Testville Tuk Tuk Tour') and '9001P1' in rows.split('\n')[0], f"the pick's own link comes first ({rows[:160]})"); ok('each' in rows.split('\n')[0] and 'From £139' not in rows, "with the price each")
     # 2. nothing unchecked
     page.wait_for_timeout(600)
     for nm in ('Gorge walking', 'Axe throwing', 'Bowling'):

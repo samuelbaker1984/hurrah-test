@@ -17,14 +17,14 @@ with sync_playwright() as p:
     E = page.evaluate
     E("__t.ACT.timeTo(1)"); page.wait_for_timeout(300)
     for name, adref in [('Formula 1: Spanish Grand Prix', 'f1-mustdo'), ('Football match', 'football-mustdo'), ('Rugby match', 'rugby-mustdo')]:
-        h = E(f"__t.p1Sec('x', {{n:{name!r}, must:true}})")
+        h = E(f"__t.evGen('x', {{n:{name!r}, must:true}}, (i, t, s, a) => `<a ${{a}}>${{t}}</a>`).join('')")
         ls = links(h)
-        ok(len(ls) == 1 and 'Official packages on P1 Travel' in h, f"{name}: one 'Official packages on P1 Travel' link")
+        ok(len(ls) == 1 and 'on P1 Travel' in h and 'Official packages' not in h and 'data-gen' in h, f"{name}: one link to P1's page, under what we haven't checked (B353.2)")
         m = LINK.match(ls[0]) if ls else None
         ok(bool(m) and m.group(1) == adref and unquote(m.group(2)).startswith('https://www.p1travel.com/en-GB/'), f"{name}: camref, adref {adref} and P1's en-GB page only ({ls[:1]})")
         ok('rel="sponsored' in h, f"{name}: marked sponsored, so the commission line goes under it")
     ok(E("__t.p1Sec('x', {n:'Comedy show', must:true})") == '', "comedy: no P1 link")
-    full = E("__t.evSec('x', {n:'Formula 1: Spanish Grand Prix', must:true})")
+    full = E("__t.evGen('x', {n:'Formula 1: Spanish Grand Prix', must:true}, (i, t) => t).join('|')")
     ok(full.find('P1 Travel') >= 0 and (full.find('Ticketmaster') < 0 or full.find('P1 Travel') < full.find('Ticketmaster')), "F1 must-do page: P1 comes before the general search links")
     # gp-dates: the dates page in Madrid, September 2027 (Spanish Grand Prix 10-12 Sep)
     E("""(() => { __t.st.d.where = 'Madrid'; __t.st.d.must = ['Paintball']; __t.st.d.month = 'September'; __t.st.date = null; __t.st.screen = 'poll'; __t.render(); })()"""); page.wait_for_timeout(400)
@@ -47,7 +47,7 @@ with sync_playwright() as p:
         if show: ok(len(ls) == 1 and bool(m) and m.group(1) == 'find-event', f"Find another event, {kind}: P1 link with adref find-event ({ls[:1]})")
         else: ok(not ls, f"Find another event, {kind}: no P1 link")
     src = open(os.path.join(os.path.dirname(HERE), 'index.html'), encoding='utf-8').read()
-    ok("P1 Travel has official ticket and hospitality packages" in src and "official F1 site or P1 Travel" in src, "B27.2: the Grand Prix wording names P1 Travel")
+    ok("official F1 site and P1 Travel" in src and "official F1 site or P1 Travel" in src, "B27.2: the Grand Prix wording names P1 Travel")
     ok(not errs, f"no page errors {errs[:2]}")
     b.close()
 print('ALL PASSED' if not FAILS else f'{len(FAILS)} FAILED')

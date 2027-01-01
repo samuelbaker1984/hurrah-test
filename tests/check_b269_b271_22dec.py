@@ -15,9 +15,9 @@ def ok(c, m):
 
 H = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*"}
 TQ = [{'code': 'T1', 'title': 'Made-up Quad Biking Safari Ticket', 'from': 48.5, 'rating': 4.6, 'reviews': 120, 'minutes': 120,
-       'url': 'https://www.tiqets.com/en/testville-attractions-c1/tickets-for-made-up-quad-safari-p1/?partner=hurrah.-192456', 'll': None, 'tags': []}]
-VT = [{'code': 'V1', 'title': 'Made-up Quad Safari Tour', 'from': 45, 'rating': 4.9, 'reviews': 14, 'minutes': 180, 'url': 'https://www.viator.com/en-GB/tours/x/d955-V1'},
-      {'code': 'V2', 'title': 'Made-up Quad Biking Sunset Ride', 'from': 40, 'rating': 4.5, 'reviews': 300, 'minutes': 180, 'url': 'https://www.viator.com/en-GB/tours/x/d955-V2'}]
+       'url': 'https://www.tiqets.com/en/testville-attractions-c1/tickets-for-made-up-quad-safari-p990901/?partner=hurrah.-192456', 'll': None, 'tags': []}]
+VT = [{'code': '8801P1', 'title': 'Made-up Quad Safari Tour', 'from': 45, 'rating': 4.9, 'reviews': 14, 'minutes': 180, 'url': 'https://www.viator.com/en-GB/tours/x/d955-8801P1'},
+      {'code': '8802P1', 'title': 'Made-up Quad Biking Sunset Ride', 'from': 40, 'rating': 4.5, 'reviews': 300, 'minutes': 180, 'url': 'https://www.viator.com/en-GB/tours/x/d955-8802P1'}]
 def fake(src, prods):
     def f(route):
         if route.request.method == 'OPTIONS': return route.fulfill(status=200, headers=H, body="ok")
@@ -58,13 +58,13 @@ with sync_playwright() as p:
     page.wait_for_timeout(300)
     tap(page, '#view [data-sheet="pedit"][data-arg="quad"]', wait=800)
     t = page.inner_text('.sheet')
-    heads = E("[...document.querySelectorAll('.sheet [data-com1] .t, .sheet [data-com1] b')].map(x => x.textContent.trim()).filter(x => /^(Book on|See more on)/.test(x))")
-    ok(heads[:3] == ['Book on Tiqets', 'Book on Viator', 'Book on Viator'], f"one list across partners, each row naming its partner, Tiqets (4.6, 120 reviews) above Viator (4.5; 4.9 from 14 reviews ranks like none) ({heads})")
+    heads = E("[...document.querySelectorAll('.sheet [data-com1] .t, .sheet [data-com1] b')].map(x => x.textContent.trim()).filter(x => /^(Book on|See it on|See more on)/.test(x))")
+    ok(heads[:3] == ['See it on Tiqets', 'See it on Viator', 'See it on Viator'], f"one list across partners, each row naming its partner, Tiqets (4.6, 120 reviews) above Viator (4.5; 4.9 from 14 reviews ranks like none) ({heads})")
     ok(heads[-2:] == ['See more on Viator', 'See more on Tiqets'], f"See more on Viator and on Tiqets at the bottom ({heads})")
     sub = E("[...document.querySelectorAll('.sheet [data-com1] .s')].map(x => x.textContent)")
     ok(any('Made-up Quad Biking Safari Ticket' in x for x in sub[:1]), f"the top row is the Tiqets ticket ({sub[:2]})")
     nc = E("document.querySelectorAll('.sheet .comline').length")
-    ok(nc == 1 and E("(() => { const c = document.querySelector('.sheet .comline'); const k = [...document.querySelectorAll('.sheet p.k')].find(x => /book it/i.test(x.textContent)); return !!(c && k && c.closest('.card') === k.nextElementSibling); })()"), f"the commission line once, directly under BOOK IT ({nc} lines)")
+    ok(nc == 1 and E("(() => { const c = document.querySelector('.sheet .comline'); const k = [...document.querySelectorAll('.sheet p.k')].find(x => /look for more/i.test(x.textContent)); return !!(c && k && c.closest('.card') === k.nextElementSibling); })()"), f"the commission line once, directly under the heading (no dates yet, so all of it is under Look for more: B353) ({nc} lines)")
     more = E("[...document.querySelectorAll('.sheet [data-com1] a')].filter(a => /See more on Tiqets/.test(a.textContent)).map(a => a.getAttribute('href'))")
     ok(more and more[0] == 'https://www.tiqets.com/en/testville-attractions-c1/?partner=hurrah.-192456', f"See more on Tiqets opens the town's Tiqets page with only our partner ID ({more})")
     A = E("(() => { const it = __t.item('quad'); const L = __t.ptAll(__t.VTC[__t.vtKey('quad', it)], 'quad', it); const P = __t.ptPick('quad', it, L); return JSON.stringify([P && P.title, P && P.pn]); })()")

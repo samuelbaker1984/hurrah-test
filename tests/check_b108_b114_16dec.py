@@ -121,7 +121,7 @@ with sync_playwright() as p:
     ok('What day and time is the match?' not in page.inner_text('#view'), "asked once: answered, it shows the day and time with Change day")
     tap(page, '[data-act="matchDay"][data-arg="Liverpool match|reset"]', wait=300)
     tap(page, '[data-act="matchDay"][data-arg="Liverpool match|x"]', wait=300)
-    ok('about 15:00' in page.inner_text('#view'), "Not sure yet says it goes on Saturday at about 15:00")
+    ok('keep Saturday afternoon free for it' in page.inner_text('#view') and '15:00' not in page.inner_text('#view'), "B353.3: Not sure yet keeps Saturday afternoon free, with no time made up")
     ms = E("['Watch the Liverpool match', 'the United game', 'drinking games', 'a game of pool', 'escape game'].map(x => !!(__t.evOf(x) && ['football'].includes(__t.evOf(x)[1])))")
     ok(ms == [True, True, False, False, False], f"named clubs' matches are matches; drinking games and pool aren't ({ms})")
     ms = E("['Stag in Blackpool, villa with a pool and a night out'].map(t => [__t.parse(t).must.map(m => __t.mustOpt(m).slot), __t.parse(t).stayWant])")

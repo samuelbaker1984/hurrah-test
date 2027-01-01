@@ -102,7 +102,7 @@ with sync_playwright() as p:
     ok(page.evaluate("__t.bookOn('a1_0', __t.item('a1_0')).via") == 'Viator', "booked on Viator")
     page.evaluate("__t.sheet('pedit', 'a1_0')"); page.wait_for_timeout(300)
     t = page.inner_text('.sheet')
-    ok(t.find('Book on Viator') > -1 and t.find('Or book with Aqualandia water park directly') > t.find('Book on Viator') and 'See it on Google Maps' not in t, f"Viator first, then the local place directly ({t[:500]!r})")
+    ok('See it on Viator' in t and 'Book on Viator' not in t and 'Book with Aqualandia water park directly' in t and 'See it on Google Maps' not in t, f"Viator first, then the local place directly ({t[:500]!r})")
     page.evaluate("__t.ACT.ctOpen('a1_0')"); page.wait_for_timeout(300)
     t = page.inner_text('.sheet')
     ok('Coming in January: Premium emails them for you' in t and 'Write to them' in t and 'Contact Aqualandia water park' in t, f"439: Coming in January, and write to them now ({t[:400]!r})")

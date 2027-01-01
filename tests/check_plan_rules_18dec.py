@@ -16,7 +16,7 @@ with sync_playwright() as p:
     E("__t.ACT.timeTo(1)"); page.wait_for_timeout(200)
     src0 = open(os.path.join(os.path.dirname(HERE), 'index.html'), encoding='utf-8').read()
     ok("const calm = e => !LATERE.test(e.n + ' ' + (e.note || '')) && !BOOZERE.test(e.n);" in src0 and E("!/bars?/i.test('Albert Dock and waterfront')"), "B134: boozy by name only (Albert Dock's 'Docks, bars and the Three Graces' no longer counts); sunset still read from the note")
-    ok(any('Formula 1' in m for m in E("__t.parse('Stag do for Ben in Silverstone, 8 of us, July, 2 nights, £600 each. Watch the British Grand Prix.').must || []")), "B135: 'Watch the British Grand Prix' is a Formula 1 must-do")
+    ok(any('British Grand Prix' in m for m in E("__t.parse('Stag do for Ben in Silverstone, 8 of us, July, 2 nights, £600 each. Watch the British Grand Prix.').must || []")), "B135: 'Watch the British Grand Prix' is a must-do by its own name (B353.5)" if E("__t.evOf('British Grand Prix')[1]") == 'f1' else 'not read as Formula 1')
     E("(() => { const t = 'Hen do in Santorini, 10 of us, June, 2 nights, £300 each. Boat trip, wine tasting, cooking class, pottery class, flamenco show, jet skiing and a spa day.'; __t.st.notes = t; __t.st.d = __t.parse(t); })()")
     w = E("__t.p2Warn()")
     ok("a lot for 2 nights" in w, f"B163: too many must-dos for the nights ({re.sub('<[^>]+>', ' ', w)[:140]})")

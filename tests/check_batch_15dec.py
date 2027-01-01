@@ -62,7 +62,7 @@ with sync_playwright() as p:
     E("""(() => { __t.st.screen = 'poll'; __t.render(); const w = Array.from(document.querySelectorAll('[data-act="pollTog"]'))[0].dataset.arg; __t.st.date = w;
       __t.st.added[1] = (__t.st.added[1] || []).concat([{n:'Rugby match', s:'', p:60, i:'bolt', must:true, mm:'Rugby match', evWait:true, found:true}]);
       const k = __t.allItems().find(([k, it]) => it.mm === 'Rugby match')[0]; __t.st.screen = 'plan'; __t.sheet('pedit', k); })()"""); page.wait_for_timeout(400)
-    res = E("""Array.from(document.querySelectorAll('a[rel~="sponsored"]')).map(a => { const n = a.nextElementSibling; return [a.textContent.trim(), n ? n.textContent : '', n ? getComputedStyle(n).fontSize : '']; })""")
+    res = E("""Array.from(document.querySelectorAll('a[rel~="sponsored"]')).map(a => { const g = a.closest('[data-com1]'), n = g ? g.previousElementSibling : a.nextElementSibling; return [a.textContent.trim(), n ? n.textContent : '', n ? getComputedStyle(n).fontSize : '']; })""")
     ok(len(res) >= 1 and all(r[1] == 'We may earn a commission. Your price is the same.' for r in res), f"every partner link has the commission line directly under it ({res})")
     ok(all(float(r[2].replace('px', '')) <= 13 for r in res), "in small text (13 px, the smallest the brand allows)")
     ok(page.locator('.comline').count() == len(res), "and only there (no banner or card)")
@@ -119,8 +119,8 @@ with sync_playwright() as p:
       __t.st.added[1] = (__t.st.added[1] || []).concat([{n:'Rugby match', s:'', p:60, i:'bolt', must:true, mm:'Rugby match', evWait:true, found:true}]);
       const k = __t.allItems().find(([k, it]) => it.mm === 'Rugby match')[0]; __t.st.screen = 'plan'; __t.sheet('pedit', k); })()"""); page.wait_for_timeout(800)
     t = page.inner_text('.sheet')
-    ok('On those dates, on Skiddle' in t and 'Wales v France' in t and 'Bad link' not in t, "B25: Skiddle's listings come first; a link with anything but our tag is dropped")
-    page.click('[data-act="evSkPick"]'); page.wait_for_timeout(300)
+    ok('ON NEAR YOU THAT WEEKEND' in t.upper() and 'Wales v France' in t and '· Skiddle' in t and 'Bad link' not in t, "B25: Skiddle's listings come first; a link with anything but our tag is dropped")
+    page.click('[data-act="sportPick"]'); page.wait_for_timeout(300)
     E("(() => { const k = __t.allItems().find(([k, it]) => it.mm === 'Rugby match')[0]; __t.sheet('pedit', k); })()"); page.wait_for_timeout(300)
     a = page.locator('.sheet a[href*="skiddle.com"]')
     href = a.first.get_attribute('href') if a.count() else ''

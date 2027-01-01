@@ -37,7 +37,7 @@ with sync_playwright() as p:
     E("L => __t.vtTrue(L)", [P(f"91{n:02d}P1") for n in range(1, 12)])
     no = lambda c: E("p => __t.vtNo(p)", P(c)); n = E("__t.gpN()")
     ok(no("9106P1") == 'far', "a walk that starts 55 km away is somewhere else, whatever town the partner files it under"); ok(no("9107P1") == 'far', "one that meets in Bangkok isn't in the UK"); ok(no("9104P1") == '', "one nearby is fine")
-    ok(no("9110P1") == 'when', "nothing on in the trip's month: left out"); ok(no("9111P1") == '' and E("p => __t.vtRuns(p).soon", P("9111P1")) is True, "dates that stop before the trip aren't out yet, so it's kept and says so"); ok('aren’t out yet' in E("p => __t.vtFitTxt(p)", P("9111P1")), "in words")
+    ok(no("9110P1") == 'when', "nothing on in the trip's month: left out"); ok(no("9111P1") == '' and E("p => __t.vtRuns(p).soon", P("9111P1")) is True, "dates that stop before the trip aren't out yet, so it's kept and says so"); ok('not on sale for your dates yet' in E("p => __t.vtFitTxt(p)", P("9111P1")), "in words")
     ok(n > 8 and (no("9108P1") == 'size') and (n <= 16) == (no("9109P1") == ''), f"for {n}: up to 6 is too small; up to 8 only as two bookings ({no('9108P1')}, {no('9109P1')})"); 
     if n <= 16: ok('2 bookings, up to 8 in each' == E("p => __t.vtFitTxt(p)", P("9109P1")), "and says so")
     info = [c for c in CALLS if 'info' in c]; ok(all('days' not in c for c in info) and info[0].get('ym') == f'{Y}-05', "with no dates agreed, only the month is asked for"); ok(not any(k in json.dumps(CALLS).lower() for k in ('stag', 'hen ', '@', 'tripid')), "nothing about the group is sent")
