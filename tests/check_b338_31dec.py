@@ -46,7 +46,7 @@ with sync_playwright() as p:
             ("Stag do for Ed in Dublin, 9 of us, 5 to 8 February 2027, £1300 each. Ireland rugby match and a distillery tour.", 'Ireland v Testland', '2027-02-05', '20:10', 379),
             ("Stag do for Ed in Budapest, 9 of us, 30 July to 2 August 2027, £1300 each. The Hungarian Grand Prix and a bath party.", 'Hungarian Grand Prix', '2027-08-01', '15:00', 150)):
             lab = '1: ' + n; b, page, errs, E = go(brief); L = E(EV); e = next((x for x in L if x['ev']), None) or next(iter(evs(E)), None); ok(bool(e and e['n'] == n), f"{lab}: the real event is in the plan ({e and e['n']})")
-            if e: ok((e['iso'], e['at'], round(e['p'])) == (d, t, px), f"{lab}: its own day, time and price ({e['iso']} {e['at']} £{e['p']})"); ok(e['s'].count('P1 Travel') == 1 and ('can still move unless P1 Travel says' in e['s']) == (' v ' in n and 'Testland' not in n), f"{lab}: {e['s']}"); around(lab, L, e)
+            if e: ok((e['iso'], e['at'], round(e['p'])) == (d, t, px), f"{lab}: its own day, time and price ({e['iso']} {e['at']} £{e['p']})"); ok(e['s'].count('P1 Travel') == 1 and ('can still move unless the ticket page says' in e['s']) == (' v ' in n and 'Testland' not in n), f"{lab}: {e['s']}"); around(lab, L, e)
             if n == 'Ireland v Testland': ok('includes a hotel' in e['s'], f"{lab}: says the price includes a hotel")
             if 'Grand Prix' in n: ok('£188 for all three days' in e['s'], f"{lab}: the three-day price too")
             ok(not errs, f"{lab}: no page errors ({errs[:2]})"); b.close()

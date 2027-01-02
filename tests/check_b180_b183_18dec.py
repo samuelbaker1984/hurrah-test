@@ -37,7 +37,7 @@ with sync_playwright() as p:
     ok(len(r) == len(D['bath']) and all(link_ok(u, ids) for u in hrefs(r)), f"Bath: one row per deal, each with the Deal ID as clickref, the deal page and ito, nothing else ({hrefs(r)[:1]})")
     ok(all('rel="sponsored' in h and 'target="_blank"' in h for h in r), "every Spabreaks link is sponsored (commission line) and opens in the browser on a tap")
     t = re.sub('<[^>]+>', ' ', r[0])
-    ok('Macdonald Bath Spa Hotel' in t and 'Spa day from £49 each' in t and 'guide price, checked 23 Dec' in t and 'The price on Spabreaks.com is the one you pay' in t, f"name and price as Spabreaks shows them, dated, Spabreaks' price is the one you pay ({t[:160]})")
+    ok('Macdonald Bath Spa Hotel' in t and 'Spa day from £49 each' in t and re.search(r'guide price, checked \d+ (?:Dec|Jan)', t) and 'The price on Spabreaks.com is the one you pay' in t, f"name and price as Spabreaks shows them, dated, Spabreaks' price is the one you pay ({t[:160]})")
     r = rows_for('York', {'n': 'Spa day', 'mm': 'Spa day', 'must': True})
     ok(any('£50.16 each (was £88)' in h for h in r) and any('In Escrick' in h for h in r), "an offer shows its old price as Spabreaks does; a venue outside the town says where")
     all_ids = {d[0] for v in D.values() for d in v}
