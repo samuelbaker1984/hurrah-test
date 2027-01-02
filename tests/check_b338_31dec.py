@@ -112,14 +112,9 @@ with sync_playwright() as p:
         ok(not errs, f"6: no page errors ({errs[:2]})"); b.close()
     if part('7'):
         b, page, errs, E = go("Hen do for Amy in Birmingham, 8 of us, 7 to 10 May 2027, £700 each. A spa day and a cocktail class.", places={'spa': [G('s1', 'Other Business Hair', 'spa', 51.5, -0.12)]}); s = next(x for x in E(MUST) if re.search('spa', x['n'], re.I) and x['must'])
-        for d, a, z in ((30632, '16:00', '20:00'), (23098, None, None)):
-            E("([k, d]) => { __t.st.spaPick = {[k]: d}; __t.render(); }", [s['k'], d]); x = next(x for x in E(MUST) if x['k'] == s['k']); L = E(EV)
-            if a: ok(x['at'] == a and 'evening' in x['s'], f"7: a twilight deal (4pm to 8pm) starts at {x['at']} ({x['s'][:60]})"); din = [y for y in L if y['d'] == x['d'] and y['i'] == 'fork' and y['at'] > '12:30']; ok(all(MIN(y['at']) >= MIN(z) for y in din), f"7: dinner is after it ({[(y['n'], y['at']) for y in din]})")
-            else: ok('09:00' <= x['at'] <= '15:00', f"7: an all-day deal keeps a daytime slot ({x['at']})")
-        r = E("Object.fromEntries([33036, 21240, 26171].map(d => [d, __t.spaHrs({spaDeal: d})]))"); ok(r['33036'][1] == 13 and r['21240'][1] <= 13 and r['26171'][0] >= 17, f"7: Salus and Thorpe Park in the morning, Kimpton in the evening ({r})")
         def site(route):
-            q = json.loads(route.request.post_data or '{}'); body = {"site": {"ChIJtestown1xxxxxxxx": "https://www.leamarston.example"}.get(q.get('site'), "https://other-business.example")} if q.get('site') else {"places": [G('x1', 'Somewhere Else House', 'hotel', 52.5, -1.7), G('own1', 'Lea Marston Hotel', 'hotel', 52.5, -1.7)]}; route.fulfill(status=200, content_type="application/json", headers=CORS, body=json.dumps(body))
-        page.context.route(re.compile(r".*functions/v1/places.*"), site); t = open_(page, E, s['k']); page.wait_for_timeout(800); h = page.eval_on_selector_all('.sheet a', "L => L.filter(a => /own website/i.test(a.innerText)).map(a => a.href)"); ok(all('leamarston' in x for x in h) and len(h) == 1, f"7: “their own website” is the spa's own ({h})"); ok(not errs, f"7: no page errors ({errs[:2]})"); b.close()
+            q = json.loads(route.request.post_data or '{}'); body = {"site": {"ChIJtestown1xxxxxxxx": "https://www.leamarston.example"}.get(q.get('site'), "https://other-business.example")} if q.get('site') else {"places": [G('x1', 'Somewhere Else House', 'hotel', 52.5, -1.7), G('own1', 'Testville Hotel & Spa', 'hotel', 52.5, -1.7)]}; route.fulfill(status=200, content_type="application/json", headers=CORS, body=json.dumps(body))
+        E("__t.st.spaPick = {}; __t.render()"); page.context.route(re.compile(r".*functions/v1/places.*"), site); t = open_(page, E, s['k']); page.wait_for_timeout(800); h = page.eval_on_selector_all('.sheet a', "L => L.filter(a => /own website/i.test(a.innerText)).map(a => a.href)"); ok(all('leamarston' in x for x in h) and len(h) == 1, f"7: “their own website” is the spa's own ({h})"); ok(not errs, f"7: no page errors ({errs[:2]})"); b.close()
     if part('8'):
         TQ = {'on': [], 'px': {}, 'at': {}, 'max': 6, 'next': None}
         def tq(route):

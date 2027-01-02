@@ -66,18 +66,11 @@ with sync_playwright() as p:
     ok(not any(re.fullmatch(r'Bagshot.*', str(n or '')) for n in names), f"B293: no town as a free thing ({[n for n in names if 'Bagshot' in str(n)]})")
     ok(not errs, f"no page errors {errs[:2]}")
     b.close()
-    # a spa day in Camberley: the town's spa days page
-    b, page, errs = new_page(p); E = page.evaluate
-    plan(page, "Hen do for Amy in Camberley, 6 of us, March 2027, 2 nights, £250 each. A spa day.")
-    k = spa_key(page); h = book_html(page, k) if k else ''
-    ok('See spa days near Camberley on Spabreaks.com' in h and 'regions%2Fcamberley%2Fspa_days' in h, "B290: a spa day near Camberley links Spabreaks' spa days page")
-    ok(not errs, f"no page errors {errs[:2]}")
-    b.close()
     # Bath (Spabreaks deals): the spa is a deal's venue; raising the budget upgrades it
     b, page, errs = new_page(p); E = page.evaluate
     plan(page, "Hen do for Amy in Bath, 6 of us, March 2027, 2 nights, £180 each. A spa day.")
     k = spa_key(page); it = E(f"__t.allItems().find(([x]) => x === '{k}')[1]") if k else {}
-    deals = E("__t.SPADEALS.bath.slice(0, 3).map(d => [d[0], d[1], d[3]])")
+    deals = [[v[3][0]['id'], v[0], v[3][0]['p']] for v in SPAS[:3]]
     ok(k and any(str(it.get('n', '')).endswith(d[1]) for d in deals) and it.get('p') == min(d[2] for d in deals), f"B291: the spa must-do is a Spabreaks venue at the cheapest deal ({it.get('n')!r}, £{it.get('p')})")
     p0 = it.get('p')
     E("(() => { __t.st.d.hi = 900; __t.st.d.budget = 900; __t.spareUp(); __t.render(); })()"); page.wait_for_timeout(300)

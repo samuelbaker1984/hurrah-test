@@ -71,13 +71,13 @@ with sync_playwright() as p:
         E("__t.st.asFriend = true; __t.render()"); page.wait_for_timeout(100); ok(W not in page.inner_text('#view'), "3: friends don't see it"); b.close()
         b, page, errs = plan(p, "Stag do for Tom in Edinburgh, 10 of us, 4-6 June 2027, £350 each. Must do: a whisky tasting."); ok('you asked for this' not in page.inner_text('#view'), "3: no flag when nobody's promised anything"); b.close()
     if want('4'):
-        ps = {}
+        SPAS[:] = []; ps = {}  # B334: nothing on Spabreaks' list within 45 minutes
         for bud in (150, 600):
             b, page, errs = plan(p, f"Hen do for Melanie in Camberley, 8 of us, March 2027, 2 nights, £{bud} each. Must do: a spa day."); E = page.evaluate
             x = E("(() => { const x = __t.allItems().find(([k, it]) => it && it.must && /spa/i.test(it.mm || '')); return x ? [x[0], x[1].n, x[1].p, x[1].s, __t.share()] : null; })()"); ps[bud] = x
             if bud == 600:
-                ok(x and x[2] >= E("__t.SPAHI") and 'Testville Manor Hotel & Spa' in x[1] and 'Guide price' in x[3] and x[4] <= 600, f"4: with £600 each, Camberley's spa is a hotel spa at the dearer guide price ({x})")
-                h = (E(f"__t.sheet('itItem', '{x[0]}')"), page.wait_for_timeout(300), page.inner_text('div.sheet'))[2]; ok('near Camberley on Spabreaks.com' in h, "4: Book it still goes to Spabreaks near Camberley")
+                ok(x and x[2] >= 80 and 'Testville Manor Hotel & Spa' in x[1] and 'Guide price' in x[3] and x[4] <= 600, f"4: with £600 each, Camberley's spa is a hotel spa at the dearer guide price ({x})")
+                h = (E(f"__t.sheet('itItem', '{x[0]}')"), page.wait_for_timeout(300), page.inner_text('div.sheet'))[2]; ok('Spabreaks.com' not in h.split('Guide price')[0], "4: and no Spabreaks button when its list has nothing near")
             b.close()
         ok(ps[150] and ps[600] and ps[600][2] > ps[150][2], f"4: more budget, a better spa: £{ps[150] and ps[150][2]} at £150 each, £{ps[600] and ps[600][2]} at £600")
     if want('5'):

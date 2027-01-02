@@ -36,13 +36,7 @@ with sync_playwright() as p:
         for want in ('A steak dinner', 'Curry night', 'A big group dinner', 'Seafood dinner', 'A nice dinner by the river'):
             ASK.clear(); b, page, errs, E = goV(f"Stag do for Tom in Prague, 10 of us, 9 to 12 April 2027, £700 each. {want} and go-karting.", vtask([("85907P1", "Testville Steak, Curry, Seafood and Group Dinner Show", 55, 900, 120)], {"85907P1": vday(55)})); page.wait_for_timeout(500)
             ok(not any('85907' in (x['url'] or '') for x in E(MUSTS)), f"1: {want} is still a restaurant ({[(x['n'], x['k'], x['s'][:40]) for x in E(MUSTS)]})"); b.close()
-    if part('2'):
-        SPA = "__t.allItems().filter(([, x]) => x.must && /spa/i.test(x.mm || x.n)).map(([k, x]) => ({k, n: x.n, p: Math.round(x.p), s: x.s, deal: x.spaDeal}))[0]"
-        for town, n, deal, a, z, said in (('Newcastle', 9, 30820, 16.5, 20.5, 'The deal runs 16:30 to 20:30'), ('Bath', 8, 28927, 17, 20, 'The deal runs 17:00 to 20:00'), ('Leeds', 8, 28622, 16, 20, 'The deal runs 16:00 to 20:00')):
-            b, page, errs, E = goV(f"Hen do for Amy in {town}, {n} of us, 19 to 22 February 2027, £320 each. A spa day.", vtsrv([], {})); page.wait_for_timeout(400); E("__t.st.spaPick = {}; __t.render()"); x = E(SPA); m = next(y for y in E(MUSTS) if re.search('spa', y['n'], re.I)); h = m['at'] and int(m['at'][:2]) + int(m['at'][3:]) / 60
-            ok(x['deal'] == deal and h and a <= h and h < z and said in x['s'], f"2 {town}: inside the deal's own hours ({m['at']}, {x})"); ok(not overl(E), f"2 {town}: nothing runs into it ({overl(E)})"); ok(not errs, f"2 {town}: no page errors ({errs[:2]})"); b.close()
-        b, page, errs, E = goV("Hen do for Amy in Edinburgh, 8 of us, 19 to 22 February 2027, £320 each. A spa day.", vtsrv([], {})); x = E(SPA); t = opn(page, E, x['k']); ok(x['deal'] != 30001 and 'PURE' not in t and x['p'] >= 50, f"2 Edinburgh, 8 people: no deal for two, in the plan or on its page ({x})"); b.close()
-        b, page, errs, E = goV("Hen do for Amy in Edinburgh, 2 of us, 19 to 22 February 2027, £320 each. A spa day.", vtsrv([], {})); x = E(SPA); t = opn(page, E, x['k']); ok('PURE' in t, f"2 Edinburgh, 2 people: the deal for two is offered ({x})"); b.close()
+    # part 2, the spas: now check_b334_2jan.py
     if part('3'):
         b, page, errs = new_page(p, w=360, h=800); E = page.evaluate
         for e, px, w in (({"min": 15, "max": 25}, 25, '£15 to £25 depending on the ticket, plus a booking fee'), ({"min": 22, "max": 22}, 22, '£22, plus a booking fee'), ({"min": 10, "max": 135}, 20, 'from £10, and some tickets cost more, plus a booking fee'), ({"min": None, "max": None}, 0, '')): r = E("e => __t.skPx(e)", e); ok(r['p'] == px and r['t'] == w, f"3: {e} counts £{px} ({r})")
