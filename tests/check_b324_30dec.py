@@ -1,6 +1,7 @@
 """B324 (Samuel's phone tests, 30 Dec, 11:05) and B325 (the re-test of v217): numbered as in the batch doc. Made-up products and places."""
 import json, os, re, sys
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'check_b323_30dec.py')).read().split("with sync_playwright() as p:")[0]; exec(src)
+from common import SPAS
 FAILS.clear()
 def close(E): E("(() => { __t.st.sheet = null; __t.render() })()")
 V = lambda c, t, f=20, km=1, rv=200, rt=4.8, m=90: {"code": c, "title": t, "from": f, "rating": rt, "reviews": rv, "minutes": m, "km": km, "url": f"https://www.viator.com/en-GB/tours/x/y/d1-{c}"}
